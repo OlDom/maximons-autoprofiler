@@ -1108,6 +1108,35 @@ foreach ($c in $tools) {
   </section>
 
 
+  <section id="network-architecture" aria-labelledby="arch-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow" data-i18n="arch.eyebrow">Honest network architecture</div>
+        <h2 id="arch-title" data-i18n="arch.title">The network starts with a proven local contour</h2>
+        <p data-i18n="arch.lead">Maximons does not promise a swarm before proof on one computer. First hardware measurement, then a local contour, then a home network, a trusted circle, and only then an open swarm.</p>
+      </div>
+      <div class="principles">
+        <article class="principle"><div class="glyph">1</div><div class="ptitle" data-i18n="arch.c1.t">Local contour</div><p data-i18n="arch.c1.b">An old computer must first prove it can work on its own. Probe measures the hardware. Builder assembles the minimal sufficient configuration. Autonomy Test checks speed, memory, quality, and fallback. Without this, there is no network role.</p></article>
+        <article class="principle"><div class="glyph">2</div><div class="ptitle" data-i18n="arch.c2.t">Home network</div><p data-i18n="arch.c2.b">Two machines owned by the same person exchange atomic tasks over the local network. A weak node can coordinate, search, and validate. A stronger node takes generation and analysis. Every task has a contract, a deadline, and a test.</p></article>
+        <article class="principle"><div class="glyph">3</div><div class="ptitle" data-i18n="arch.c3.t">Trusted circle</div><p data-i18n="arch.c3.b">Known nodes exchange signed capability graphs. Work moves through a queue. The owner sets time, memory, and privacy limits. Results are checked by tests, replication, or an independent node.</p></article>
+        <article class="principle"><div class="glyph">4</div><div class="ptitle" data-i18n="arch.c4.t">Open swarm</div><p data-i18n="arch.c4.b">A node requests work itself and does not open an inbound port to strangers. Personal tasks never enter the open swarm. Only tasks whose content can be shown to another computer belong there.</p></article>
+        <article class="principle"><div class="glyph">5</div><div class="ptitle" data-i18n="arch.c5.t">Reputation and reciprocity</div><p data-i18n="arch.c5.b">Reputation is earned through valid tasks, deadlines met, and an honest profile. Reciprocity credits give priority to those who helped the network. They cannot be bought inside the system. A weak node still receives basic help.</p></article>
+        <article class="principle"><div class="glyph">6</div><div class="ptitle" data-i18n="arch.c6.t">Distributed layers</div><p data-i18n="arch.c6.b">A large model split by layers and cold experts on disk are a research mode. They require measured disk, network, and speed first. If the speed is overnight speed, the site calls it overnight, not ordinary chat.</p></article>
+      </div>
+      <div class="section-head" style="margin-top:36px">
+        <div class="eyebrow" data-i18n="tasks.eyebrow">Work for the network itself</div>
+        <h2 data-i18n="tasks.title">Stages 1 to 3 already solve useful tasks</h2>
+        <p data-i18n="tasks.lead">Before any open swarm, computers test themselves, earn reciprocity credits, and strengthen Maximons. Credits are paid only for a valid result. Claimed power without evidence earns nothing.</p>
+      </div>
+      <div class="principles">
+        <article class="principle"><div class="glyph">1</div><div class="ptitle" data-i18n="tasks.s1.t">Stage 1 tasks. Prove one node</div><p data-i18n="tasks.s1.b">Hardware profile checks, microbenchmarks, minimal sufficient configuration, atomic code tasks, retrieval with sources, and a night autonomy test. The node proves endurance and decision quality.</p></article>
+        <article class="principle"><div class="glyph">2</div><div class="ptitle" data-i18n="tasks.s2.t">Stage 2 tasks. Home network</div><p data-i18n="tasks.s2.b">Workunit exchange, role split by hardware, failure recovery, a home model and cache catalog, and a joint night batch. A weak node coordinates, searches, and validates.</p></article>
+        <article class="principle"><div class="glyph">3</div><div class="ptitle" data-i18n="tasks.s3.t">Stage 3 tasks. Trusted circle</div><p data-i18n="tasks.s3.b">Profile checks for other old PCs, model catalog verification, documentation and translation checks, probe and Builder tests, capability graph checks, and community tasks without personal data.</p></article>
+      </div>
+      <p data-i18n="arch.bottom" style="margin-top:24px">BOINC teaches task discipline and validation. AI Horde teaches queues and reciprocity. Petals teaches distributed blocks and rerouting when a node fails. Maximons takes those lessons, but starts with honest local proof.</p>
+    </div>
+  </section>
+
   <section id="colibri" aria-labelledby="colibri-title">
     <div class="wrap">
       <div class="section-head">
@@ -1459,6 +1488,31 @@ foreach ($c in $tools) {
       'network.p4.t':'Signature instead of email','network.p4.b':'Node identity should come from a local cryptographic signature of the graph. A new Gmail does not prove hardware ownership.',
       'network.p5.t':'Result verification','network.p5.b':'Compilation, tests, diff and re-check decide whether a task is accepted. A fast answer without quality is not success.',
       'network.p6.t':'No arbitrary code','network.p6.b':'A node does not run foreign code just because it came from the network. Only restricted tasks, sandboxing and explicit owner permissions are allowed.',
+      "arch.eyebrow":"Honest network architecture",
+      "arch.title":"The network starts with a proven local contour",
+      "arch.lead":"Maximons does not promise a swarm before proof on one computer. First hardware measurement, then a local contour, then a home network, a trusted circle, and only then an open swarm.",
+      "arch.c1.t":"Local contour",
+      "arch.c1.b":"An old computer must first prove it can work on its own. Probe measures the hardware. Builder assembles the minimal sufficient configuration. Autonomy Test checks speed, memory, quality, and fallback. Without this, there is no network role.",
+      "arch.c2.t":"Home network",
+      "arch.c2.b":"Two machines owned by the same person exchange atomic tasks over the local network. A weak node can coordinate, search, and validate. A stronger node takes generation and analysis. Every task has a contract, a deadline, and a test.",
+      "arch.c3.t":"Trusted circle",
+      "arch.c3.b":"Known nodes exchange signed capability graphs. Work moves through a queue. The owner sets time, memory, and privacy limits. Results are checked by tests, replication, or an independent node.",
+      "arch.c4.t":"Open swarm",
+      "arch.c4.b":"A node requests work itself and does not open an inbound port to strangers. Personal tasks never enter the open swarm. Only tasks whose content can be shown to another computer belong there.",
+      "arch.c5.t":"Reputation and reciprocity",
+      "arch.c5.b":"Reputation is earned through valid tasks, deadlines met, and an honest profile. Reciprocity credits give priority to those who helped the network. They cannot be bought inside the system. A weak node still receives basic help.",
+      "arch.c6.t":"Distributed layers",
+      "arch.c6.b":"A large model split by layers and cold experts on disk are a research mode. They require measured disk, network, and speed first. If the speed is overnight speed, the site calls it overnight, not ordinary chat.",
+      "tasks.eyebrow":"Work for the network itself",
+      "tasks.title":"Stages 1 to 3 already solve useful tasks",
+      "tasks.lead":"Before any open swarm, computers test themselves, earn reciprocity credits, and strengthen Maximons. Credits are paid only for a valid result. Claimed power without evidence earns nothing.",
+      "tasks.s1.t":"Stage 1 tasks. Prove one node",
+      "tasks.s1.b":"Hardware profile checks, microbenchmarks, minimal sufficient configuration, atomic code tasks, retrieval with sources, and a night autonomy test. The node proves endurance and decision quality.",
+      "tasks.s2.t":"Stage 2 tasks. Home network",
+      "tasks.s2.b":"Workunit exchange, role split by hardware, failure recovery, a home model and cache catalog, and a joint night batch. A weak node coordinates, searches, and validates.",
+      "tasks.s3.t":"Stage 3 tasks. Trusted circle",
+      "tasks.s3.b":"Profile checks for other old PCs, model catalog verification, documentation and translation checks, probe and Builder tests, capability graph checks, and community tasks without personal data.",
+      "arch.bottom":"BOINC teaches task discipline and validation. AI Horde teaches queues and reciprocity. Petals teaches distributed blocks and rerouting when a node fails. Maximons takes those lessons, but starts with honest local proof.",
       'roadmap.eyebrow':'Roadmap','roadmap.title':'Three phases to a working node','roadmap.lead':'Phase 0 measures the hardware. Phase 1 checks readiness and generates config. Phase 2 proves autonomy with tests. Then — the network.',
       'roadmap.now':'Now','roadmap.next':'Next','roadmap.proof':'Proof','roadmap.auto':'Autonomy','roadmap.net':'Network',
       'roadmap.p0.num':'Phase 0','roadmap.p0.body':'Hardware profile, Capability Matrix and forecast validation on three computers.','roadmap.p0.cta':'→ Build graph',
@@ -1579,6 +1633,31 @@ foreach ($c in $tools) {
       'network.p4.t':'Подпись вместо email','network.p4.b':'Идентичность узла должна давать локальная криптографическая подпись графа. Новый Gmail не доказывает владение железом.',
       'network.p5.t':'Проверка результата','network.p5.b':'Компиляция, тесты, diff и повторная проверка решают, принята ли задача. Быстрый ответ без качества не считается успехом.',
       'network.p6.t':'Без произвольного кода','network.p6.b':'Узел не запускает чужой код только потому, что он пришёл из сети. Разрешены ограниченные задачи, песочница и явные права владельца.',
+      "arch.eyebrow":"Честная архитектура сети",
+      "arch.title":"Сеть начинается с доказанного локального контура",
+      "arch.lead":"Maximons не обещает рой до доказательства на одном компьютере. Сначала измерение железа, затем локальный контур, затем домашняя сеть, доверенный круг и только потом открытый рой.",
+      "arch.c1.t":"Локальный контур",
+      "arch.c1.b":"Старый компьютер сначала должен доказать, что он может работать сам. Probe измеряет железо. Builder собирает минимальную достаточную конфигурацию. Autonomy Test проверяет скорость, память, качество и fallback. Без этого нет роли в сети.",
+      "arch.c2.t":"Домашняя сеть",
+      "arch.c2.b":"Две машины владельца обмениваются атомарными задачами по локальной сети. Слабый узел может быть координатором, поиском и проверкой. Сильный узел берёт генерацию и анализ. Задача имеет контракт, срок и тест.",
+      "arch.c3.t":"Доверенный круг",
+      "arch.c3.b":"Знакомые узлы обмениваются подписанными графами возможностей. Работа идёт очередью. Владелец задаёт лимиты времени, памяти и приватности. Результат проверяется тестом, повторным выполнением или независимым узлом.",
+      "arch.c4.t":"Открытый рой",
+      "arch.c4.b":"Узел сам запрашивает работу и не открывает входящий порт незнакомым людям. Личные задачи не уходят в открытый рой. Туда попадают только задачи, содержание которых можно показать чужому компьютеру.",
+      "arch.c5.t":"Репутация и взаимность",
+      "arch.c5.b":"Репутация зарабатывается валидными задачами, соблюдением срока и честным профилем. Кредиты взаимности дают приоритет тем, кто помогал сети. Их нельзя купить внутри системы. Слабый узел получает базовую помощь.",
+      "arch.c6.t":"Распределённые слои",
+      "arch.c6.b":"Большая модель по слоям и холодные эксперты на диске это исследовательский режим. Он возможен только после измерения диска, сети и скорости. Если скорость ночная, сайт честно называет её ночной, а не обычным чатом.",
+      "tasks.eyebrow":"Работа в интересах самой сети",
+      "tasks.title":"Этапы с первого по третий уже решают полезные задачи",
+      "tasks.lead":"До открытого роя компьютеры тестируют себя, зарабатывают кредиты взаимности и усиливают Maximons. Кредиты начисляются только за валидный результат. Заявленная мощность без доказательства ничего не даёт.",
+      "tasks.s1.t":"Задачи этапа 1. Доказать один узел",
+      "tasks.s1.b":"Проверка профиля железа, microbenchmark, минимальная достаточная конфигурация, атомарные задачи кода, retrieval с источниками и ночной тест автономности. Узел доказывает выносливость и качество решений.",
+      "tasks.s2.t":"Задачи этапа 2. Домашняя сеть",
+      "tasks.s2.b":"Обмен workunit, разделение ролей по железу, восстановление после отказа, домашний каталог моделей и кэша, совместный ночной batch. Слабый узел координирует, ищет и проверяет.",
+      "tasks.s3.t":"Задачи этапа 3. Доверенный круг",
+      "tasks.s3.b":"Проверка профилей других старых ПК, проверка каталога моделей, документация и переводы, тесты probe и Builder, проверка графов возможностей и задачи сообщества без личных данных.",
+      "arch.bottom":"BOINC учит дисциплине задач и валидации. AI Horde учит очереди и взаимности. Petals учит распределённым блокам и перестройке маршрута при отказе узла. Maximons берёт эти уроки, но начинает с честного локального доказательства.",
       'roadmap.eyebrow':'Дорожная карта','roadmap.title':'Три фазы до рабочего узла','roadmap.lead':'Фаза 0 измеряет железо. Фаза 1 проверяет готовность и генерирует конфиг. Фаза 2 доказывает автономность тестами. Потом — сеть.',
       'roadmap.now':'Сейчас','roadmap.next':'Следующая','roadmap.proof':'Доказательство','roadmap.auto':'Автономность','roadmap.net':'Сеть',
       'roadmap.p0.num':'Фаза 0','roadmap.p0.body':'Профиль железа, Capability Matrix и проверка прогноза на трёх компьютерах.','roadmap.p0.cta':'→ Построить граф',
@@ -1699,6 +1778,31 @@ foreach ($c in $tools) {
       'network.p4.t':'Firma en lugar de email','network.p4.b':'La identidad del nodo debe venir de una firma criptográfica local del grafo. Un Gmail nuevo no prueba la propiedad del hardware.',
       'network.p5.t':'Verificación del resultado','network.p5.b':'Compilación, pruebas, diff y re-verificación deciden si una tarea se acepta. Una respuesta rápida sin calidad no es éxito.',
       'network.p6.t':'Sin código arbitrario','network.p6.b':'Un nodo no ejecuta código ajeno solo porque vino de la red. Solo se permiten tareas restringidas, sandboxing y permisos explícitos del propietario.',
+      "arch.eyebrow":"Arquitectura honesta de la red",
+      "arch.title":"La red empieza con un contorno local probado",
+      "arch.lead":"Maximons no promete un enjambre antes de probarlo en un ordenador. Primero medición del hardware, luego contorno local, luego red doméstica, círculo de confianza y solo después enjambre abierto.",
+      "arch.c1.t":"Contorno local",
+      "arch.c1.b":"Un ordenador viejo primero debe probar que puede trabajar solo. Probe mide el hardware. Builder monta la configuración mínima suficiente. Autonomy Test comprueba velocidad, memoria, calidad y fallback. Sin eso no hay rol en la red.",
+      "arch.c2.t":"Red doméstica",
+      "arch.c2.b":"Dos máquinas del mismo dueño intercambian tareas atómicas por la red local. Un nodo débil puede coordinar, buscar y validar. Un nodo más fuerte toma generación y análisis. Cada tarea tiene contrato, plazo y prueba.",
+      "arch.c3.t":"Círculo de confianza",
+      "arch.c3.b":"Nodos conocidos intercambian grafos de capacidad firmados. El trabajo pasa por una cola. El dueño fija límites de tiempo, memoria y privacidad. El resultado se comprueba con pruebas, repetición o un nodo independiente.",
+      "arch.c4.t":"Enjambre abierto",
+      "arch.c4.b":"Un nodo pide trabajo por sí mismo y no abre un puerto entrante a desconocidos. Las tareas personales nunca entran en el enjambre abierto. Solo van allí tareas cuyo contenido puede mostrarse a otro ordenador.",
+      "arch.c5.t":"Reputación y reciprocidad",
+      "arch.c5.b":"La reputación se gana con tareas válidas, plazos cumplidos y un perfil honesto. Los créditos de reciprocidad dan prioridad a quien ayudó a la red. No se pueden comprar dentro del sistema. Un nodo débil sigue recibiendo ayuda básica.",
+      "arch.c6.t":"Capas distribuidas",
+      "arch.c6.b":"Un modelo grande dividido por capas y expertos fríos en disco son un modo de investigación. Requieren medir disco, red y velocidad primero. Si la velocidad es nocturna, el sitio la llama nocturna, no chat ordinario.",
+      "tasks.eyebrow":"Trabajo en interés de la propia red",
+      "tasks.title":"Las etapas 1 a 3 ya resuelven tareas útiles",
+      "tasks.lead":"Antes de cualquier enjambre abierto, los ordenadores se prueban, ganan créditos de reciprocidad y refuerzan Maximons. Los créditos se pagan solo por un resultado válido. La potencia declarada sin prueba no da nada.",
+      "tasks.s1.t":"Tareas de la etapa 1. Probar un nodo",
+      "tasks.s1.b":"Comprobación del perfil de hardware, microbenchmarks, configuración mínima suficiente, tareas atómicas de código, retrieval con fuentes y prueba nocturna de autonomía. El nodo prueba resistencia y calidad de decisión.",
+      "tasks.s2.t":"Tareas de la etapa 2. Red doméstica",
+      "tasks.s2.b":"Intercambio de workunit, reparto de roles por hardware, recuperación tras fallos, catálogo doméstico de modelos y caché, y batch nocturno conjunto. Un nodo débil coordina, busca y valida.",
+      "tasks.s3.t":"Tareas de la etapa 3. Círculo de confianza",
+      "tasks.s3.b":"Comprobación de perfiles de otros PC viejos, verificación del catálogo de modelos, documentación y traducciones, pruebas de probe y Builder, comprobación de grafos de capacidad y tareas de comunidad sin datos personales.",
+      "arch.bottom":"BOINC enseña disciplina de tareas y validación. AI Horde enseña colas y reciprocidad. Petals enseña bloques distribuidos y cambio de ruta cuando un nodo falla. Maximons toma esas lecciones, pero empieza con una prueba local honesta.",
       'roadmap.eyebrow':'Hoja de ruta','roadmap.title':'Tres fases hasta un nodo funcional','roadmap.lead':'La Fase 0 mide el hardware. La Fase 1 verifica la preparación y genera configuración. La Fase 2 prueba la autonomía con tests. Luego — la red.',
       'roadmap.now':'Ahora','roadmap.next':'Siguiente','roadmap.proof':'Prueba','roadmap.auto':'Autonomía','roadmap.net':'Red',
       'roadmap.p0.num':'Fase 0','roadmap.p0.body':'Perfil de hardware, Capability Matrix y validación del pronóstico en tres computadoras.','roadmap.p0.cta':'→ Construir grafo',
