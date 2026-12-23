@@ -1,0 +1,445 @@
+matrix_version: 0.1.0
+created_at: 2026-12-16
+status: design_baseline
+principle: minimal_sufficient_configuration
+
+# Скорости ниже являются предварительными диапазонами для проектирования.
+# После установки AutoProfiler обязан заменить их локальными измерениями.
+# Модель не становится stable, пока не проверены источник, лицензия, хэш,
+# архитектура GGUF и запуск на контрольном железе.
+
+task_classes:
+  A_code_generation:
+    description: Атомарная генерация кода по скелету и контракту
+    minimum_context: 4096
+    quality_gate: compile_and_tests
+  B_tests_and_logic:
+    description: Тесты, моки, математика и локальная логика
+    minimum_context: 4096
+    quality_gate: tests
+  C_analysis_and_refactoring:
+    description: Анализ и рефакторинг с retrieval и длинным контекстом
+    minimum_context: 8192
+    quality_gate: diff_review_and_tests
+  R_retrieval:
+    description: Локальный поиск по документам и коду без генерации большой моделью
+    minimum_context: 2048
+    quality_gate: retrieval_recall
+  N_night_batch:
+    description: Длинные автономные задачи, где скорость менее важна, чем завершение и качество
+    minimum_context: 4096
+    quality_gate: task_contract
+
+global_gates:
+  ollama_bind_address: 127.0.0.1
+  reserve_ram_bytes: 2147483648
+  reserve_vram_bytes: 536870912
+  minimum_free_disk_for_models_bytes: 21474836480
+  maximum_parallel_requests_default: 1
+  pagefile_is_not_model_memory: true
+  require_ac_power_for_night_batch: true
+  require_model_hash_verification: true
+  require_license_record: true
+  secrets_in_repository: forbidden
+
+memory_model:
+  required_ram_bytes: >-
+    model_bytes_on_cpu + kv_cache_bytes_on_cpu + runtime_overhead_bytes
+    + retrieval_bytes + reserve_ram_bytes
+  required_vram_bytes: >-
+    model_bytes_on_gpu + kv_cache_bytes_on_gpu + cuda_or_vulkan_overhead_bytes
+    + reserve_vram_bytes
+  notes:
+    - Размер файла модели не равен полному потреблению памяти.
+    - KV cache считается по архитектуре модели, num_ctx, числу параллельных запросов и типу кэша.
+    - q8_0 обычно занимает примерно половину памяти f16, но требует совместимого flash attention.
+    - Частичный GPU offload должен быть виден пользователю как отдельное состояние.
+
+model_catalog:
+  - id: qwen2.5-coder-1.5b-q4_k_m
+    status: stable_candidate
+    role: local_fast
+    parameters_billion: 1.5
+    quantization: Q4_K_M
+    approx_file_bytes: 1000000000
+    default_num_ctx: 4096
+    kv_cache_type: q8_0
+    task_classes: [A_code_generation, B_tests_and_logic, R_retrieval]
+    limitations:
+      - Слабые многошаговые рассуждения
+      - Не основной слой для сложного рефакторинга
+  - id: qwen2.5-coder-3b-q4_k_m
+    status: stable_candidate
+    role: local_fast
+    parameters_billion: 3
+    quantization: Q4_K_M
+    approx_file_bytes: 2000000000
+    default_num_ctx: 8192
+    kv_cache_type: q8_0
+    task_classes: [A_code_generation, B_tests_and_logic, C_analysis_and_refactoring]
+    limitations:
+      - Нужна атомизация задач
+      - Качество ниже, чем у 7B класса
+  - id: qwen2.5-coder-7b-q4_k_m
+    status: stable_candidate
+    role: local_smart
+    parameters_billion: 7.6
+    quantization: Q4_K_M
+    approx_file_bytes: 4683073536
+    default_num_ctx: 4096
+    kv_cache_type: q8_0
+    task_classes: [A_code_generation, B_tests_and_logic, C_analysis_and_refactoring, N_night_batch]
+    limitations:
+      - На 4 ГБ VRAM работает только с частичным offload
+      - Длинный контекст резко увеличивает время prompt processing
+  - id: qwen3-4b-q4_k_m
+    status: stable_candidate
+    role: local_smart
+    parameters_billion: 4
+    quantization: Q4_K_M
+    approx_file_bytes: 2600000000
+    default_num_ctx: 8192
+    kv_cache_type: q8_0
+    task_classes: [A_code_generation, B_tests_and_logic, C_analysis_and_refactoring]
+    limitations:
+      - Требуется отдельная проверка качества на кодовых задачах AutoProfiler
+  - id: qwen3-8b-q4_k_m
+    status: stable_candidate
+    role: local_smart_plus
+    parameters_billion: 8
+    quantization: Q4_K_M
+    approx_file_bytes: 5200000000
+    default_num_ctx: 8192
+    kv_cache_type: q8_0
+    task_classes: [A_code_generation, B_tests_and_logic, C_analysis_and_refactoring, N_night_batch]
+    limitations:
+      - На старых GPU вероятен частичный offload
+  - id: llama3.1-8b-q4_k_m
+    status: stable_candidate
+    role: local_smart_plus
+    parameters_billion: 8
+    quantization: Q4_K_M
+    approx_file_bytes: 4900000000
+    default_num_ctx: 8192
+    kv_cache_type: q8_0
+    task_classes: [B_tests_and_logic, C_analysis_and_refactoring, N_night_batch]
+    limitations:
+      - Не специализированная кодовая модель
+  - id: bge-small-embedding
+    status: stable_candidate
+    role: retrieval
+    parameters_billion: 0.03
+    quantization: fp32_or_onnx
+    approx_file_bytes: 130000000
+    default_num_ctx: 512
+    kv_cache_type: f16
+    task_classes: [R_retrieval]
+    limitations:
+      - Только embeddings, не генерация
+  - id: user_candidate_qwen3.5_9b_q4_k_m
+    status: candidate_unverified
+    role: local_smart_plus
+    parameters_billion: 9
+    quantization: Q4_K_M
+    approx_file_bytes: null
+    default_num_ctx: 8192
+    kv_cache_type: q8_0
+    task_classes: [C_analysis_and_refactoring, N_night_batch]
+    limitations:
+      - Не рекомендовать до проверки реестра, лицензии, хэша и runtime
+  - id: user_candidate_large_moe_batch
+    status: candidate_unverified
+    role: local_batch
+    parameters_billion: null
+    quantization: custom
+    approx_file_bytes: null
+    default_num_ctx: 4096
+    kv_cache_type: q8_0
+    task_classes: [N_night_batch]
+    limitations:
+      - Требует отдельного gate по свободной RAM
+      - Не входит в минимальный контур старого ПК
+
+hardware_scenarios:
+  - id: cpu_8gb_no_avx2
+    hardware:
+      ram_gb: 8
+      vram_gb: 0
+      cpu_cores: 4
+      avx2: false
+    recommendation:
+      profile: retrieval_only
+      layers:
+        local_fast: null
+        local_smart: null
+        retrieval: bge-small-embedding
+      expected_generation_tok_s: null
+      confidence: medium
+    honest_limit: Генеративная автономность не обещается. Возможны поиск, классификация и облачный резерв.
+  - id: cpu_8gb_avx2
+    hardware:
+      ram_gb: 8
+      vram_gb: 0
+      cpu_cores: 4
+      avx2: true
+    recommendation:
+      profile: lite_cpu
+      layers:
+        local_fast: qwen2.5-coder-1.5b-q4_k_m
+        local_smart: null
+        retrieval: bge-small-embedding
+      num_ctx: 4096
+      expected_generation_tok_s: [1, 4]
+      confidence: low
+    honest_limit: Только короткие атомарные задачи и ночная очередь с жёсткими таймаутами.
+  - id: cpu_16gb_avx2
+    hardware:
+      ram_gb: 16
+      vram_gb: 0
+      cpu_cores: 6
+      avx2: true
+    recommendation:
+      profile: cpu_offline
+      layers:
+        local_fast: qwen2.5-coder-1.5b-q4_k_m
+        local_smart: qwen2.5-coder-3b-q4_k_m
+        retrieval: bge-small-embedding
+      num_ctx: 4096
+      expected_generation_tok_s: [2, 7]
+      confidence: low
+    honest_limit: 7B возможен как медленный ночной слой, но не как интерактивный контур.
+  - id: igpu_shared_16gb
+    hardware:
+      ram_gb: 16
+      vram_gb: 0
+      shared_gpu_memory: true
+      cpu_cores: 6
+      avx2: true
+    recommendation:
+      profile: cpu_first_igpu_optional
+      layers:
+        local_fast: qwen2.5-coder-3b-q4_k_m
+        local_smart: qwen3-4b-q4_k_m
+        retrieval: bge-small-embedding
+      num_ctx: 4096
+      expected_generation_tok_s: [3, 10]
+      confidence: low
+    honest_limit: Общая память не считается отдельной VRAM. Vulkan включается только после замера.
+  - id: gtx_2gb_ram_8gb
+    hardware:
+      ram_gb: 8
+      vram_gb: 2
+      gpu_class: maxwell_or_pascal
+      cpu_cores: 4
+      avx2: true
+    recommendation:
+      profile: lite_gpu_assist
+      layers:
+        local_fast: qwen2.5-coder-1.5b-q4_k_m
+        local_smart: qwen2.5-coder-3b-q4_k_m
+        retrieval: bge-small-embedding
+      num_ctx: 4096
+      expected_generation_tok_s: [5, 15]
+      confidence: low
+    honest_limit: 3B слой будет частично находиться в RAM. Браузер и IDE могут ломать gate.
+  - id: gtx_1050ti_4gb_ram_16gb
+    hardware:
+      ram_gb: 16
+      vram_gb: 4
+      gpu_class: pascal_cc_6_1
+      cpu_cores: 6
+      avx2: true
+    recommendation:
+      profile: reference_old_pc
+      backend: cuda12_or_vulkan
+      layers:
+        local_fast: qwen2.5-coder-3b-q4_k_m
+        local_smart: qwen2.5-coder-7b-q4_k_m
+        local_smart_plus: qwen3-4b-q4_k_m
+        retrieval: bge-small-embedding
+      num_ctx:
+        local_fast: 8192
+        local_smart: 4096
+        local_smart_plus: 8192
+      expected_generation_tok_s:
+        local_fast: [15, 35]
+        local_smart_partial_offload: [8, 18]
+      confidence: medium_after_calibration
+    honest_limit: 7B не помещается целиком в VRAM. Скорость зависит от offload, охлаждения и свободной RAM.
+  - id: gtx_1060_6gb_ram_16gb
+    hardware:
+      ram_gb: 16
+      vram_gb: 6
+      gpu_class: pascal_cc_6_1
+      cpu_cores: 6
+      avx2: true
+    recommendation:
+      profile: old_pc_balanced
+      backend: cuda12_or_vulkan
+      layers:
+        local_fast: qwen2.5-coder-3b-q4_k_m
+        local_smart: qwen2.5-coder-7b-q4_k_m
+        local_smart_plus: qwen3-8b-q4_k_m
+        retrieval: bge-small-embedding
+      num_ctx: 8192
+      expected_generation_tok_s: [12, 30]
+      confidence: low
+    honest_limit: 8B слой требует проверки KV cache и резерва VRAM.
+  - id: gtx_1070_1080_8gb_ram_16gb
+    hardware:
+      ram_gb: 16
+      vram_gb: 8
+      gpu_class: pascal_cc_6_1
+      cpu_cores: 6
+      avx2: true
+    recommendation:
+      profile: old_pc_strong
+      backend: cuda12_or_vulkan
+      layers:
+        local_fast: qwen2.5-coder-3b-q4_k_m
+        local_smart: qwen2.5-coder-7b-q4_k_m
+        local_smart_plus: qwen3-8b-q4_k_m
+        retrieval: bge-small-embedding
+      num_ctx: 8192
+      expected_generation_tok_s: [18, 45]
+      confidence: low
+    honest_limit: Производительность ограничена Pascal и отсутствием Tensor Cores.
+  - id: gtx_1660_rtx_2060_6gb_ram_16gb
+    hardware:
+      ram_gb: 16
+      vram_gb: 6
+      gpu_class: turing_cc_7_5
+      cpu_cores: 6
+      avx2: true
+    recommendation:
+      profile: turing_balanced
+      backend: cuda
+      layers:
+        local_fast: qwen2.5-coder-3b-q4_k_m
+        local_smart: qwen2.5-coder-7b-q4_k_m
+        local_smart_plus: qwen3-8b-q4_k_m
+        retrieval: bge-small-embedding
+      num_ctx: 8192
+      expected_generation_tok_s: [20, 50]
+      confidence: low
+    honest_limit: Объём VRAM остаётся главным ограничением.
+  - id: rtx_3060_12gb_ram_32gb
+    hardware:
+      ram_gb: 32
+      vram_gb: 12
+      gpu_class: ampere
+      cpu_cores: 8
+      avx2: true
+    recommendation:
+      profile: modern_reference
+      backend: cuda
+      layers:
+        local_fast: qwen2.5-coder-3b-q4_k_m
+        local_smart: qwen2.5-coder-7b-q4_k_m
+        local_smart_plus: qwen3-8b-q4_k_m
+        retrieval: bge-small-embedding
+      num_ctx: 16384
+      expected_generation_tok_s: [35, 80]
+      confidence: low
+    honest_limit: Это уже не минимальный старый ПК, а верхняя контрольная точка.
+  - id: amd_rx580_8gb_ram_16gb
+    hardware:
+      ram_gb: 16
+      vram_gb: 8
+      gpu_class: amd_polaris
+      cpu_cores: 6
+      avx2: true
+    recommendation:
+      profile: vulkan_old_pc
+      backend: vulkan
+      layers:
+        local_fast: qwen2.5-coder-3b-q4_k_m
+        local_smart: qwen2.5-coder-7b-q4_k_m
+        retrieval: bge-small-embedding
+      num_ctx: 8192
+      expected_generation_tok_s: [12, 35]
+      confidence: low
+    honest_limit: Драйвер и Vulkan backend требуют отдельного теста стабильности.
+  - id: intel_arc_a380_6gb_ram_16gb
+    hardware:
+      ram_gb: 16
+      vram_gb: 6
+      gpu_class: intel_arc
+      cpu_cores: 6
+      avx2: true
+    recommendation:
+      profile: vulkan_or_sycl_experimental
+      backend: vulkan
+      layers:
+        local_fast: qwen2.5-coder-3b-q4_k_m
+        local_smart: qwen2.5-coder-7b-q4_k_m
+        retrieval: bge-small-embedding
+      num_ctx: 8192
+      expected_generation_tok_s: [10, 35]
+      confidence: low
+    honest_limit: Поддержка backend менее предсказуема, чем CUDA и Vulkan на NVIDIA.
+  - id: laptop_4gb_vram_ram_8gb
+    hardware:
+      ram_gb: 8
+      vram_gb: 4
+      gpu_class: pascal_or_turing_laptop
+      cpu_cores: 4
+      avx2: true
+    recommendation:
+      profile: laptop_lite
+      layers:
+        local_fast: qwen2.5-coder-3b-q4_k_m
+        local_smart: qwen3-4b-q4_k_m
+        retrieval: bge-small-embedding
+      num_ctx: 4096
+      expected_generation_tok_s: [10, 28]
+      confidence: low
+    honest_limit: RAM и охлаждение важнее номинальной VRAM. 7B слой не рекомендуется по умолчанию.
+  - id: workstation_8gb_vram_ram_32gb
+    hardware:
+      ram_gb: 32
+      vram_gb: 8
+      gpu_class: pascal_turing_or_ampere
+      cpu_cores: 8
+      avx2: true
+    recommendation:
+      profile: night_batch_capable
+      layers:
+        local_fast: qwen2.5-coder-3b-q4_k_m
+        local_smart: qwen2.5-coder-7b-q4_k_m
+        local_smart_plus: qwen3-8b-q4_k_m
+        local_batch: user_candidate_large_moe_batch
+        retrieval: bge-small-embedding
+      num_ctx: 8192
+      expected_generation_tok_s: [18, 55]
+      confidence: low
+    honest_limit: Большой batch слой включается только после верификации модели и gate по свободной RAM.
+  - id: edge_retrieval_4gb_ram
+    hardware:
+      ram_gb: 4
+      vram_gb: 0
+      cpu_cores: 4
+      avx2: false
+    recommendation:
+      profile: retrieval_terminal
+      layers:
+        local_fast: null
+        local_smart: null
+        retrieval: bge-small-embedding
+      num_ctx: 2048
+      expected_generation_tok_s: null
+      confidence: medium
+    honest_limit: Узел ищет контекст и передаёт задачу основному ПК или облачному резерву.
+
+fallback_policy:
+  after_local_failures: 2
+  order:
+    - smaller_local_layer_for_mechanical_tasks
+    - larger_local_layer_for_quality_failures
+    - cloud_reserve_when_online_and_allowed
+    - manual_queue_when_offline
+  report_must_show:
+    - fallback_reason
+    - fallback_rate
+    - offline_autonomy_percent
+    - tasks_not_solved

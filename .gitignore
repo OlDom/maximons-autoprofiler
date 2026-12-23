@@ -1,0 +1,29 @@
+# Local profiles and reports
+hardware_profile.json
+hardware_report.md
+maximon_graph.json
+output/
+
+# Models and caches
+models/
+*.gguf
+*.safetensors
+.coli_usage
+
+# Secrets
+.env
+*.key
+*.pem
+secrets/
+
+# Operating system and editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Build and temporary files
+__pycache__/
+*.pyc
+tmp/
+temp/
