@@ -521,6 +521,37 @@
   @media(max-width:860px){.cx-solver{grid-template-columns:1fr}.cx-grid.three,.cx-grid.four{grid-template-columns:repeat(2,1fr)}}
   @media(max-width:620px){.cx-grid.two,.cx-grid.three,.cx-grid.four,.cx-engine-grid,.cx-roadmap{grid-template-columns:1fr}.cx-timeline{grid-template-columns:repeat(2,1fr)}.cx-tier{grid-template-columns:72px 1fr}.cx-heat{grid-column:2;justify-self:start}.cx-bar-row{grid-template-columns:105px 1fr 70px;gap:8px}.cx-modal-grid,.cx-result-grid{grid-template-columns:1fr}}
 
+
+  /* Rubber mobile layout: no page-wide horizontal swipe */
+  html,body{max-width:100%;overflow-x:clip}
+  *,*::before,*::after{box-sizing:border-box}
+  img,svg,video,canvas{max-width:100%;height:auto}
+  .wrap{width:100%;min-width:0}
+  section,.builder-card,.principle,.faq-item,.cx-card,.cx-panel{min-width:0;max-width:100%}
+  h1,h2,h3,h4,p,summary,.ptitle,.eyebrow{overflow-wrap:anywhere}
+  .builder-grid>*{min-width:0}
+  .builder-card .cmdline{max-width:100%;align-items:flex-start}
+  .builder-card .cmdline code{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;overflow-x:hidden}
+  .copy-btn{flex:0 0 auto}
+  .os-tabs{max-width:100%}
+  .os-tab{max-width:100%;white-space:normal}
+  .matrix-wrap,.table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  @media (max-width:700px){
+    .wrap{padding-left:14px;padding-right:14px}
+    .builder-grid{grid-template-columns:minmax(0,1fr)}
+    .builder-card{padding:14px}
+    .builder-card h4{letter-spacing:.04em;line-height:1.45}
+    .builder-card p{line-height:1.55}
+    .builder-card .cmdline{flex-direction:column;gap:10px;padding:12px}
+    .builder-card .cmdline code{width:100%;font-size:12px;line-height:1.55}
+    .copy-btn{align-self:flex-end}
+    .os-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+    .os-tab{width:100%;padding:10px 8px;text-align:center}
+    .principles{grid-template-columns:minmax(0,1fr)}
+    table.matrix{min-width:0;width:100%}
+    table.matrix th,table.matrix td{padding:10px 8px;overflow-wrap:anywhere}
+    .dev-table th,.dev-table td{overflow-wrap:anywhere}
+  }
 </style>
 </head>
 <body>
