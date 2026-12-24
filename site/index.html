@@ -930,6 +930,13 @@
     # 5. Check selected model
     Write-Host &quot;`nSelected model: $model&quot; -ForegroundColor Cyan
 
+    if ($model -eq &quot;qwen-night:latest&quot; -and $installed -notcontains $model) {
+        Write-Host &quot;Night mode uses a local model named qwen-night.&quot; -ForegroundColor Yellow
+        Write-Host &quot;It is built on this computer from a Modelfile and cannot be downloaded from the Ollama library.&quot;
+        Write-Host &quot;Choose Fast or Powerful mode, or build the night model first.&quot;
+        return
+    }
+
     if ($installed -notcontains $model) {
         Write-Host &quot;Model is not installed.&quot; -ForegroundColor Yellow
 
@@ -1092,6 +1099,13 @@
 
     # 5. Check selected model
     Write-Host &quot;`nSelected model: $model&quot; -ForegroundColor Cyan
+
+    if ($model -eq &quot;qwen-night:latest&quot; -and $installed -notcontains $model) {
+        Write-Host &quot;Night mode uses a local model named qwen-night.&quot; -ForegroundColor Yellow
+        Write-Host &quot;It is built on this computer from a Modelfile and cannot be downloaded from the Ollama library.&quot;
+        Write-Host &quot;Choose Fast or Powerful mode, or build the night model first.&quot;
+        return
+    }
 
     if ($installed -notcontains $model) {
         Write-Host &quot;Model is not installed.&quot; -ForegroundColor Yellow
