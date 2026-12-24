@@ -552,6 +552,21 @@
     table.matrix th,table.matrix td{padding:10px 8px;overflow-wrap:anywhere}
     .dev-table th,.dev-table td{overflow-wrap:anywhere}
   }
+
+  .orch{margin-top:22px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--bg-panel);padding:20px;min-width:0}
+  .orch h3{font-size:calc(20px * var(--fs));color:var(--text-hi);margin-bottom:8px;overflow-wrap:anywhere}
+  .orch p{color:var(--text-mid);font-size:calc(14px * var(--fs));line-height:1.6;overflow-wrap:anywhere}
+  .orch-flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:18px 0}
+  .orch-step{border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--bg-void);padding:14px;min-width:0;position:relative}
+  .orch-step b{display:block;color:var(--accent);font-family:var(--mono);font-size:12px;margin-bottom:8px;overflow-wrap:anywhere}
+  .orch-step span{display:block;color:var(--text-mid);font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+  .orch-roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+  .orch-role{border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:var(--radius-sm);padding:14px;background:var(--bg-raised);min-width:0}
+  .orch-role b{display:block;color:var(--text-hi);margin-bottom:6px;overflow-wrap:anywhere}
+  .orch-role span{display:block;color:var(--text-mid);font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+  .orch-file{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+  .orch-file div{border:1px dashed var(--line-hi);border-radius:var(--radius-sm);padding:10px;color:var(--text-mid);font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+  @media(max-width:900px){.orch-flow{grid-template-columns:minmax(0,1fr)}.orch-roles{grid-template-columns:minmax(0,1fr)}.orch-file{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -752,6 +767,35 @@
             <button type="button" class="btn btn-sm btn-ghost" id="copyJsonBtn" disabled data-i18n="foot.copy">⧉ Copy JSON</button>
           </div>
         </div>
+      </div>
+
+
+      <div class="orch" id="orchestrator">
+        <div class="eyebrow" data-i18n="orch.eyebrow">LLM+ Orchestrator</div>
+        <h3 data-i18n="orch.title">From graph to a verified team of agents</h3>
+        <p data-i18n="orch.lead">maximon_graph.json is not only hardware, roles, limits, both axes and graph edges. It is the passport smart-auto uses to assign work to the minimal sufficient contour, prove the result with Verifier and save proven experience to GitHub long-term memory.</p>
+        <div class="orch-flow">
+          <div class="orch-step"><b data-i18n="orch.s1.t">1 · Probe</b><span data-i18n="orch.s1.b">Hardware profile without personal identifiers.</span></div>
+          <div class="orch-step"><b data-i18n="orch.s2.t">2 · Graph</b><span data-i18n="orch.s2.b">Roles, limits, Endurance, Decision and edges.</span></div>
+          <div class="orch-step"><b data-i18n="orch.s3.t">3 · Smart-auto</b><span data-i18n="orch.s3.b">Intent, mode, atomic workunits and contour.</span></div>
+          <div class="orch-step"><b data-i18n="orch.s4.t">4 · Verifier</b><span data-i18n="orch.s4.b">Tests, sources, replication or quorum. Bounded Ralph loop.</span></div>
+          <div class="orch-step"><b data-i18n="orch.s5.t">5 · GitHub memory</b><span data-i18n="orch.s5.b">Privacy-filtered results, errors, fixes and validated skills.</span></div>
+        </div>
+        <div class="orch-roles">
+          <div class="orch-role"><b>Sentinel</b><span data-i18n="orch.r1">Weak CPU or mobile. Retrieval, classification, filtering and sources.</span></div>
+          <div class="orch-role"><b>Worker</b><span data-i18n="orch.r2">CPU 16 GB RAM or GPU up to 4 GB VRAM. Atomic code, tests and fixes.</span></div>
+          <div class="orch-role"><b>Thinker</b><span data-i18n="orch.r3">GPU about 6 to 8 GB VRAM after proof. Architecture and complex analysis.</span></div>
+          <div class="orch-role"><b>Coordinator</b><span data-i18n="orch.r4">Queue, State, deadlines, privacy, credits and reputation. Lenovo can coordinate at home.</span></div>
+          <div class="orch-role"><b>Verifier</b><span data-i18n="orch.r5">Independent check before completion or credit. No proof, no done.</span></div>
+          <div class="orch-role"><b>Night Batch</b><span data-i18n="orch.r6">Long tasks for the owner or network with a morning report and hard limits.</span></div>
+        </div>
+        <div class="orch-file">
+          <div data-i18n="orch.f1">Inside the file: hardware and runtime</div>
+          <div data-i18n="orch.f2">Inside the file: roles and limits</div>
+          <div data-i18n="orch.f3">Inside the file: axes and graph edges</div>
+          <div data-i18n="orch.f4">Next layer: benchmark, validation and GitHub memory links</div>
+        </div>
+        <p style="margin-top:14px" data-i18n="orch.note">Personal tasks stay local. Secrets and personal identifiers never go to GitHub. Public memory is anonymized and aggregated only.</p>
       </div>
 
       <details class="optional">
@@ -1510,6 +1554,30 @@ foreach ($c in $tools) {
       'detail.title':'Connection explanation','detail.body':'Click a graph node to see its role, limits and reasoning.',
       'foot.hint':'maximon_graph.json contains hardware, roles, limits, both axes and graph edges.',
       'foot.save':'Save graph','foot.copy':'⧉ Copy JSON',
+      "orch.eyebrow":"LLM+ Orchestrator",
+      "orch.title":"From graph to a verified team of agents",
+      "orch.lead":"maximon_graph.json is not only hardware, roles, limits, both axes and graph edges. It is the passport smart-auto uses to assign work to the minimal sufficient contour, prove the result with Verifier and save proven experience to GitHub long-term memory.",
+      "orch.s1.t":"1 · Probe",
+      "orch.s1.b":"Hardware profile without personal identifiers.",
+      "orch.s2.t":"2 · Graph",
+      "orch.s2.b":"Roles, limits, Endurance, Decision and edges.",
+      "orch.s3.t":"3 · Smart-auto",
+      "orch.s3.b":"Intent, mode, atomic workunits and contour.",
+      "orch.s4.t":"4 · Verifier",
+      "orch.s4.b":"Tests, sources, replication or quorum. Bounded Ralph loop.",
+      "orch.s5.t":"5 · GitHub memory",
+      "orch.s5.b":"Privacy-filtered results, errors, fixes and validated skills.",
+      "orch.r1":"Weak CPU or mobile. Retrieval, classification, filtering and sources.",
+      "orch.r2":"CPU 16 GB RAM or GPU up to 4 GB VRAM. Atomic code, tests and fixes.",
+      "orch.r3":"GPU about 6 to 8 GB VRAM after proof. Architecture and complex analysis.",
+      "orch.r4":"Queue, State, deadlines, privacy, credits and reputation. Lenovo can coordinate at home.",
+      "orch.r5":"Independent check before completion or credit. No proof, no done.",
+      "orch.r6":"Long tasks for the owner or network with a morning report and hard limits.",
+      "orch.f1":"Inside the file: hardware and runtime",
+      "orch.f2":"Inside the file: roles and limits",
+      "orch.f3":"Inside the file: axes and graph edges",
+      "orch.f4":"Next layer: benchmark, validation and GitHub memory links",
+      "orch.note":"Personal tasks stay local. Secrets and personal identifiers never go to GitHub. Public memory is anonymized and aggregated only.",
       'gdoc.summary':'▸ Optional public passport (Google document)',
       'gdoc.warn':'<strong>Caution:</strong> a link-shared document is visible to anyone who has the address. Do not publish personal data or secrets.',
       'gdoc.intro':'No new Gmail needed. If you want a public node passport, create a Google document yourself, paste the copied JSON there and enter the link below.',
@@ -1669,6 +1737,30 @@ foreach ($c in $tools) {
       'detail.title':'Объяснение связи','detail.body':'Кликни узел графа, чтобы увидеть его роль, ограничения и обоснование.',
       'foot.hint':'Файл maximon_graph.json содержит железо, роли, ограничения, две оси и связи графа.',
       'foot.save':'Сохранить граф','foot.copy':'⧉ Копировать JSON',
+      "orch.eyebrow":"LLM+ Orchestrator",
+      "orch.title":"От графа к проверенной команде агентов",
+      "orch.lead":"Файл maximon_graph.json это не только железо, роли, ограничения, две оси и связи графа. Это паспорт, по которому smart-auto назначает работу минимальному достаточному контуру, доказывает результат через Verifier и сохраняет доказанный опыт в долгосрочную память GitHub.",
+      "orch.s1.t":"1 · Probe",
+      "orch.s1.b":"Профиль железа без личных идентификаторов.",
+      "orch.s2.t":"2 · Граф",
+      "orch.s2.b":"Роли, ограничения, Endurance, Decision и связи.",
+      "orch.s3.t":"3 · Smart-auto",
+      "orch.s3.b":"Намерение, режим, атомарные workunit и контур.",
+      "orch.s4.t":"4 · Verifier",
+      "orch.s4.b":"Тесты, источники, повторное выполнение или quorum. Ограниченный Ralph loop.",
+      "orch.s5.t":"5 · Память GitHub",
+      "orch.s5.b":"Результаты после фильтра приватности, ошибки, исправления и проверенные skills.",
+      "orch.r1":"Слабый CPU или мобильное устройство. Retrieval, классификация, фильтрация и источники.",
+      "orch.r2":"CPU с 16 ГБ RAM или GPU до 4 ГБ VRAM. Атомарный код, тесты и исправления.",
+      "orch.r3":"GPU примерно 6 до 8 ГБ VRAM после доказательства. Архитектура и сложный анализ.",
+      "orch.r4":"Очередь, State, сроки, приватность, кредиты и репутация. Lenovo может координировать дома.",
+      "orch.r5":"Независимая проверка перед завершением или кредитом. Нет доказательства, нет готовности.",
+      "orch.r6":"Длинные задачи владельца или сети с утренним отчётом и жёсткими лимитами.",
+      "orch.f1":"Внутри файла: железо и runtime",
+      "orch.f2":"Внутри файла: роли и ограничения",
+      "orch.f3":"Внутри файла: оси и связи графа",
+      "orch.f4":"Следующий слой: benchmark, валидация и ссылки на память GitHub",
+      "orch.note":"Личные задачи остаются локальными. Секреты и личные идентификаторы никогда не уходят в GitHub. Публичная память только обезличенная и агрегированная.",
       'gdoc.summary':'▸ Необязательный публичный паспорт (Google документ)',
       'gdoc.warn':'<strong>Осторожно:</strong> доступ по ссылке означает, что документ увидит любой человек, у которого окажется адрес. Не публикуй личные данные и секреты.',
       'gdoc.intro':'Новый Gmail не нужен. Если хочешь публичный паспорт узла, сам создай Google документ, вставь туда скопированный JSON и укажи ссылку ниже.',
@@ -1828,6 +1920,30 @@ foreach ($c in $tools) {
       'detail.title':'Explicación de la conexión','detail.body':'Haz clic en un nodo del grafo para ver su rol, límites y razonamiento.',
       'foot.hint':'maximon_graph.json contiene hardware, roles, límites, ambos ejes y aristas del grafo.',
       'foot.save':'Guardar grafo','foot.copy':'⧉ Copiar JSON',
+      "orch.eyebrow":"LLM+ Orchestrator",
+      "orch.title":"Del grafo a un equipo verificado de agentes",
+      "orch.lead":"maximon_graph.json no es solo hardware, roles, límites, ambos ejes y enlaces del grafo. Es el pasaporte que smart-auto usa para asignar trabajo al contorno mínimo suficiente, probar el resultado con Verifier y guardar la experiencia probada en la memoria a largo plazo de GitHub.",
+      "orch.s1.t":"1 · Probe",
+      "orch.s1.b":"Perfil de hardware sin identificadores personales.",
+      "orch.s2.t":"2 · Grafo",
+      "orch.s2.b":"Roles, límites, Endurance, Decision y enlaces.",
+      "orch.s3.t":"3 · Smart-auto",
+      "orch.s3.b":"Intención, modo, workunits atómicos y contorno.",
+      "orch.s4.t":"4 · Verifier",
+      "orch.s4.b":"Pruebas, fuentes, repetición o quorum. Ralph loop limitado.",
+      "orch.s5.t":"5 · Memoria GitHub",
+      "orch.s5.b":"Resultados filtrados por privacidad, errores, correcciones y skills validados.",
+      "orch.r1":"CPU débil o móvil. Retrieval, clasificación, filtrado y fuentes.",
+      "orch.r2":"CPU con 16 GB RAM o GPU hasta 4 GB VRAM. Código atómico, pruebas y correcciones.",
+      "orch.r3":"GPU de unos 6 a 8 GB VRAM tras la prueba. Arquitectura y análisis complejo.",
+      "orch.r4":"Cola, State, plazos, privacidad, créditos y reputación. Lenovo puede coordinar en casa.",
+      "orch.r5":"Comprobación independiente antes de completar o dar crédito. Sin prueba no hay listo.",
+      "orch.r6":"Tareas largas del dueño o de la red con informe matinal y límites duros.",
+      "orch.f1":"Dentro del archivo: hardware y runtime",
+      "orch.f2":"Dentro del archivo: roles y límites",
+      "orch.f3":"Dentro del archivo: ejes y enlaces del grafo",
+      "orch.f4":"Siguiente capa: benchmark, validación y enlaces a memoria GitHub",
+      "orch.note":"Las tareas personales quedan locales. Secretos e identificadores personales nunca van a GitHub. La memoria pública es solo anonimizada y agregada.",
       'gdoc.summary':'▸ Pasaporte público opcional (documento de Google)',
       'gdoc.warn':'<strong>Precaución:</strong> un documento compartido por enlace es visible para cualquiera que tenga la dirección. No publiques datos personales ni secretos.',
       'gdoc.intro':'No necesitas un Gmail nuevo. Si quieres un pasaporte público del nodo, crea tú mismo un documento de Google, pega allí el JSON copiado e indica el enlace abajo.',
