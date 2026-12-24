@@ -837,22 +837,332 @@
             <h4 data-i18n="builder.check.t">1. Check installed tools</h4>
             <p data-i18n="builder.check.b">Run these commands in PowerShell. Copy the block below and paste it into PowerShell.</p>
             <div class="cmdline">
-              <code>Write-Host "=== Shell ==="
-Write-Host ("PowerShell " + $PSVersionTable.PSVersion)
-Write-Host ("OS: " + (Get-CimInstance Win32_OperatingSystem).Caption + " build " + [System.Environment]::OSVersion.Version.Build)
-Write-Host ""
-Write-Host "=== Tools ==="
-$tools = 'powershell','python','pip','git','node','npm','ollama','winget','docker','curl','nvidia-smi','coreinfo'
-foreach ($c in $tools) {
-  $x = Get-Command $c -ErrorAction SilentlyContinue
-  if ($x) {
-    $ver = try { (& $c --version 2>&1 | Select-Object -First 1) } catch { $x.Version }
-    Write-Host ("OK   " + $c.PadRight(12) + " " + $ver)
-  } else {
-    Write-Host ("MISS " + $c.PadRight(12))
-  }
+              <code>&amp; {
+    # LLM+ AutoProfiler - Windows
+    # No automatic downloads
+
+    Write-Host &quot;`n=== LLM+ AutoProfiler ===&quot; -ForegroundColor Cyan
+
+    # 1. Find Ollama
+    $cmd = Get-Command ollama -ErrorAction SilentlyContinue
+
+    if ($cmd) {
+        $exe = $cmd.Source
+    }
+    else {
+        $exe = Join-Path $env:LOCALAPPDATA &quot;Programs\Ollama\ollama.exe&quot;
+
+        if (-not (Test-Path $exe)) {
+            Write-Host &quot;Ollama is not installed or not found.&quot; -ForegroundColor Red
+            Write-Host &quot;Nothing will be downloaded.&quot;
+            return
+        }
+    }
+
+    # 2. Check version
+    Write-Host &quot;`nOllama version:&quot; -ForegroundColor Green
+    &amp; $exe --version
+
+    # 3. Check installed models
+    Write-Host &quot;`nInstalled models:&quot; -ForegroundColor Cyan
+
+    try {
+        $response = Invoke-RestMethod `
+            -Uri &quot;http://127.0.0.1:11434/api/tags&quot; `
+            -TimeoutSec 5
+
+        $installed = @($response.models | ForEach-Object { $_.name })
+    }
+    catch {
+        Write-Host &quot;Ollama server is not responding.&quot; -ForegroundColor Red
+        Write-Host &quot;Start Ollama and run this script again.&quot;
+        return
+    }
+
+    if ($installed.Count -eq 0) {
+        Write-Host &quot;No models installed.&quot;
+    }
+    else {
+        $installed | ForEach-Object {
+            Write-Host &quot;  $_&quot; -ForegroundColor Green
+        }
+    }
+
+    # 4. Choose mode
+    Write-Host &quot;`n=== SELECT MODE ===&quot; -ForegroundColor Cyan
+
+    Write-Host &quot;1 - Fast: Qwen Coder 3B, context 8192&quot;
+    Write-Host &quot;2 - Powerful: Qwen 2.5 7B, context 4096&quot;
+    Write-Host &quot;3 - Night: Qwen Night, context 2048&quot;
+    Write-Host &quot;0 - Exit&quot;
+
+    $choice = Read-Host &quot;`nEnter 1, 2, 3 or 0&quot;
+
+    switch ($choice) {
+        &quot;1&quot; {
+            $model = &quot;qwen2.5-coder:3b&quot;
+            $ctx = 8192
+            $gpu = 99
+            $keepAlive = &quot;5m&quot;
+        }
+        &quot;2&quot; {
+            $model = &quot;qwen2.5:7b&quot;
+            $ctx = 4096
+            $gpu = 20
+            $keepAlive = &quot;5m&quot;
+        }
+        &quot;3&quot; {
+            $model = &quot;qwen-night:latest&quot;
+            $ctx = 2048
+            $gpu = 20
+            $keepAlive = &quot;30m&quot;
+        }
+        &quot;0&quot; {
+            Write-Host &quot;Exit. Nothing changed.&quot;
+            return
+        }
+        default {
+            Write-Host &quot;Invalid selection. Exit.&quot; -ForegroundColor Yellow
+            return
+        }
+    }
+
+    # 5. Check selected model
+    Write-Host &quot;`nSelected model: $model&quot; -ForegroundColor Cyan
+
+    if ($installed -notcontains $model) {
+        Write-Host &quot;Model is not installed.&quot; -ForegroundColor Yellow
+
+        $confirm = Read-Host &quot;Download $model ? Type YES to confirm&quot;
+
+        if ($confirm -cne &quot;YES&quot;) {
+            Write-Host &quot;Download cancelled. Exit.&quot;
+            return
+        }
+
+        Write-Host &quot;Downloading $model...&quot; -ForegroundColor Yellow
+
+        &amp; $exe pull $model
+
+        if ($LASTEXITCODE -ne 0) {
+            Write-Host &quot;Download failed.&quot; -ForegroundColor Red
+            return
+        }
+    }
+    else {
+        Write-Host &quot;Model already installed. No download needed.&quot; -ForegroundColor Green
+    }
+
+    # 6. Confirm launch
+    Write-Host &quot;`n=== LAUNCH SETTINGS ===&quot; -ForegroundColor Cyan
+
+    Write-Host &quot;Model: $model&quot;
+    Write-Host &quot;Context: $ctx&quot;
+    Write-Host &quot;GPU layers requested: $gpu&quot;
+    Write-Host &quot;Keep alive: $keepAlive&quot;
+
+    $launch = Read-Host &quot;`nLaunch model? Type YES to confirm&quot;
+
+    if ($launch -cne &quot;YES&quot;) {
+        Write-Host &quot;Launch cancelled.&quot;
+        return
+    }
+
+    # 7. Run model with options
+    $body = @{
+        model = $model
+        prompt = &quot;Ответь кратко на русском языке: модель готова к работе?&quot;
+        stream = $false
+        keep_alive = $keepAlive
+        options = @{
+            num_ctx = $ctx
+            num_gpu = $gpu
+        }
+    } | ConvertTo-Json -Depth 5
+
+    Write-Host &quot;`nStarting model...&quot; -ForegroundColor Green
+
+    try {
+        $result = Invoke-RestMethod `
+            -Uri &quot;http://127.0.0.1:11434/api/generate&quot; `
+            -Method Post `
+            -ContentType &quot;application/json; charset=utf-8&quot; `
+            -Body ([System.Text.Encoding]::UTF8.GetBytes($body)) `
+            -TimeoutSec 600
+
+        Write-Host &quot;`nMODEL RESPONSE:&quot; -ForegroundColor Cyan
+        Write-Host $result.response
+
+        Write-Host &quot;`nGPU / CPU STATUS:&quot; -ForegroundColor Cyan
+        &amp; $exe ps
+    }
+    catch {
+        Write-Host &quot;Model launch failed: $_&quot; -ForegroundColor Red
+    }
 }</code>
-              <button type="button" class="copy-btn" data-copy="Write-Host &quot;=== Shell ===&quot;; Write-Host (&quot;PowerShell &quot; + $PSVersionTable.PSVersion); Write-Host (&quot;OS: &quot; + (Get-CimInstance Win32_OperatingSystem).Caption + &quot; build &quot; + [System.Environment]::OSVersion.Version.Build); Write-Host &quot;&quot;; Write-Host &quot;=== Tools ===&quot;; $tools = 'powershell','python','pip','git','node','npm','ollama','winget','docker','curl','nvidia-smi','coreinfo'; foreach ($c in $tools) { $x = Get-Command $c -ErrorAction SilentlyContinue; if ($x) { $ver = try { (& $c --version 2&gt;&amp;1 | Select-Object -First 1) } catch { $x.Version }; Write-Host (&quot;OK   &quot; + $c.PadRight(12) + &quot; &quot; + $ver) } else { Write-Host (&quot;MISS &quot; + $c.PadRight(12)) } }" data-i18n="copy">Copy</button>
+              <button type="button" class="copy-btn" data-copy="&amp; {
+    # LLM+ AutoProfiler - Windows
+    # No automatic downloads
+
+    Write-Host &quot;`n=== LLM+ AutoProfiler ===&quot; -ForegroundColor Cyan
+
+    # 1. Find Ollama
+    $cmd = Get-Command ollama -ErrorAction SilentlyContinue
+
+    if ($cmd) {
+        $exe = $cmd.Source
+    }
+    else {
+        $exe = Join-Path $env:LOCALAPPDATA &quot;Programs\Ollama\ollama.exe&quot;
+
+        if (-not (Test-Path $exe)) {
+            Write-Host &quot;Ollama is not installed or not found.&quot; -ForegroundColor Red
+            Write-Host &quot;Nothing will be downloaded.&quot;
+            return
+        }
+    }
+
+    # 2. Check version
+    Write-Host &quot;`nOllama version:&quot; -ForegroundColor Green
+    &amp; $exe --version
+
+    # 3. Check installed models
+    Write-Host &quot;`nInstalled models:&quot; -ForegroundColor Cyan
+
+    try {
+        $response = Invoke-RestMethod `
+            -Uri &quot;http://127.0.0.1:11434/api/tags&quot; `
+            -TimeoutSec 5
+
+        $installed = @($response.models | ForEach-Object { $_.name })
+    }
+    catch {
+        Write-Host &quot;Ollama server is not responding.&quot; -ForegroundColor Red
+        Write-Host &quot;Start Ollama and run this script again.&quot;
+        return
+    }
+
+    if ($installed.Count -eq 0) {
+        Write-Host &quot;No models installed.&quot;
+    }
+    else {
+        $installed | ForEach-Object {
+            Write-Host &quot;  $_&quot; -ForegroundColor Green
+        }
+    }
+
+    # 4. Choose mode
+    Write-Host &quot;`n=== SELECT MODE ===&quot; -ForegroundColor Cyan
+
+    Write-Host &quot;1 - Fast: Qwen Coder 3B, context 8192&quot;
+    Write-Host &quot;2 - Powerful: Qwen 2.5 7B, context 4096&quot;
+    Write-Host &quot;3 - Night: Qwen Night, context 2048&quot;
+    Write-Host &quot;0 - Exit&quot;
+
+    $choice = Read-Host &quot;`nEnter 1, 2, 3 or 0&quot;
+
+    switch ($choice) {
+        &quot;1&quot; {
+            $model = &quot;qwen2.5-coder:3b&quot;
+            $ctx = 8192
+            $gpu = 99
+            $keepAlive = &quot;5m&quot;
+        }
+        &quot;2&quot; {
+            $model = &quot;qwen2.5:7b&quot;
+            $ctx = 4096
+            $gpu = 20
+            $keepAlive = &quot;5m&quot;
+        }
+        &quot;3&quot; {
+            $model = &quot;qwen-night:latest&quot;
+            $ctx = 2048
+            $gpu = 20
+            $keepAlive = &quot;30m&quot;
+        }
+        &quot;0&quot; {
+            Write-Host &quot;Exit. Nothing changed.&quot;
+            return
+        }
+        default {
+            Write-Host &quot;Invalid selection. Exit.&quot; -ForegroundColor Yellow
+            return
+        }
+    }
+
+    # 5. Check selected model
+    Write-Host &quot;`nSelected model: $model&quot; -ForegroundColor Cyan
+
+    if ($installed -notcontains $model) {
+        Write-Host &quot;Model is not installed.&quot; -ForegroundColor Yellow
+
+        $confirm = Read-Host &quot;Download $model ? Type YES to confirm&quot;
+
+        if ($confirm -cne &quot;YES&quot;) {
+            Write-Host &quot;Download cancelled. Exit.&quot;
+            return
+        }
+
+        Write-Host &quot;Downloading $model...&quot; -ForegroundColor Yellow
+
+        &amp; $exe pull $model
+
+        if ($LASTEXITCODE -ne 0) {
+            Write-Host &quot;Download failed.&quot; -ForegroundColor Red
+            return
+        }
+    }
+    else {
+        Write-Host &quot;Model already installed. No download needed.&quot; -ForegroundColor Green
+    }
+
+    # 6. Confirm launch
+    Write-Host &quot;`n=== LAUNCH SETTINGS ===&quot; -ForegroundColor Cyan
+
+    Write-Host &quot;Model: $model&quot;
+    Write-Host &quot;Context: $ctx&quot;
+    Write-Host &quot;GPU layers requested: $gpu&quot;
+    Write-Host &quot;Keep alive: $keepAlive&quot;
+
+    $launch = Read-Host &quot;`nLaunch model? Type YES to confirm&quot;
+
+    if ($launch -cne &quot;YES&quot;) {
+        Write-Host &quot;Launch cancelled.&quot;
+        return
+    }
+
+    # 7. Run model with options
+    $body = @{
+        model = $model
+        prompt = &quot;Ответь кратко на русском языке: модель готова к работе?&quot;
+        stream = $false
+        keep_alive = $keepAlive
+        options = @{
+            num_ctx = $ctx
+            num_gpu = $gpu
+        }
+    } | ConvertTo-Json -Depth 5
+
+    Write-Host &quot;`nStarting model...&quot; -ForegroundColor Green
+
+    try {
+        $result = Invoke-RestMethod `
+            -Uri &quot;http://127.0.0.1:11434/api/generate&quot; `
+            -Method Post `
+            -ContentType &quot;application/json; charset=utf-8&quot; `
+            -Body ([System.Text.Encoding]::UTF8.GetBytes($body)) `
+            -TimeoutSec 600
+
+        Write-Host &quot;`nMODEL RESPONSE:&quot; -ForegroundColor Cyan
+        Write-Host $result.response
+
+        Write-Host &quot;`nGPU / CPU STATUS:&quot; -ForegroundColor Cyan
+        &amp; $exe ps
+    }
+    catch {
+        Write-Host &quot;Model launch failed: $_&quot; -ForegroundColor Red
+    }
+}" data-i18n="copy">Copy</button>
             </div>
           </div>
           <div class="builder-card">
