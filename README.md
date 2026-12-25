@@ -66,3 +66,7 @@ Russian documentation: `README.ru.md`.
 ## License
 
 Apache License 2.0. See `LICENSE`.
+
+## Companion repository
+
+Maximons is one project developed in two repositories. This repository is the public face: the website, the verified Windows probe for ordinary users, releases and the Apache-2.0 license. The working hybrid contour lives in the companion repository: [ainsoosaar/maximons-autoprofiler](https://github.com/ainsoosaar/maximons-autoprofiler) with the LiteLLM smart-auto contour, the Maximons network scripts, the guard layer and Colibri and Jcode integration docs.

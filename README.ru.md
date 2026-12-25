@@ -62,3 +62,7 @@ Probe локальный и без телеметрии по замыслу. П�
 ## Лицензия
 
 Apache License 2.0. Смотри файл `LICENSE`.
+
+## Репозиторий компаньона
+
+Maximons это один проект, который развивается в двух репозиториях. Этот репозиторий публичное лицо: сайт, проверенный Windows probe для обычных пользователей, релизы и лицензия Apache-2.0. Рабочий гибридный контур живёт в репозитории компаньона: [ainsoosaar/maximons-autoprofiler](https://github.com/ainsoosaar/maximons-autoprofiler) с контуром LiteLLM smart-auto, скриптами сети Maximons, guard слоем и документацией интеграции Colibri и Jcode.
