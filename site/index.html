@@ -1536,6 +1536,27 @@ foreach ($c in $tools) {
     </div>
   </section>
 
+
+  <section id="capability-packs" aria-labelledby="packs-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow" data-i18n="packs.eyebrow">Capability Packs · v0.3 concept</div>
+        <h2 id="packs-title" data-i18n="packs.title">Modular node abilities, proven pack by pack</h2>
+        <p data-i18n="packs.lead">A Maximon is described not only by hardware and roles, but also by packs of open applications. A pack is installed only if the hardware passes readiness checks, and the ability is proven by an Autonomy Test on that machine: pass rate after warm-up, an independent verifier, and credits only for valid results. Until that test, verified stays pending.</p>
+      </div>
+      <div class="principles">
+        <article class="principle"><div class="glyph">1</div><div class="ptitle" data-i18n="packs.c1.t">Ingest · voice and meetings</div><p data-i18n="packs.c1.b">Local dictation, meeting transcripts and classification of incoming tasks. A weak node can capture and route honestly, without promising generative autonomy.</p></article>
+        <article class="principle"><div class="glyph">2</div><div class="ptitle" data-i18n="packs.c2.t">Knowledge · local base with citations</div><p data-i18n="packs.c2.b">A local knowledge base and retrieval where answers carry sources. The index is limited by RAM and disk, and it stays on the node unless the owner allows export.</p></article>
+        <article class="principle"><div class="glyph">3</div><div class="ptitle" data-i18n="packs.c3.t">Builder · code and design</div><p data-i18n="packs.c3.b">Code and design as atomic tasks with a diff, tests and a checklist. On a small resident model only short tasks are honest; complex work needs proof or a fallback.</p></article>
+        <article class="principle"><div class="glyph">4</div><div class="ptitle" data-i18n="packs.c4.t">Media · video and voice reports</div><p data-i18n="packs.c4.b">Video cutting, rendering and voice morning reports in a night queue. Needs free disk and tools such as FFmpeg; on weak hardware only scenarios and metadata.</p></article>
+        <article class="principle"><div class="glyph">5</div><div class="ptitle" data-i18n="packs.c5.t">Research · web data online</div><p data-i18n="packs.c5.b">Web and SEO data through checked tools, online and within a money budget set before the run. Paid data is never presented as an offline result.</p></article>
+        <article class="principle"><div class="glyph">6</div><div class="ptitle" data-i18n="packs.c6.t">Orchestrator · routing and night pipelines</div><p data-i18n="packs.c6.b">Smart-auto routing, atomic workunits, sandbox tasks and night pipelines. External models are logged as external fallback and need the node policy to allow them.</p></article>
+      </div>
+      <p data-i18n="packs.limits" style="margin-top:24px;overflow-wrap:anywhere">Honest limits from our check of the open stack: OpenTag is not a task router and is not in the packs; classification is done by our own smart-auto on a small local model. OpenHands is not a default for a 4 GB VRAM card or a CPU-only node. Research data tools are online and paid, with a budget, not offline-first.</p>
+      <p data-i18n="packs.note" style="margin-top:14px;overflow-wrap:anywhere">The verified path today is the Windows probe 0.1.1 with a double-click start; probe v0.2 and other systems are experimental. Pack applications are still experimental on old hardware: we check each one against its primary source, license and requirements, and we do not promise speed or autonomy before our own measurement. A weak node honestly gets light roles, not a promise of a large model.</p>
+    </div>
+  </section>
+
   <section id="colibri" aria-labelledby="colibri-title">
     <div class="wrap">
       <div class="section-head">
@@ -1903,6 +1924,23 @@ foreach ($c in $tools) {
       "orch.f3":"Inside the file: axes and graph edges",
       "orch.f4":"Next layer: benchmark, validation and GitHub memory links",
       "orch.note":"Personal tasks stay local. Secrets and personal identifiers never go to GitHub. Public memory is anonymized and aggregated only.",
+      "packs.eyebrow":"Capability Packs · v0.3 concept",
+      "packs.title":"Modular node abilities, proven pack by pack",
+      "packs.lead":"A Maximon is described not only by hardware and roles, but also by packs of open applications. A pack is installed only if the hardware passes readiness checks, and the ability is proven by an Autonomy Test on that machine: pass rate after warm-up, an independent verifier, and credits only for valid results. Until that test, verified stays pending.",
+      "packs.c1.t":"Ingest · voice and meetings",
+      "packs.c1.b":"Local dictation, meeting transcripts and classification of incoming tasks. A weak node can capture and route honestly, without promising generative autonomy.",
+      "packs.c2.t":"Knowledge · local base with citations",
+      "packs.c2.b":"A local knowledge base and retrieval where answers carry sources. The index is limited by RAM and disk, and it stays on the node unless the owner allows export.",
+      "packs.c3.t":"Builder · code and design",
+      "packs.c3.b":"Code and design as atomic tasks with a diff, tests and a checklist. On a small resident model only short tasks are honest; complex work needs proof or a fallback.",
+      "packs.c4.t":"Media · video and voice reports",
+      "packs.c4.b":"Video cutting, rendering and voice morning reports in a night queue. Needs free disk and tools such as FFmpeg; on weak hardware only scenarios and metadata.",
+      "packs.c5.t":"Research · web data online",
+      "packs.c5.b":"Web and SEO data through checked tools, online and within a money budget set before the run. Paid data is never presented as an offline result.",
+      "packs.c6.t":"Orchestrator · routing and night pipelines",
+      "packs.c6.b":"Smart-auto routing, atomic workunits, sandbox tasks and night pipelines. External models are logged as external fallback and need the node policy to allow them.",
+      "packs.limits":"Honest limits from our check of the open stack: OpenTag is not a task router and is not in the packs; classification is done by our own smart-auto on a small local model. OpenHands is not a default for a 4 GB VRAM card or a CPU-only node. Research data tools are online and paid, with a budget, not offline-first.",
+      "packs.note":"The verified path today is the Windows probe 0.1.1 with a double-click start; probe v0.2 and other systems are experimental. Pack applications are still experimental on old hardware: we check each one against its primary source, license and requirements, and we do not promise speed or autonomy before our own measurement. A weak node honestly gets light roles, not a promise of a large model.",
       'gdoc.summary':'▸ Optional public passport (Google document)',
       'gdoc.warn':'<strong>Caution:</strong> a link-shared document is visible to anyone who has the address. Do not publish personal data or secrets.',
       'gdoc.intro':'No new Gmail needed. If you want a public node passport, create a Google document yourself, paste the copied JSON there and enter the link below.',
@@ -2087,6 +2125,23 @@ foreach ($c in $tools) {
       "orch.f3":"Внутри файла: оси и связи графа",
       "orch.f4":"Следующий слой: benchmark, валидация и ссылки на память GitHub",
       "orch.note":"Личные задачи остаются локальными. Секреты и личные идентификаторы никогда не уходят в GitHub. Публичная память только обезличенная и агрегированная.",
+      "packs.eyebrow":"Capability Packs · концепция v0.3",
+      "packs.title":"Модульные способности узла, доказанные по пакам",
+      "packs.lead":"Maximon описывается не только железом и ролями, но и паками открытых приложений. Пак ставится только если железо прошло проверку готовности, а способность доказывается Autonomy Test на этой машине: доля пройденных задач после прогрева, независимый verifier, кредиты только за валидный результат. До этого теста verified остаётся pending.",
+      "packs.c1.t":"Ingest · голос и встречи",
+      "packs.c1.b":"Локальная диктовка, транскрипты встреч и классификация входящих задач. Слабый узел честно захватывает и маршрутизирует, не обещая генеративную автономию.",
+      "packs.c2.t":"Knowledge · локальная база с цитатами",
+      "packs.c2.b":"Локальная база знаний и retrieval, где ответы несут источники. Индекс ограничен RAM и диском и остаётся на узле, пока владелец не разрешит экспорт.",
+      "packs.c3.t":"Builder · код и дизайн",
+      "packs.c3.b":"Код и дизайн атомарными задачами с diff, тестами и чек-листом. На малой резидентной модели честны только короткие задачи; сложная работа требует доказательства или fallback.",
+      "packs.c4.t":"Media · видео и голосовые отчёты",
+      "packs.c4.b":"Нарезка видео, рендер и голосовые утренние отчёты в ночной очереди. Нужны свободный диск и инструменты вроде FFmpeg; на слабом железе только сценарии и метаданные.",
+      "packs.c5.t":"Research · веб данные online",
+      "packs.c5.b":"Веб и SEO данные через проверенные инструменты, online и в денежном бюджете, заданном до запуска. Платные данные никогда не выдаются за offline результат.",
+      "packs.c6.t":"Orchestrator · маршрутизация и ночные пайплайны",
+      "packs.c6.b":"Маршрутизация smart-auto, атомарные workunit, задачи в песочнице и ночные пайплайны. Внешние модели логируются как external fallback и требуют разрешения политики узла.",
+      "packs.limits":"Честные ограничения из нашей проверки открытого стека: OpenTag не маршрутизатор задач и в паки не входит; классификацию делает наш smart-auto на малой локальной модели. OpenHands не вариант по умолчанию для карты 4 ГБ VRAM или CPU узла. Инструменты research данных online и платные, с бюджетом, а не offline-first.",
+      "packs.note":"Проверенный путь сегодня это Windows probe 0.1.1 двойным щелчком; probe v0.2 и другие системы экспериментальны. Приложения паков пока экспериментальны на старом железе: мы проверяем каждое по первоисточнику, лицензии и требованиям и не обещаем скорость и автономность до собственного замера. Слабый узел честно получает лёгкие роли, а не обещание большой модели.",
       'gdoc.summary':'▸ Необязательный публичный паспорт (Google документ)',
       'gdoc.warn':'<strong>Осторожно:</strong> доступ по ссылке означает, что документ увидит любой человек, у которого окажется адрес. Не публикуй личные данные и секреты.',
       'gdoc.intro':'Новый Gmail не нужен. Если хочешь публичный паспорт узла, сам создай Google документ, вставь туда скопированный JSON и укажи ссылку ниже.',
@@ -2271,6 +2326,23 @@ foreach ($c in $tools) {
       "orch.f3":"Dentro del archivo: ejes y enlaces del grafo",
       "orch.f4":"Siguiente capa: benchmark, validación y enlaces a memoria GitHub",
       "orch.note":"Las tareas personales quedan locales. Secretos e identificadores personales nunca van a GitHub. La memoria pública es solo anonimizada y agregada.",
+      "packs.eyebrow":"Capability Packs · concepto v0.3",
+      "packs.title":"Capacidades modulares del nodo, probadas paquete a paquete",
+      "packs.lead":"Un Maximon se describe no solo por su hardware y sus roles, sino también por paquetes de aplicaciones abiertas. Un paquete se instala solo si el hardware supera las comprobaciones de preparación, y la capacidad se demuestra con un Autonomy Test en esa máquina: tasa de tareas superadas tras el calentamiento, un verificador independiente y créditos solo por resultados válidos. Hasta esa prueba, verified queda pending.",
+      "packs.c1.t":"Ingest · voz y reuniones",
+      "packs.c1.b":"Dictado local, transcripciones de reuniones y clasificación de tareas entrantes. Un nodo débil captura y enruta con honestidad, sin prometer autonomía generativa.",
+      "packs.c2.t":"Knowledge · base local con citas",
+      "packs.c2.b":"Una base de conocimiento local y retrieval donde las respuestas llevan fuentes. El índice está limitado por RAM y disco y queda en el nodo salvo que el dueño permita exportarlo.",
+      "packs.c3.t":"Builder · código y diseño",
+      "packs.c3.b":"Código y diseño como tareas atómicas con diff, pruebas y lista de control. En un modelo pequeño residente solo las tareas cortas son honestas; el trabajo complejo necesita prueba o fallback.",
+      "packs.c4.t":"Media · vídeo e informes de voz",
+      "packs.c4.b":"Corte de vídeo, renderizado e informes matinales de voz en una cola nocturna. Necesita disco libre y herramientas como FFmpeg; en hardware débil solo guiones y metadatos.",
+      "packs.c5.t":"Research · datos web en línea",
+      "packs.c5.b":"Datos web y SEO mediante herramientas comprobadas, en línea y dentro de un presupuesto de dinero fijado antes de ejecutar. Los datos pagados nunca se presentan como resultado offline.",
+      "packs.c6.t":"Orchestrator · enrutamiento y procesos nocturnos",
+      "packs.c6.b":"Enrutamiento smart-auto, workunits atómicos, tareas en sandbox y procesos nocturnos. Los modelos externos se registran como external fallback y necesitan el permiso de la política del nodo.",
+      "packs.limits":"Límites honestos de nuestra comprobación del stack abierto: OpenTag no es un enrutador de tareas y no está en los paquetes; la clasificación la hace nuestro smart-auto en un modelo local pequeño. OpenHands no es opción por defecto para una tarjeta de 4 GB VRAM o un nodo solo CPU. Las herramientas de datos research son en línea y pagadas, con presupuesto, no offline-first.",
+      "packs.note":"La ruta verificada hoy es la sonda de Windows 0.1.1 con inicio de doble clic; la sonda v0.2 y otros sistemas son experimentales. Las aplicaciones de los paquetes aún son experimentales en hardware antiguo: comprobamos cada una en su fuente primaria, su licencia y sus requisitos, y no prometemos velocidad ni autonomía antes de nuestra propia medición. Un nodo débil recibe con honestidad roles ligeros, no la promesa de un modelo grande.",
       'gdoc.summary':'▸ Pasaporte público opcional (documento de Google)',
       'gdoc.warn':'<strong>Precaución:</strong> un documento compartido por enlace es visible para cualquiera que tenga la dirección. No publiques datos personales ni secretos.',
       'gdoc.intro':'No necesitas un Gmail nuevo. Si quieres un pasaporte público del nodo, crea tú mismo un documento de Google, pega allí el JSON copiado e indica el enlace abajo.',
