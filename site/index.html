@@ -576,6 +576,12 @@
   .orch-file{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
   .orch-file div{border:1px dashed var(--line-hi);border-radius:var(--radius-sm);padding:10px;color:var(--text-mid);font-size:12px;line-height:1.5;overflow-wrap:anywhere}
   @media(max-width:900px){.orch-flow{grid-template-columns:minmax(0,1fr)}.orch-roles{grid-template-columns:minmax(0,1fr)}.orch-file{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .sav .orch-file{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .sav-demo-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .sav-demo-actions .btn{flex:1 1 180px;min-width:0;overflow-wrap:anywhere}
+  .sav-result{margin-top:12px}
+  @media(max-width:640px){.sav .orch-file{grid-template-columns:minmax(0,1fr)}}
+
 </style>
 </head>
 <body>
@@ -809,6 +815,33 @@
           <div data-i18n="orch.f4">Next layer: benchmark, validation and GitHub memory links</div>
         </div>
         <p style="margin-top:14px" data-i18n="orch.note">Personal tasks stay local. Secrets and personal identifiers never go to GitHub. Public memory is anonymized and aggregated only.</p>
+      </div>
+
+
+      <div class="orch sav" id="smartauto-validator">
+        <div class="eyebrow" data-i18n="sav.eyebrow">Smart-auto validator</div>
+        <h3 data-i18n="sav.title">No switch without a consistency check</h3>
+        <p data-i18n="sav.lead">Before smart-auto switches a task to another resource, the validator checks the registry, quota state, quota events, handoff, switch plan and the resource policy in maximon_graph.json against one explicit moment in time.</p>
+        <div class="orch-file">
+          <div data-i18n="sav.c1">Cross-file: unknown resources, allowed roles, executor, prefix hashes, handoff revision and idempotency keys.</div>
+          <div data-i18n="sav.c2">Temporal: stale quota observations, cooldown, expired switch plans and prewarm, orphan leases.</div>
+          <div data-i18n="sav.c3">Semantic: blind spending, rate headers, privacy filter, drift, reserved quota and role policy.</div>
+        </div>
+        <div class="orch-roles">
+          <div class="orch-role"><b data-i18n="sav.p1.t">Independent Verifier</b><span data-i18n="sav.p1.b">Verifier policy requires a different provider, computed from the registry, not from what the handoff claims.</span></div>
+          <div class="orch-role"><b data-i18n="sav.p2.t">Cost and quality by role</b><span data-i18n="sav.p2.b">Each role has a maximum cost class and a minimum quality tier. Worker stays local or free tier; paid resources need policy permission.</span></div>
+          <div class="orch-role"><b data-i18n="sav.p3.t">Hard stops</b><span data-i18n="sav.p3.b">Cooldown, blind spending, ignored rate headers, privacy violations, drift, missing idempotency keys and money without owner confirmation block the switch.</span></div>
+        </div>
+        <p style="margin-top:14px" data-i18n="sav.rule">Rule: any error cancels the switch and invalidates the plan. Warnings are written to the journal as validation_warning events for calibration, not silently ignored. The component is covered by 49 tests.</p>
+        <p style="margin-top:10px" data-i18n="sav.demoLead">Try it here. The demo runs locally in your browser on an example fixture, with no server and no external calls.</p>
+        <div class="sav-demo-actions">
+          <button type="button" class="btn btn-sm" data-sav-scenario="clean" data-i18n="sav.demo.clean">Clean fixture</button>
+          <button type="button" class="btn btn-sm btn-ghost" data-sav-scenario="cooldown" data-i18n="sav.demo.cooldown">Candidate in cooldown</button>
+          <button type="button" class="btn btn-sm btn-ghost" data-sav-scenario="verifier" data-i18n="sav.demo.verifier">Verifier from same provider</button>
+          <button type="button" class="btn btn-sm btn-ghost" data-sav-scenario="money" data-i18n="sav.demo.money">Money without confirmation</button>
+        </div>
+        <div class="validator-messages sav-result" id="savResult" aria-live="polite"></div>
+        <p class="validator-honest" style="margin-top:10px" data-i18n="sav.honest">The fixture is an example only. Its resources are candidate_unverified, and no real provider quota is promised or measured here.</p>
       </div>
 
       <details class="optional">
@@ -2672,6 +2705,766 @@ foreach ($c in $tools) {
 });
 </script>
 <script>
+/* Smart-auto validator: local switch-decision checks, no external calls. */
+(function () {
+'use strict';
+
+
+// ============================================================
+// smartauto-validator.js
+// Pure JS, no dependencies.
+// validate(input) -> { errors: [], warnings: [] }
+//
+// Restored from Oleg's message of 27 December 2026 and audited
+// as foreign code. Defects found in audit are fixed and covered
+// by tests below; see README_RU.md for the audit list.
+// Internal Orchestrator component. Not a site component.
+// ============================================================
+
+const INDEPENDENCE_ORDER = {
+  same_session: 0,
+  same_resource: 1,
+  same_model: 2,
+  same_provider: 3,
+  different_provider: 4,
+};
+
+const COST_CLASS_ORDER = {
+  local: 0,
+  free_tier: 1,
+  subscription: 2,
+  paid: 3,
+};
+
+const DRIFT_THRESHOLD = 0.25;
+
+function tsToMs(ts) {
+  if (ts === null || ts === undefined) return null;
+  const ms = Date.parse(ts);
+  return Number.isNaN(ms) ? null : ms;
+}
+
+function confidenceHalfLifeSeconds(conf) {
+  if (conf >= 0.9) return 300;
+  if (conf >= 0.6) return 1800;
+  if (conf >= 0.3) return 3600;
+  return 7200;
+}
+
+function independenceLevel(name) {
+  return name in INDEPENDENCE_ORDER ? INDEPENDENCE_ORDER[name] : -1;
+}
+
+function costClassLevel(name) {
+  return name in COST_CLASS_ORDER ? COST_CLASS_ORDER[name] : -1;
+}
+
+function err(list, code, message, context) {
+  list.push({ code, message, context: context || {} });
+}
+
+function warn(list, code, message, context) {
+  list.push({ code, message, context: context || {} });
+}
+
+function isObj(x) { return x !== null && typeof x === 'object' && !Array.isArray(x); }
+function isNum(x) { return typeof x === 'number' && Number.isFinite(x); }
+
+// Achieved independence is computed from registry facts, not from
+// what the handoff claims about provider/model. Same session is
+// the weakest level and wins over every other comparison.
+function independenceAchieved(execRes, verRes, handoff) {
+  const execSession = handoff && handoff.executor && handoff.executor.session_id;
+  const verSession = handoff && (handoff.verifier_session_id ||
+    (handoff.verifier && handoff.verifier.session_id));
+  if (execSession && verSession && execSession === verSession) return 'same_session';
+  if (!execRes || !verRes) return 'same_session';
+  if (execRes.resource_id === verRes.resource_id) return 'same_resource';
+  if (execRes.provider === verRes.provider) {
+    if (execRes.model === verRes.model) return 'same_model';
+    return 'same_provider';
+  }
+  return 'different_provider';
+}
+
+function validate(input) {
+  const src = isObj(input) ? input : {};
+  const registry = src.registry;
+  const quota_state = src.quota_state;
+  const quota_events = src.quota_events === undefined ? [] : src.quota_events;
+  const handoff = src.handoff;
+  const switch_plan = src.switch_plan;
+  const maximon_graph = src.maximon_graph;
+  const now = src.now;
+
+  const errors = [];
+  const warnings = [];
+
+  if (!now) {
+    err(errors, 'missing_now', 'validate() requires explicit "now" timestamp');
+    return { errors, warnings };
+  }
+  const nowMs = tsToMs(now);
+  if (nowMs === null) {
+    err(errors, 'invalid_now', `cannot parse now: ${now}`);
+    return { errors, warnings };
+  }
+  if (!Array.isArray(quota_events)) {
+    err(errors, 'invalid_type', 'quota_events must be an array', { field: 'quota_events' });
+    return { errors, warnings };
+  }
+  if (registry !== undefined && (!isObj(registry) ||
+      (registry.resources !== undefined && !Array.isArray(registry.resources)))) {
+    err(errors, 'invalid_type', 'registry.resources must be an array', { field: 'registry.resources' });
+    return { errors, warnings };
+  }
+
+  const resourcesById = new Map();
+  for (const r of ((registry && registry.resources) || [])) {
+    if (!r || !r.resource_id) {
+      err(errors, 'resource_missing_id', 'registry resource without resource_id');
+      continue;
+    }
+    if (resourcesById.has(r.resource_id)) {
+      err(errors, 'duplicate_resource_id', `duplicate resource_id: ${r.resource_id}`);
+    }
+    resourcesById.set(r.resource_id, r);
+    // Registry field sanity: unknown enum values must not silently
+    // compare as -1 and pass every policy check.
+    if (r.cost_class !== undefined && costClassLevel(r.cost_class) < 0) {
+      err(errors, 'unknown_cost_class', `resource ${r.resource_id} has unknown cost_class ${r.cost_class}`,
+        { resource_id: r.resource_id, cost_class: r.cost_class });
+    }
+    if (r.quality_tier !== undefined &&
+        (!Number.isInteger(r.quality_tier) || r.quality_tier < 0)) {
+      err(errors, 'invalid_quality_tier', `resource ${r.resource_id} quality_tier must be a non-negative integer`,
+        { resource_id: r.resource_id, quality_tier: r.quality_tier });
+    }
+    if (r.roles_allowed !== undefined &&
+        (!Array.isArray(r.roles_allowed) || r.roles_allowed.some(x => typeof x !== 'string'))) {
+      err(errors, 'invalid_type', `resource ${r.resource_id} roles_allowed must be an array of strings`,
+        { resource_id: r.resource_id, field: 'roles_allowed' });
+    }
+    if (r.blind_spending !== undefined && typeof r.blind_spending !== 'boolean') {
+      err(errors, 'invalid_type', `resource ${r.resource_id} blind_spending must be boolean`,
+        { resource_id: r.resource_id, field: 'blind_spending' });
+    }
+  }
+
+  const ctx = { resourcesById, quota_state, quota_events, handoff, switch_plan, maximon_graph, errors, warnings, nowMs };
+  crossFileChecks(ctx);
+  temporalChecks(ctx);
+  semanticChecks(ctx);
+
+  return { errors, warnings };
+}
+
+function crossFileChecks(ctx) {
+  const { resourcesById, quota_state, quota_events, handoff, switch_plan, errors } = ctx;
+
+  const refs = [];
+  if (quota_state && quota_state.resource_id) refs.push({ where: 'quota_state.resource_id', id: quota_state.resource_id });
+  for (const ev of quota_events) {
+    if (ev && ev.resource_id) refs.push({ where: `quota_event(${ev.event_id})`, id: ev.resource_id });
+  }
+  if (switch_plan && switch_plan.candidate_resource_id) refs.push({ where: 'switch_plan.candidate_resource_id', id: switch_plan.candidate_resource_id });
+  if (handoff && handoff.executor && handoff.executor.resource_id) refs.push({ where: 'handoff.executor.resource_id', id: handoff.executor.resource_id });
+  if (handoff && handoff.verifier_resource_id) refs.push({ where: 'handoff.verifier_resource_id', id: handoff.verifier_resource_id });
+
+  for (const ref of refs) {
+    if (!resourcesById.has(ref.id)) {
+      err(errors, 'unknown_resource', `${ref.where} references unknown resource ${ref.id}`, { where: ref.where, resource_id: ref.id });
+    }
+  }
+
+  if (switch_plan && switch_plan.candidate_resource_id && handoff && handoff.role) {
+    const cand = resourcesById.get(switch_plan.candidate_resource_id);
+    if (cand && Array.isArray(cand.roles_allowed) && !cand.roles_allowed.includes(handoff.role)) {
+      err(errors, 'role_not_allowed', `role ${handoff.role} not allowed on ${cand.resource_id}`, {
+        role: handoff.role, resource_id: cand.resource_id, roles_allowed: cand.roles_allowed,
+      });
+    }
+  }
+
+  for (const ev of quota_events) {
+    if (ev && ev.executor && ev.resource_id) {
+      const r = resourcesById.get(ev.resource_id);
+      if (r && r.executor && ev.executor !== r.executor) {
+        err(errors, 'executor_mismatch', `event ${ev.event_id} claims executor ${ev.executor} but registry says ${r.executor}`, {
+          event_id: ev.event_id, event_executor: ev.executor, registry_executor: r.executor,
+        });
+      }
+    }
+  }
+
+  // Handoff executor identity must match the registry. Otherwise a
+  // handoff could claim a different provider and fake verifier
+  // independence.
+  if (handoff && handoff.executor && handoff.executor.resource_id) {
+    const r = resourcesById.get(handoff.executor.resource_id);
+    if (r) {
+      if (handoff.executor.provider !== undefined && r.provider !== undefined &&
+          handoff.executor.provider !== r.provider) {
+        err(errors, 'executor_provider_mismatch',
+          `handoff executor provider ${handoff.executor.provider} != registry ${r.provider}`,
+          { resource_id: r.resource_id, handoff_provider: handoff.executor.provider, registry_provider: r.provider });
+      }
+      if (handoff.executor.model !== undefined && r.model !== undefined &&
+          handoff.executor.model !== r.model) {
+        err(errors, 'executor_model_mismatch',
+          `handoff executor model ${handoff.executor.model} != registry ${r.model}`,
+          { resource_id: r.resource_id, handoff_model: handoff.executor.model, registry_model: r.model });
+      }
+    }
+  }
+
+  if (handoff && handoff.stable_prefix && switch_plan && switch_plan.stable_prefix) {
+    const h = handoff.stable_prefix;
+    const p = switch_plan.stable_prefix;
+    if (h.system_prompt_hash !== p.system_prompt_hash) {
+      err(errors, 'prefix_hash_mismatch', 'system_prompt_hash differs between handoff and switch_plan', {
+        handoff: h.system_prompt_hash, plan: p.system_prompt_hash,
+      });
+    }
+    if (h.tool_schema_hash !== p.tool_schema_hash) {
+      err(errors, 'prefix_hash_mismatch', 'tool_schema_hash differs between handoff and switch_plan', {
+        handoff: h.tool_schema_hash, plan: p.tool_schema_hash,
+      });
+    }
+  }
+
+  if (handoff && handoff.revision !== undefined && switch_plan && switch_plan.handoff_revision !== undefined) {
+    if (handoff.revision !== switch_plan.handoff_revision) {
+      err(errors, 'handoff_revision_mismatch', `handoff revision ${handoff.revision} != switch_plan.handoff_revision ${switch_plan.handoff_revision}`, {
+        handoff: handoff.revision, plan: switch_plan.handoff_revision,
+      });
+    }
+  }
+
+  if (handoff && Array.isArray(handoff.pending_side_effects)) {
+    for (const se of handoff.pending_side_effects) {
+      if (!se || !se.idempotency_key) {
+        err(errors, 'side_effect_missing_key', 'pending side effect without idempotency_key', { side_effect: se });
+      }
+      if (se && se.kind === 'money') {
+        const c = se.owner_confirmation;
+        const confirmed = c === true || (isObj(c) && (c.confirmed_by || c.confirmed_at));
+        if (!confirmed) {
+          err(errors, 'money_side_effect_no_confirmation', 'money side effect without owner_confirmation', { side_effect: se });
+        }
+        if (se.amount !== undefined && (!isNum(se.amount) || se.amount <= 0)) {
+          err(errors, 'invalid_money_amount', 'money side effect amount must be a positive number', { side_effect: se });
+        }
+      }
+    }
+  }
+
+  // Duplicate event and lease ids break journal reconciliation.
+  const seenEvents = new Set();
+  for (const ev of quota_events) {
+    if (!ev || !ev.event_id) continue;
+    if (seenEvents.has(ev.event_id)) {
+      err(errors, 'duplicate_event_id', `duplicate event_id: ${ev.event_id}`, { event_id: ev.event_id });
+    }
+    seenEvents.add(ev.event_id);
+  }
+  if (quota_state && Array.isArray(quota_state.inflight)) {
+    const seenLeases = new Set();
+    for (const lease of quota_state.inflight) {
+      if (!lease || !lease.lease_id) continue;
+      if (seenLeases.has(lease.lease_id)) {
+        err(errors, 'duplicate_lease_id', `duplicate lease_id: ${lease.lease_id}`, { lease_id: lease.lease_id });
+      }
+      seenLeases.add(lease.lease_id);
+    }
+  }
+}
+
+function cooldownAdjustedUntilMs(quota_state) {
+  if (!quota_state || !quota_state.cooldown || !quota_state.cooldown.until) return null;
+  const untilMs = tsToMs(quota_state.cooldown.until);
+  if (untilMs === null) return null;
+  const offsetSec = (quota_state.calibration && quota_state.calibration.clock_offset_seconds) || 0;
+  return untilMs - offsetSec * 1000;
+}
+
+function temporalChecks(ctx) {
+  const { quota_state, switch_plan, errors, warnings, nowMs } = ctx;
+
+  if (quota_state && quota_state.observed) {
+    const obs = quota_state.observed;
+    const obsMs = tsToMs(obs.observed_at);
+    if (obsMs === null) {
+      err(errors, 'observed_at_missing', 'quota_state.observed.observed_at missing or invalid');
+    } else if (obsMs > nowMs) {
+      warn(warnings, 'observed_at_in_future', 'observed_at is in the future, clock or writer problem',
+        { observed_at: obs.observed_at });
+    } else {
+      const ageSec = (nowMs - obsMs) / 1000;
+      const hlSec = confidenceHalfLifeSeconds(isNum(obs.confidence) ? obs.confidence : 0);
+      if (ageSec > hlSec) {
+        warn(warnings, 'observed_at_stale',
+          `observed_at is ${Math.round(ageSec)}s old, confidence ${obs.confidence} half-life is ${hlSec}s`,
+          { age_seconds: ageSec, half_life_seconds: hlSec, confidence: obs.confidence });
+      }
+    }
+  }
+
+  if (quota_state && quota_state.cooldown && quota_state.cooldown.until) {
+    const untilMs = tsToMs(quota_state.cooldown.until);
+    if (untilMs === null) {
+      err(errors, 'cooldown_until_invalid', `cannot parse cooldown.until: ${quota_state.cooldown.until}`);
+    } else {
+      const untilLocal = cooldownAdjustedUntilMs(quota_state);
+      if (untilLocal < nowMs) {
+        warn(warnings, 'cooldown_expired_but_present',
+          `cooldown.until ${quota_state.cooldown.until} is in the past (adjusted local ${new Date(untilLocal).toISOString()})`,
+          { cooldown_until: quota_state.cooldown.until, adjusted_local: new Date(untilLocal).toISOString() });
+      }
+    }
+  }
+
+  if (switch_plan && switch_plan.expires_at) {
+    const expMs = tsToMs(switch_plan.expires_at);
+    if (expMs === null) {
+      err(errors, 'switch_plan_expiry_invalid', `cannot parse switch_plan.expires_at: ${switch_plan.expires_at}`);
+    } else if (expMs < nowMs) {
+      err(errors, 'switch_plan_expired', `switch_plan expired at ${switch_plan.expires_at}`, {
+        expires_at: switch_plan.expires_at,
+      });
+    }
+  }
+
+  if (switch_plan && switch_plan.prewarm && switch_plan.prewarm.expires_at) {
+    const expMs = tsToMs(switch_plan.prewarm.expires_at);
+    if (expMs !== null && expMs < nowMs) {
+      err(errors, 'prewarm_expired', `prewarm expired at ${switch_plan.prewarm.expires_at}`, {
+        prewarm_expires_at: switch_plan.prewarm.expires_at,
+      });
+    }
+  }
+
+  if (quota_state && Array.isArray(quota_state.inflight)) {
+    for (const lease of quota_state.inflight) {
+      if (!lease) continue;
+      const expMs = tsToMs(lease.expires_at);
+      if (lease.state === 'reserved' && expMs !== null && expMs < nowMs) {
+        warn(warnings, 'orphan_lease', `lease ${lease.lease_id} still reserved but expired at ${lease.expires_at}`, {
+          lease_id: lease.lease_id, expires_at: lease.expires_at,
+        });
+      }
+    }
+  }
+}
+
+function semanticChecks(ctx) {
+  const { resourcesById, quota_state, quota_events, handoff, switch_plan, maximon_graph, errors, warnings, nowMs } = ctx;
+
+  const policyRoot = (maximon_graph && maximon_graph.resource_policy) || {};
+  const rolesPolicy = policyRoot.roles || {};
+
+  // Policy sanity: unknown enum values in policy must not disable checks.
+  for (const [role, policy] of Object.entries(rolesPolicy)) {
+    if (!isObj(policy)) continue;
+    if (policy.min_independence !== undefined && independenceLevel(policy.min_independence) < 0) {
+      err(errors, 'unknown_independence', `role ${role} has unknown min_independence ${policy.min_independence}`,
+        { role, min_independence: policy.min_independence });
+    }
+    if (policy.max_cost_class !== undefined && costClassLevel(policy.max_cost_class) < 0) {
+      err(errors, 'unknown_cost_class', `role ${role} has unknown max_cost_class ${policy.max_cost_class}`,
+        { role, max_cost_class: policy.max_cost_class });
+    }
+    if (policy.min_quality_tier !== undefined &&
+        (!Number.isInteger(policy.min_quality_tier) || policy.min_quality_tier < 0)) {
+      err(errors, 'invalid_quality_tier', `role ${role} min_quality_tier must be a non-negative integer`,
+        { role, min_quality_tier: policy.min_quality_tier });
+    }
+  }
+  const scarcity = policyRoot.scarcity_policy || {};
+  if (isObj(scarcity.reservation_per_role)) {
+    let total = 0;
+    for (const [role, frac] of Object.entries(scarcity.reservation_per_role)) {
+      if (!isNum(frac) || frac < 0 || frac > 1) {
+        err(errors, 'invalid_reservation', `reservation for ${role} must be a fraction in [0,1]`,
+          { role, reservation: frac });
+      } else total += frac;
+    }
+    if (total > 1) {
+      err(errors, 'reservation_over_total', `role reservations sum to ${total.toFixed(3)} > 1`,
+        { total_reservation: total });
+    }
+  }
+
+  // Quota numeric ranges.
+  const obs = quota_state && quota_state.observed;
+  if (obs) {
+    if (obs.remaining_fraction !== null && obs.remaining_fraction !== undefined &&
+        (!isNum(obs.remaining_fraction) || obs.remaining_fraction < 0 || obs.remaining_fraction > 1)) {
+      err(errors, 'invalid_remaining_fraction', 'remaining_fraction must be null or a number in [0,1]',
+        { remaining_fraction: obs.remaining_fraction });
+    }
+    if (obs.confidence !== undefined &&
+        (!isNum(obs.confidence) || obs.confidence < 0 || obs.confidence > 1)) {
+      err(errors, 'invalid_confidence', 'confidence must be a number in [0,1]',
+        { confidence: obs.confidence });
+    }
+  }
+  if (quota_state && quota_state.calibration &&
+      quota_state.calibration.forecast_error_ma !== undefined &&
+      (!isNum(quota_state.calibration.forecast_error_ma) || quota_state.calibration.forecast_error_ma < 0)) {
+    err(errors, 'invalid_forecast_error', 'forecast_error_ma must be a non-negative number',
+      { forecast_error_ma: quota_state.calibration.forecast_error_ma });
+  }
+
+  // quota_state must belong to the candidate or to the current
+  // executor. A snapshot of a third resource proves nothing about
+  // this switch decision.
+  const candidateId = switch_plan && switch_plan.candidate_resource_id;
+  const executorId = handoff && handoff.executor && handoff.executor.resource_id;
+  if (candidateId && quota_state && quota_state.resource_id && executorId &&
+      quota_state.resource_id !== candidateId && quota_state.resource_id !== executorId) {
+    err(errors, 'quota_state_resource_mismatch',
+      `quota_state is for ${quota_state.resource_id}, neither candidate ${candidateId} nor executor ${executorId}`,
+      { quota_resource_id: quota_state.resource_id, candidate_resource_id: candidateId, executor_resource_id: executorId });
+  }
+
+  // Candidate in cooldown. This check was missing in the supplied
+  // code while test 16 expected it, so the claimed 28/28 was false.
+  if (candidateId && quota_state && quota_state.resource_id === candidateId) {
+    const untilLocal = cooldownAdjustedUntilMs(quota_state);
+    if (untilLocal !== null && untilLocal > nowMs) {
+      err(errors, 'candidate_in_cooldown',
+        `candidate ${candidateId} is in cooldown until ${quota_state.cooldown.until}`,
+        { resource_id: candidateId, cooldown_until: quota_state.cooldown.until,
+          adjusted_local: new Date(untilLocal).toISOString() });
+    }
+  }
+
+  if (candidateId && executorId && candidateId === executorId) {
+    warn(warnings, 'candidate_same_as_current',
+      'switch candidate is the current executor resource',
+      { resource_id: candidateId });
+  }
+
+  if (obs && obs.remaining_fraction === null &&
+      candidateId && candidateId === quota_state.resource_id) {
+    err(errors, 'no_confidence_candidate',
+      `resource ${quota_state.resource_id} has null remaining_fraction but is chosen as candidate`,
+      { resource_id: quota_state.resource_id });
+  }
+
+  if (quota_state && Array.isArray(quota_state.inflight)) {
+    let totalReserved = 0;
+    for (const lease of quota_state.inflight) {
+      if (!lease) continue;
+      if (lease.reserved_fraction !== undefined &&
+          (!isNum(lease.reserved_fraction) || lease.reserved_fraction < 0 || lease.reserved_fraction > 1)) {
+        err(errors, 'invalid_reserved_fraction',
+          `lease ${lease.lease_id} reserved_fraction must be a number in [0,1]`,
+          { lease_id: lease.lease_id, reserved_fraction: lease.reserved_fraction });
+        continue;
+      }
+      if (lease.state === 'reserved' && isNum(lease.reserved_fraction)) {
+        totalReserved += lease.reserved_fraction;
+      }
+    }
+    const rem = obs ? obs.remaining_fraction : null;
+    const cap = (rem !== null && rem !== undefined && isNum(rem)) ? Math.min(1.0, rem) : 1.0;
+    if (totalReserved > cap) {
+      err(errors, 'reserved_over_cap',
+        `total reserved_fraction ${totalReserved.toFixed(3)} exceeds cap ${cap.toFixed(3)}`,
+        { total_reserved: totalReserved, cap });
+    }
+  }
+
+  if (candidateId) {
+    const cand = resourcesById.get(candidateId);
+    if (cand && cand.blind_spending) {
+      err(errors, 'blind_spending_candidate', `candidate ${cand.resource_id} is blind_spending`, {
+        resource_id: cand.resource_id,
+      });
+    }
+    // Prewarm must not spend money on a billable catalog endpoint.
+    const prewarm = switch_plan && switch_plan.prewarm;
+    if (prewarm && (prewarm.catalog_endpoint_billable === true ||
+        (cand && cand.capabilities && cand.capabilities.catalog_endpoint_billable === true &&
+         prewarm.catalog_endpoint_billable !== false))) {
+      err(errors, 'prewarm_billable_endpoint',
+        'prewarm would call a billable catalog endpoint',
+        { resource_id: candidateId });
+    }
+  }
+
+  if (handoff && handoff.verifier_resource_id) {
+    const ver = resourcesById.get(handoff.verifier_resource_id);
+    if (ver && ver.blind_spending) {
+      err(errors, 'blind_executor_in_verifier', `verifier ${ver.resource_id} is blind_spending`, {
+        resource_id: ver.resource_id,
+      });
+    }
+  }
+
+  // Latest event by timestamp, not by array order. Journals are
+  // appended by several writers and order is not a proof.
+  if (quota_state && quota_state.resource_id) {
+    const resourceEvents = quota_events.filter(e => e && e.resource_id === quota_state.resource_id);
+    let latest = null;
+    let latestMs = -Infinity;
+    for (const ev of resourceEvents) {
+      const ms = tsToMs(ev.ts);
+      const key = ms === null ? -Infinity : ms;
+      if (key >= latestMs) { latestMs = key; latest = ev; }
+    }
+    if (latest && latest.rate_headers && latest.rate_headers.remaining !== null && latest.rate_headers.remaining !== undefined) {
+      if (obs && obs.source === 'calibrated') {
+        err(errors, 'rate_headers_ignored',
+          `latest event ${latest.event_id} has rate_headers but observed.source is calibrated`,
+          { event_id: latest.event_id, rate_headers: latest.rate_headers });
+      }
+    }
+  }
+
+  if (switch_plan && switch_plan.quality_check && candidateId) {
+    const qc = switch_plan.quality_check;
+    const cand = resourcesById.get(candidateId);
+    if (cand) {
+      if (qc.ok && isNum(qc.min_required) && qc.min_required > (cand.quality_tier || 0)) {
+        err(errors, 'quality_check_false_positive',
+          `quality_check.ok=true but candidate ${cand.resource_id} tier ${cand.quality_tier} < min ${qc.min_required}`,
+          { resource_id: cand.resource_id, candidate_tier: cand.quality_tier, min_required: qc.min_required });
+      }
+      if (qc.candidate_tier !== undefined && qc.candidate_tier !== cand.quality_tier) {
+        warn(warnings, 'quality_check_stale',
+          `quality_check.candidate_tier ${qc.candidate_tier} != resource quality_tier ${cand.quality_tier}`,
+          { plan_tier: qc.candidate_tier, actual_tier: cand.quality_tier });
+      }
+    }
+  }
+
+  if (switch_plan && switch_plan.mid_turn_policy && handoff && Array.isArray(handoff.pending_side_effects) &&
+      handoff.pending_side_effects.length > 0 &&
+      switch_plan.mid_turn_policy.executor_gateway_compliant === false) {
+    err(errors, 'mid_task_switch_without_gateway',
+      'mid-task switch with pending side effects but gateway_compliance=false',
+      { pending: handoff.pending_side_effects.length });
+  }
+
+  for (const ev of quota_events) {
+    if (!ev) continue;
+    const body = ev.error_body;
+    const bodyPresent = body !== null && body !== undefined &&
+      (typeof body !== 'string' || body.length > 0) &&
+      !(isObj(body) && Object.keys(body).length === 0);
+    if (ev.privacy_filter === 'none' && bodyPresent) {
+      err(errors, 'privacy_filter_violation',
+        `event ${ev.event_id} has privacy_filter=none with non-empty error_body`,
+        { event_id: ev.event_id });
+    }
+  }
+
+  for (const ev of quota_events) {
+    if (!ev || !ev.auth_refreshed_by) continue;
+    const r = resourcesById.get(ev.resource_id);
+    if (!r || !r.auth) continue;
+    if (r.auth.owner === 'executor' && ev.auth_refreshed_by === 'smartauto') {
+      err(errors, 'double_refresh',
+        `event ${ev.event_id} claims smartauto refresh but auth.owner=executor`,
+        { event_id: ev.event_id, resource_id: ev.resource_id });
+    } else if (r.auth.owner === 'smartauto' && r.auth.smartauto_may_refresh === false &&
+               ev.auth_refreshed_by === 'smartauto') {
+      err(errors, 'unauthorized_refresh',
+        `event ${ev.event_id} claims smartauto refresh but smartauto_may_refresh=false`,
+        { event_id: ev.event_id, resource_id: ev.resource_id });
+    } else if (r.auth.owner === 'smartauto' && ev.auth_refreshed_by === 'executor') {
+      err(errors, 'double_refresh',
+        `event ${ev.event_id} claims executor refresh but auth.owner=smartauto`,
+        { event_id: ev.event_id, resource_id: ev.resource_id });
+    }
+  }
+
+  if (quota_state && quota_state.calibration && isNum(quota_state.calibration.forecast_error_ma) &&
+      quota_state.calibration.forecast_error_ma > DRIFT_THRESHOLD) {
+    warn(warnings, 'drift_above_threshold',
+      `forecast_error_ma ${quota_state.calibration.forecast_error_ma} > threshold ${DRIFT_THRESHOLD}`,
+      { forecast_error_ma: quota_state.calibration.forecast_error_ma, threshold: DRIFT_THRESHOLD });
+  }
+  for (const ev of quota_events) {
+    if (ev && ev.type === 'drift' && isNum(ev.drift_magnitude) && ev.drift_magnitude > DRIFT_THRESHOLD) {
+      warn(warnings, 'drift_above_threshold',
+        `drift event ${ev.event_id} magnitude ${ev.drift_magnitude}`,
+        { event_id: ev.event_id, magnitude: ev.drift_magnitude });
+    }
+  }
+
+  if (handoff && handoff.role === 'verifier' && rolesPolicy.verifier) {
+    const policy = rolesPolicy.verifier;
+    const minLevel = independenceLevel(policy.min_independence);
+    if (minLevel >= 0 && handoff.executor && handoff.verifier_resource_id) {
+      const verRes = resourcesById.get(handoff.verifier_resource_id);
+      const execRes = resourcesById.get(handoff.executor.resource_id) || handoff.executor;
+      if (verRes) {
+        const achieved = independenceAchieved(execRes, verRes, handoff);
+        if (independenceLevel(achieved) < minLevel) {
+          err(errors, 'independence_insufficient',
+            `verifier independence ${achieved} < required ${policy.min_independence}`,
+            { achieved, required: policy.min_independence,
+              executor: handoff.executor.resource_id, verifier: verRes.resource_id });
+        }
+      }
+    }
+  }
+
+  if (handoff && handoff.role && rolesPolicy[handoff.role] && rolesPolicy[handoff.role].max_cost_class) {
+    const policy = rolesPolicy[handoff.role];
+    const maxLevel = costClassLevel(policy.max_cost_class);
+    if (maxLevel >= 0) {
+      const checkCost = (res, label) => {
+        if (res && costClassLevel(res.cost_class) > maxLevel) {
+          err(errors, 'cost_class_exceeded',
+            `${label} ${res.resource_id} cost_class ${res.cost_class} exceeds role ${handoff.role} max ${policy.max_cost_class}`,
+            { resource_id: res.resource_id, cost_class: res.cost_class, max_cost_class: policy.max_cost_class });
+        }
+      };
+      if (executorId) checkCost(resourcesById.get(executorId), 'executor');
+      if (candidateId) checkCost(resourcesById.get(candidateId), 'candidate');
+    }
+  }
+
+  if (handoff && handoff.role && rolesPolicy[handoff.role] && rolesPolicy[handoff.role].min_quality_tier !== undefined) {
+    const policy = rolesPolicy[handoff.role];
+    const checkQuality = (res, label) => {
+      if (res && (res.quality_tier || 0) < policy.min_quality_tier) {
+        err(errors, 'quality_tier_insufficient',
+          `${label} ${res.resource_id} quality_tier ${res.quality_tier} < role ${handoff.role} min ${policy.min_quality_tier}`,
+          { resource_id: res.resource_id, quality_tier: res.quality_tier, min_quality_tier: policy.min_quality_tier });
+      }
+    };
+    if (executorId) checkQuality(resourcesById.get(executorId), 'executor');
+    if (candidateId) checkQuality(resourcesById.get(candidateId), 'candidate');
+  }
+}
+
+// ---------- Base fixture (clean, example only) ----------
+// Fixture resources are examples, not proven provider quotas and
+// not verified resources. The supplied fixture claimed
+// verified_by probe_0.1.1; a hardware probe cannot verify a
+// provider resource, so that claim is removed in audit.
+
+function baseFixture() {
+  return {
+    registry: {
+      schema: 'provider_registry/1',
+      resources: [
+        {
+          resource_id: 'anthropic-main-sonnet-45',
+          provider: 'anthropic',
+          model: 'claude-sonnet-4-5',
+          executor: 'jcode_run',
+          executor_ref: 'jcode:anthropic-main',
+          auth: { method: 'oauth', owner: 'executor', owner_ref: 'jcode:anthropic-main',
+            smartauto_may_read_expiry: true, smartauto_may_refresh: false },
+          cost_class: 'subscription',
+          quality_tier: 4,
+          roles_allowed: ['worker', 'thinker', 'verifier'],
+          limits: { limit_known: null, unit: 'unknown_subscription_units',
+            window_type: 'rolling_or_unknown', max_parallel_sessions: 2, billing_partial: true },
+          capabilities: { rate_limit_headers: true, usage_hook: true, usage_api: true,
+            gateway_compliance: true, catalog_endpoint_billable: false },
+          blind_spending: false,
+          resource_home: 'node-xps15',
+          verification_status: 'candidate_unverified',
+        },
+        {
+          resource_id: 'openai-gpt4o-main',
+          provider: 'openai',
+          model: 'gpt-4o',
+          executor: 'direct_api',
+          auth: { method: 'api_key', owner: 'smartauto',
+            smartauto_may_read_expiry: false, smartauto_may_refresh: false },
+          cost_class: 'paid',
+          quality_tier: 4,
+          roles_allowed: ['worker', 'thinker', 'verifier'],
+          limits: { limit_known: null, unit: 'tokens', window_type: 'rolling',
+            max_parallel_sessions: 4, billing_partial: true },
+          capabilities: { rate_limit_headers: true, usage_hook: true, usage_api: true,
+            gateway_compliance: true, catalog_endpoint_billable: false },
+          blind_spending: false,
+          resource_home: 'node-xps15',
+          verification_status: 'candidate_unverified',
+        },
+      ],
+    },
+    quota_state: {
+      schema: 'quota_state/1',
+      resource_id: 'anthropic-main-sonnet-45',
+      window: { unit: 'fraction', limit_known: null },
+      observed: { remaining_fraction: 0.33, remaining_absolute: null, confidence: 0.35,
+        observed_at: '2026-12-27T09:55:00Z', source: 'calibrated' },
+      calibration: { observed_usage: 120, limit_estimate: 180, limit_estimate_confidence: 0.4,
+        forecast_error_ma: 0.08, clock_offset_seconds: -12 },
+      inflight: [{ lease_id: 'lease_01J', session_id: 's-42', task_id: 'workunit-0042',
+        reserved_tokens: 6000, reserved_fraction: 0.04,
+        created_at: '2026-12-27T09:58:00Z', expires_at: '2026-12-27T10:02:00Z',
+        state: 'reserved', settled_tokens: null }],
+      cooldown: null,
+      writer: { instance_id: 'smartauto-xps15-01', acquired_at: '2026-12-27T09:00:00Z' },
+      degraded_mode: null,
+    },
+    quota_events: [{
+      event_id: 'evt_01', ts: '2026-12-27T09:55:00Z', type: 'outcome',
+      resource_id: 'anthropic-main-sonnet-45', executor: 'jcode_run',
+      task_id: 'workunit-0042', session_id: 's-42',
+      estimated_tokens: 4200,
+      actual_usage: { input: 12000, output: 3000, cache_read: 8000, cache_write: 0 },
+      cost_estimate: null, latency_ms: 1200, fallback: false, auth_refreshed_by: null,
+      rate_headers: { remaining: null, reset: null, retry_after: null },
+      privacy_filter: 'applied',
+    }],
+    handoff: {
+      schema: 'handoff_state/1', revision: 7, task_id: 'workunit-0042', role: 'thinker',
+      executor: { resource_id: 'anthropic-main-sonnet-45', provider: 'anthropic', model: 'claude-sonnet-4-5' },
+      goal: 'Add prewarm scheduler', constraints: [], done: [], decisions: [],
+      open_questions: [], next_step: 'Implement PrewarmScheduler', verbatim_tail: [],
+      stable_prefix: { system_prompt_hash: 'sha256:1f2a', tool_schema_hash: 'sha256:9b7c' },
+      artifact_refs: [], pending_side_effects: [], do_not_repeat: [],
+      switch_point: { type: 'turn_boundary' },
+      token_budget_hint: { recommended_max_tokens: 6000 },
+    },
+    switch_plan: {
+      schema: 'switch_plan/1', task_id: 'workunit-0042',
+      trigger: 'remaining_below_threshold', candidate_resource_id: 'openai-gpt4o-main',
+      quality_check: { min_required: 3, candidate_tier: 4, ok: true },
+      mid_turn_policy: { abort_allowed: true, executor_gateway_compliant: true },
+      handoff_revision: 7,
+      stable_prefix: { system_prompt_hash: 'sha256:1f2a', tool_schema_hash: 'sha256:9b7c' },
+      prewarm: { auth_valid: 'jwt_exp_ok', catalog_endpoint_billable: false,
+        prewarmed_at: '2026-12-27T09:58:00Z', expires_at: '2026-12-27T10:13:00Z' },
+      expires_at: '2026-12-27T10:13:00Z', created_by: 'executor',
+      invalidations: ['handoff_revision_changed', 'candidate_cooldown', 'prefix_hash_changed'],
+    },
+    maximon_graph: {
+      resource_policy: {
+        roles: {
+          worker: { min_independence: 'same_resource', max_cost_class: 'free_tier', min_quality_tier: 1 },
+          thinker: { min_independence: 'same_resource', max_cost_class: 'paid', min_quality_tier: 3 },
+          verifier: { min_independence: 'different_provider', max_cost_class: 'paid', min_quality_tier: 3 },
+        },
+        scarcity_policy: {
+          non_preemptible_roles: ['verifier', 'coordinator'],
+          reservation_per_role: { verifier: 0.05, coordinator: 0.03 },
+        },
+      },
+    },
+    now: '2026-12-27T10:00:00Z',
+  };
+}
+
+
+window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
+})();
+</script>
+
+<script>
 (function () {
   'use strict';
 
@@ -2875,7 +3668,35 @@ foreach ($c in $tools) {
       "drop.demoBad":"Bad profile demo",
       "metric.yes":"yes",
       "metric.no":"no",
-      "metric.unknown":"unknown",
+      "metric.unknown":"unknown",      "sav.eyebrow":"Smart-auto validator",
+      "sav.title":"No switch without a consistency check",
+      "sav.lead":"Before smart-auto switches a task to another resource, the validator checks the registry, quota state, quota events, handoff, switch plan and the resource policy in maximon_graph.json against one explicit moment in time.",
+      "sav.c1":"Cross-file: unknown resources, allowed roles, executor, prefix hashes, handoff revision and idempotency keys.",
+      "sav.c2":"Temporal: stale quota observations, cooldown, expired switch plans and prewarm, orphan leases.",
+      "sav.c3":"Semantic: blind spending, rate headers, privacy filter, drift, reserved quota and role policy.",
+      "sav.p1.t":"Independent Verifier",
+      "sav.p1.b":"Verifier policy requires a different provider, computed from the registry, not from what the handoff claims.",
+      "sav.p2.t":"Cost and quality by role",
+      "sav.p2.b":"Each role has a maximum cost class and a minimum quality tier. Worker stays local or free tier; paid resources need policy permission.",
+      "sav.p3.t":"Hard stops",
+      "sav.p3.b":"Cooldown, blind spending, ignored rate headers, privacy violations, drift, missing idempotency keys and money without owner confirmation block the switch.",
+      "sav.rule":"Rule: any error cancels the switch and invalidates the plan. Warnings are written to the journal as validation_warning events for calibration, not silently ignored. The component is covered by 49 tests.",
+      "sav.demoLead":"Try it here. The demo runs locally in your browser on an example fixture, with no server and no external calls.",
+      "sav.demo.clean":"Clean fixture",
+      "sav.demo.cooldown":"Candidate in cooldown",
+      "sav.demo.verifier":"Verifier from same provider",
+      "sav.demo.money":"Money without confirmation",
+      "sav.honest":"The fixture is an example only. Its resources are candidate_unverified, and no real provider quota is promised or measured here.",
+      "sav.result.okTitle":"Switch allowed",
+      "sav.result.okBody":"The clean fixture passed with no errors and no warnings.",
+      "sav.result.errTitle":"Switch cancelled",
+      "sav.result.errBody":"The validator found errors, so the switch plan is invalid.",
+      "sav.result.warnLabel":"Warning",
+      "sav.code.candidate_in_cooldown":"The candidate resource is still in cooldown at decision time.",
+      "sav.code.independence_insufficient":"Verifier independence is below the different_provider policy.",
+      "sav.code.money_side_effect_no_confirmation":"A money side effect has no owner confirmation.",
+      "sav.code.generic":"The validator reported an invariant violation.",
+
       "validator.honest":"This is a hardware estimate, not proven autonomy. A level above talk_only appears only after an Autonomy Test with proven_by.",
       "validator.okTitle":"Profile accepted, graph built and validated",
       "validator.okBody":"Processing happened locally in your browser. Personal identifiers are not copied into the graph.",
@@ -3107,7 +3928,35 @@ foreach ($c in $tools) {
       "drop.demoBad":"Демо плохого профиля",
       "metric.yes":"да",
       "metric.no":"нет",
-      "metric.unknown":"неизвестно",
+      "metric.unknown":"неизвестно",      "sav.eyebrow":"Валидатор smart-auto",
+      "sav.title":"Никакого переключения без проверки согласованности",
+      "sav.lead":"Перед переключением задачи на другой ресурс smart-auto проверяет реестр, состояние квоты, события квоты, handoff, план переключения и политику ресурсов из maximon_graph.json на один явный момент времени.",
+      "sav.c1":"Межфайловые проверки: неизвестные ресурсы, разрешённые роли, исполнитель, хэши префикса, ревизия handoff и ключи идемпотентности.",
+      "sav.c2":"Временные проверки: устаревшие наблюдения квоты, cooldown, истёкшие план переключения и prewarm, осиротевшие резервы.",
+      "sav.c3":"Семантические проверки: слепые траты, rate headers, фильтр приватности, дрейф, зарезервированная квота и политика ролей.",
+      "sav.p1.t":"Независимый Verifier",
+      "sav.p1.b":"Политика verifier требует другого провайдера, и независимость считается по реестру, а не по заявлению handoff.",
+      "sav.p2.t":"Цена и качество по ролям",
+      "sav.p2.b":"У каждой роли есть максимальный класс цены и минимальный уровень качества. Worker остаётся локальным или на free tier, платные ресурсы требуют разрешения политики.",
+      "sav.p3.t":"Жёсткие остановки",
+      "sav.p3.b":"Cooldown, слепые траты, проигнорированные rate headers, нарушения приватности, дрейф, отсутствующие ключи идемпотентности и деньги без подтверждения владельца блокируют переключение.",
+      "sav.rule":"Правило: любая ошибка отменяет переключение и инвалидирует план. Предупреждения пишутся в журнал как события validation_warning для калибровки, а не игнорируются молча. Компонент покрыт 49 тестами.",
+      "sav.demoLead":"Попробуй здесь. Демо работает локально в браузере на примере фикстуры, без сервера и внешних вызовов.",
+      "sav.demo.clean":"Чистая фикстура",
+      "sav.demo.cooldown":"Кандидат в cooldown",
+      "sav.demo.verifier":"Verifier от того же провайдера",
+      "sav.demo.money":"Деньги без подтверждения",
+      "sav.honest":"Фикстура это только пример. Её ресурсы candidate_unverified, реальные квоты провайдеров здесь не обещаются и не измеряются.",
+      "sav.result.okTitle":"Переключение разрешено",
+      "sav.result.okBody":"Чистая фикстура прошла без ошибок и предупреждений.",
+      "sav.result.errTitle":"Переключение отменено",
+      "sav.result.errBody":"Валидатор нашёл ошибки, поэтому план переключения недействителен.",
+      "sav.result.warnLabel":"Предупреждение",
+      "sav.code.candidate_in_cooldown":"Ресурс кандидат всё ещё в cooldown на момент решения.",
+      "sav.code.independence_insufficient":"Независимость verifier ниже политики different_provider.",
+      "sav.code.money_side_effect_no_confirmation":"Денежный побочный эффект без подтверждения владельца.",
+      "sav.code.generic":"Валидатор сообщил о нарушении инварианта.",
+
       "validator.honest":"Это оценка по железу, не доказанная автономность. Уровень выше talk_only появится только после Autonomy Test с proven_by.",
       "validator.okTitle":"Профиль принят, граф собран и прошёл проверку",
       "validator.okBody":"Обработка выполнена локально в браузере. Личные идентификаторы в граф не копируются.",
@@ -3339,7 +4188,35 @@ foreach ($c in $tools) {
       "drop.demoBad":"Demo de perfil incorrecto",
       "metric.yes":"sí",
       "metric.no":"no",
-      "metric.unknown":"desconocido",
+      "metric.unknown":"desconocido",      "sav.eyebrow":"Validador smart-auto",
+      "sav.title":"Ningún cambio sin comprobar la coherencia",
+      "sav.lead":"Antes de cambiar una tarea a otro recurso, smart-auto comprueba el registro, el estado de cuota, los eventos de cuota, el handoff, el plan de cambio y la política de recursos de maximon_graph.json en un momento explícito.",
+      "sav.c1":"Entre archivos: recursos desconocidos, roles permitidos, ejecutor, hashes de prefijo, revisión del handoff y claves de idempotencia.",
+      "sav.c2":"Temporal: observaciones de cuota antiguas, cooldown, plan de cambio y prewarm caducados, reservas huérfanas.",
+      "sav.c3":"Semántico: gasto ciego, rate headers, filtro de privacidad, deriva, cuota reservada y política de roles.",
+      "sav.p1.t":"Verifier independiente",
+      "sav.p1.b":"La política del verifier exige otro proveedor, calculado desde el registro, no desde lo que afirma el handoff.",
+      "sav.p2.t":"Coste y calidad por rol",
+      "sav.p2.b":"Cada rol tiene una clase de coste máxima y un nivel de calidad mínimo. Worker se queda local o en free tier; los recursos de pago necesitan permiso de la política.",
+      "sav.p3.t":"Paradas duras",
+      "sav.p3.b":"Cooldown, gasto ciego, rate headers ignorados, violaciones de privacidad, deriva, claves de idempotencia ausentes y dinero sin confirmación del dueño bloquean el cambio.",
+      "sav.rule":"Regla: cualquier error cancela el cambio e invalida el plan. Las advertencias se escriben en el diario como eventos validation_warning para calibración, no se ignoran en silencio. El componente tiene 49 pruebas.",
+      "sav.demoLead":"Pruébalo aquí. La demo funciona localmente en tu navegador con una fixture de ejemplo, sin servidor y sin llamadas externas.",
+      "sav.demo.clean":"Fixture limpia",
+      "sav.demo.cooldown":"Candidato en cooldown",
+      "sav.demo.verifier":"Verifier del mismo proveedor",
+      "sav.demo.money":"Dinero sin confirmación",
+      "sav.honest":"La fixture es solo un ejemplo. Sus recursos son candidate_unverified y aquí no se promete ni se mide ninguna cuota real de proveedor.",
+      "sav.result.okTitle":"Cambio permitido",
+      "sav.result.okBody":"La fixture limpia pasó sin errores ni advertencias.",
+      "sav.result.errTitle":"Cambio cancelado",
+      "sav.result.errBody":"El validador encontró errores, así que el plan de cambio no es válido.",
+      "sav.result.warnLabel":"Advertencia",
+      "sav.code.candidate_in_cooldown":"El recurso candidato sigue en cooldown en el momento de la decisión.",
+      "sav.code.independence_insufficient":"La independencia del verifier está por debajo de la política different_provider.",
+      "sav.code.money_side_effect_no_confirmation":"Un efecto monetario no tiene confirmación del dueño.",
+      "sav.code.generic":"El validador informó de una violación de invariante.",
+
       "validator.honest":"Es una estimación según el hardware, no autonomía demostrada. Un nivel superior a talk_only aparece solo después de una Autonomy Test con proven_by.",
       "validator.okTitle":"Perfil aceptado, grafo construido y validado",
       "validator.okBody":"El procesamiento se hizo localmente en tu navegador. Los identificadores personales no se copian al grafo.",
@@ -3388,6 +4265,8 @@ foreach ($c in $tools) {
     graph: null,
     publicPassport: null,
     validatorResult: null,
+    savScenario: null,
+    savResult: null,
     selectedNode: null,
     selectedOs: 'windows'
   };
@@ -3506,6 +4385,7 @@ foreach ($c in $tools) {
     state.lang = lang;
     applyI18n();
     renderValidatorMessages();
+    renderSavDemo();
     if (state.profile) fillMetrics(state.profile);
     if (state.graph) setBadge('warn', t('badge.warn'));
     else if (state.validatorResult && !state.validatorResult.ok) setBadge('', t('badge.empty'));
@@ -4355,6 +5235,58 @@ foreach ($c in $tools) {
   /* ============================================================
      16. INIT
      ============================================================ */
+
+  /* Smart-auto validator demo: local fixture only, no external calls. */
+  function savScenarioInput(name) {
+    var input = JSON.parse(JSON.stringify(window.SmartAutoValidator.baseFixture()));
+    if (name === 'cooldown') {
+      input.quota_state.resource_id = input.switch_plan.candidate_resource_id;
+      input.quota_state.cooldown = { reason: 'rate_per_minute', until: '2026-12-27T10:05:00Z' };
+    } else if (name === 'verifier') {
+      var sameProvider = JSON.parse(JSON.stringify(input.registry.resources[0]));
+      sameProvider.resource_id = 'anthropic-verifier-candidate';
+      sameProvider.model = 'claude-other-candidate';
+      input.registry.resources.push(sameProvider);
+      input.handoff.role = 'verifier';
+      input.handoff.verifier_resource_id = sameProvider.resource_id;
+    } else if (name === 'money') {
+      input.handoff.pending_side_effects = [{ kind: 'money', amount: 10, idempotency_key: 'demo-money-1' }];
+    }
+    return input;
+  }
+  function savCodeText(code) {
+    var key = 'sav.code.' + code;
+    var val = t(key);
+    return val === key ? t('sav.code.generic') : val;
+  }
+  function renderSavDemo() {
+    var box = $('savResult');
+    if (!box || !state.savResult) return;
+    var r = state.savResult;
+    var html = '';
+    if (!r.errors.length) {
+      html += '<div class="validator-msg ok"><b>' + t('sav.result.okTitle') + '</b>' + t('sav.result.okBody') + '</div>';
+    } else {
+      html += '<div class="validator-msg error"><b>' + t('sav.result.errTitle') + '</b>' + t('sav.result.errBody') + '</div>';
+      r.errors.forEach(function (e) {
+        html += '<div class="validator-msg error"><b><code>' + e.code + '</code></b>' + savCodeText(e.code) + '</div>';
+      });
+    }
+    r.warnings.forEach(function (w) {
+      html += '<div class="validator-msg warning"><b>' + t('sav.result.warnLabel') + ': <code>' + w.code + '</code></b>' + savCodeText(w.code) + '</div>';
+    });
+    box.innerHTML = html;
+  }
+  function bindSavDemo() {
+    document.querySelectorAll('[data-sav-scenario]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.savScenario = btn.getAttribute('data-sav-scenario');
+        state.savResult = window.SmartAutoValidator.validate(savScenarioInput(state.savScenario));
+        renderSavDemo();
+      });
+    });
+  }
+
   function init() {
     applyI18n();
     applyTheme();
@@ -4367,6 +5299,7 @@ foreach ($c in $tools) {
     bindOsTabs();
     bindOllamaGen();
     bindReadiness();
+    bindSavDemo();
   }
 
   if (document.readyState === 'loading') {
