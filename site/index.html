@@ -231,6 +231,15 @@
   .dropzone-actions .btn { flex: 1 1 auto; min-width: 0; }
   .local-note { font-size: calc(12px * var(--fs)); color: var(--text-lo); display: flex; align-items: center; gap: 6px; }
   .local-note::before { content: '●'; color: var(--accent); font-size: 10px; flex-shrink: 0; }
+  .validator-messages { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .validator-messages:empty { display: none; }
+  .validator-msg { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 12px; font-size: calc(12px * var(--fs)); line-height: 1.5; overflow-wrap: anywhere; word-break: break-word; }
+  .validator-msg b { display: block; margin-bottom: 2px; }
+  .validator-msg code { font-family: var(--mono); font-size: calc(11px * var(--fs)); overflow-wrap: anywhere; }
+  .validator-msg.ok { background: var(--accent-dim); border-color: var(--accent); color: var(--text-hi); }
+  .validator-msg.warning { background: var(--warn-dim); border-color: var(--warn); color: var(--text-hi); }
+  .validator-msg.error { background: rgba(248,113,113,.14); border-color: #F87171; color: var(--text-hi); }
+  .validator-honest { font-size: calc(12px * var(--fs)); line-height: 1.55; color: var(--text-lo); overflow-wrap: anywhere; }
   .metrics-col { padding: 20px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
   .metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; }
   @media (max-width: 520px) { .metrics-grid { grid-template-columns: 1fr; } }
@@ -730,8 +739,12 @@
             <div class="dropzone-actions">
               <button type="button" class="btn btn-sm" id="chooseBtn" data-i18n="drop.choose">Choose profile</button>
               <button type="button" class="btn btn-sm btn-ghost" id="demoBtn" data-i18n="drop.demo">XPS 15 9570 demo</button>
+              <button type="button" class="btn btn-sm btn-ghost" id="demoLenovoBtn" data-i18n="drop.demoLenovo">Lenovo demo</button>
+              <button type="button" class="btn btn-sm btn-ghost" id="demoBadBtn" data-i18n="drop.demoBad">Bad profile demo</button>
             </div>
             <div class="local-note" data-i18n="drop.local">Processing happens locally in your browser</div>
+            <div class="validator-messages" id="validatorMessages" aria-live="polite"></div>
+            <div class="validator-honest" data-i18n="validator.honest">This is a hardware estimate, not proven autonomy. A level above talk_only appears only after an Autonomy Test with proven_by.</div>
           </div>
 
           <div class="metrics-col">
@@ -1867,6 +1880,798 @@ foreach ($c in $tools) {
 </div>
 
 <script>
+/* Maximons graph validator: local profile validation and graph building. */
+/*
+ * Maximons validator. Pure JavaScript, no dependencies. Browser and Node.
+ * Rules (27 December 2026): the graph describes what a node has proved,
+ * a workunit describes what it is allowed to do once. An installed app is
+ * not a verified capability. No proof, no done, no credit.
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) {
+    module.exports = factory();
+  } else {
+    root.MaximonsValidator = factory();
+  }
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var STATUSES = ['preliminary', 'candidate_unverified', 'verified_on_this_machine', 'rejected'];
+  var ROLES = ['Sentinel', 'Worker', 'Thinker', 'Coordinator', 'Verifier', 'NightBatch'];
+  var LEVELS = ['talk_only', 'act_verified', 'orchestrate_verified'];
+  var KNOWLEDGE_MODES = ['RAG', 'CAG', 'KAG'];
+  var PLACEMENTS = ['resident_interactive', 'partial_offload_night', 'cpu_slow', 'external_fallback'];
+  var WORKUNIT_STATUSES = ['queued', 'assigned', 'running', 'awaiting_verification',
+    'valid', 'invalid', 'false_done', 'expired', 'manual_queue'];
+  var IDENTIFIER_KEYS = ['computer_name', 'hostname', 'host_name', 'username', 'user_name',
+    'serial_number', 'mac_address', 'machine_guid', 'windows_installation_id'];
+  var UNTRUSTED_VRAM_SOURCES = ['unknown', 'windows_cim_untrusted', 'adapter_ram', 'AdapterRAM'];
+
+  function isObject(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }
+  function isNumber(v) { return typeof v === 'number' && isFinite(v); }
+  function err(errors, path, message) { errors.push({ path: path, message: message }); }
+  function warn(warnings, path, message) { warnings.push({ path: path, message: message }); }
+
+  /* ---------- SHA-256 (pure JS, for idempotency keys) ---------- */
+  function sha256Hex(ascii) {
+    function rr(v, a) { return (v >>> a) | (v << (32 - a)); }
+    var mathPow = Math.pow, maxWord = mathPow(2, 32);
+    var i, j, result = '';
+    var words = [], asciiBitLength = ascii.length * 8;
+    var hash = sha256Hex.h = sha256Hex.h || [];
+    var k = sha256Hex.k = sha256Hex.k || [];
+    var primeCounter = k.length;
+    var isComposite = {};
+    for (var candidate = 2; primeCounter < 64; candidate++) {
+      if (!isComposite[candidate]) {
+        for (i = 0; i < 313; i += candidate) { isComposite[i] = candidate; }
+        hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
+        k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+      }
+    }
+    ascii += '\x80';
+    while (ascii.length % 64 - 56) { ascii += '\x00'; }
+    for (i = 0; i < ascii.length; i++) {
+      j = ascii.charCodeAt(i);
+      if (j >> 8) { throw new Error('sha256Hex: non-ASCII input, encode first'); }
+      words[i >> 2] |= j << ((3 - i) % 4) * 8;
+    }
+    words[words.length] = ((asciiBitLength / maxWord) | 0);
+    words[words.length] = asciiBitLength;
+    for (j = 0; j < words.length;) {
+      var w = words.slice(j, j += 16);
+      var oldHash = hash;
+      hash = hash.slice(0, 8);
+      for (i = 0; i < 64; i++) {
+        var w15 = w[i - 15], w2 = w[i - 2];
+        var a = hash[0], e = hash[4];
+        var temp1 = hash[7]
+          + (rr(e, 6) ^ rr(e, 11) ^ rr(e, 25))
+          + ((e & hash[5]) ^ ((~e) & hash[6]))
+          + k[i]
+          + (w[i] = (i < 16) ? w[i] : (
+            w[i - 16]
+            + (rr(w15, 7) ^ rr(w15, 18) ^ (w15 >>> 3))
+            + w[i - 7]
+            + (rr(w2, 17) ^ rr(w2, 19) ^ (w2 >>> 10))
+          ) | 0);
+        var temp2 = (rr(a, 2) ^ rr(a, 13) ^ rr(a, 22))
+          + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+        hash = [(temp1 + temp2) | 0].concat(hash);
+        hash[4] = (hash[4] + temp1) | 0;
+      }
+      for (i = 0; i < 8; i++) { hash[i] = (hash[i] + oldHash[i]) | 0; }
+    }
+    for (i = 0; i < 8; i++) {
+      for (j = 3; j + 1; j--) {
+        var b = (hash[i] >> (j * 8)) & 255;
+        result += ((b < 16) ? '0' : '') + b.toString(16);
+      }
+    }
+    return result;
+  }
+
+  function stableStringify(value) {
+    if (value === null || typeof value !== 'object') { return JSON.stringify(value); }
+    if (Array.isArray(value)) {
+      return '[' + value.map(stableStringify).join(',') + ']';
+    }
+    var keys = Object.keys(value).sort();
+    return '{' + keys.map(function (key) {
+      return JSON.stringify(key) + ':' + stableStringify(value[key]);
+    }).join(',') + '}';
+  }
+
+  // Idempotency key from the contract and the input hashes only.
+  // Same contract plus same inputs always gives the same key, so a repeated
+  // delivery after sleep or a network retry is the same task, not a second
+  // task and not a second credit.
+  function computeIdempotencyKey(contract, inputHashes) {
+    var payload = stableStringify({
+      contract: contract || {},
+      input_hashes: (inputHashes || []).slice().sort()
+    });
+    return 'sha256:' + sha256Hex(unescape(encodeURIComponent(payload)));
+  }
+
+  /* ---------- identifier scan ---------- */
+  function scanIdentifiers(value, path, warnings) {
+    if (Array.isArray(value)) {
+      value.forEach(function (item, idx) { scanIdentifiers(item, path + '[' + idx + ']', warnings); });
+      return;
+    }
+    if (!isObject(value)) { return; }
+    Object.keys(value).forEach(function (key) {
+      var childPath = path ? path + '.' + key : key;
+      if (IDENTIFIER_KEYS.indexOf(key.toLowerCase()) !== -1 && value[key] !== null && value[key] !== undefined && value[key] !== '') {
+        warn(warnings, childPath,
+          'Identifier field "' + key + '" is present in the profile. It is not copied into the graph.');
+      } else {
+        scanIdentifiers(value[key], childPath, warnings);
+      }
+    });
+  }
+
+  function findIdentifierKeys(value, path, found) {
+    if (Array.isArray(value)) {
+      value.forEach(function (item, idx) { findIdentifierKeys(item, path + '[' + idx + ']', found); });
+      return found;
+    }
+    if (!isObject(value)) { return found; }
+    Object.keys(value).forEach(function (key) {
+      var childPath = path ? path + '.' + key : key;
+      if (IDENTIFIER_KEYS.indexOf(key.toLowerCase()) !== -1) { found.push(childPath); }
+      findIdentifierKeys(value[key], childPath, found);
+    });
+    return found;
+  }
+
+  /* ---------- profile normalization ---------- */
+  // Accepts the real probe 0.1.1 profile and a simplified candidate profile.
+  function normalizeProfile(profile) {
+    var p = isObject(profile) ? profile : {};
+    var memory = isObject(p.memory) ? p.memory : {};
+    var cpu = isObject(p.cpu) ? p.cpu : {};
+    var instructionSets = isObject(cpu.instruction_sets) ? cpu.instruction_sets : {};
+    var os = isObject(p.os) ? p.os : {};
+    var gpus = Array.isArray(p.gpus) ? p.gpus : (isObject(p.gpu) ? [p.gpu] : []);
+    var discrete = null;
+    gpus.forEach(function (g) {
+      if (isObject(g) && g.kind === 'discrete' && !discrete) { discrete = g; }
+    });
+    var gpu = discrete || (gpus.length && isObject(gpus[0]) ? gpus[0] : null);
+
+    var ramGb = null;
+    if (isNumber(memory.total_bytes)) { ramGb = memory.total_bytes / 1073741824; }
+    else if (isNumber(p.ram_gb)) { ramGb = p.ram_gb; }
+    else if (isNumber(p.memory_gb)) { ramGb = p.memory_gb; }
+    else if (isNumber(p.ram_bytes)) { ramGb = p.ram_bytes / 1073741824; }
+    else if (isNumber(memory.total_gb)) { ramGb = memory.total_gb; }
+    else if (isNumber(memory.total_gib)) { ramGb = memory.total_gib; }
+    else if (isNumber(memory.total_gb_installed)) { ramGb = memory.total_gb_installed; }
+    else if (isNumber(p.ram_total_gib)) { ramGb = p.ram_total_gib; }
+
+    var ramChannels = null;
+    if (isNumber(memory.channels_estimated)) { ramChannels = memory.channels_estimated; }
+    else if (isNumber(p.ram_channels)) { ramChannels = p.ram_channels; }
+    else if (isNumber(memory.channels)) { ramChannels = memory.channels; }
+    else if (Array.isArray(memory.modules) && memory.modules.length > 0) {
+      // Module count is a hint, not proof of channels. Keep it unknown.
+      ramChannels = null;
+    }
+
+    var avx2 = null;
+    if (typeof instructionSets.avx2 === 'boolean') { avx2 = instructionSets.avx2; }
+    else if (typeof cpu.avx2 === 'boolean') { avx2 = cpu.avx2; }
+    else if (typeof p.avx2 === 'boolean') { avx2 = p.avx2; }
+
+    var vramGb = null, vramSource = null, gpuModel = null;
+    if (gpu) {
+      gpuModel = gpu.model || gpu.name || null;
+      if (isNumber(gpu.dedicated_vram_bytes)) { vramGb = gpu.dedicated_vram_bytes / 1073741824; }
+      else if (isNumber(gpu.vram_gb)) { vramGb = gpu.vram_gb; }
+      else if (isNumber(gpu.vram_bytes)) { vramGb = gpu.vram_bytes / 1073741824; }
+      else if (isNumber(gpu.dedicated_gib)) { vramGb = gpu.dedicated_gib; }
+      else if (isNumber(gpu.dedicated_vram_gib)) { vramGb = gpu.dedicated_vram_gib; }
+      else if (isNumber(gpu.dedicated_gb)) { vramGb = gpu.dedicated_gb; }
+      vramSource = gpu.vram_source || null;
+      if (gpu.kind === 'integrated' && !discrete) {
+        // Integrated graphics memory is shared RAM, not dedicated VRAM.
+        vramGb = null;
+      }
+    }
+    if (vramGb === null && isNumber(p.vram_gb)) { vramGb = p.vram_gb; }
+    if (!gpuModel && typeof p.gpu_model === 'string') { gpuModel = p.gpu_model; }
+    if (!vramSource && typeof p.vram_source === 'string') { vramSource = p.vram_source; }
+
+    var storageFreeGb = null;
+    var storageMediaType = null;
+    if (Array.isArray(p.storage) && p.storage.length) {
+      var system = null;
+      p.storage.forEach(function (s) {
+        if (isObject(s) && s.volume_label === 'system' && !system) { system = s; }
+      });
+      var chosen = system || p.storage[0];
+      if (isObject(chosen) && isNumber(chosen.free_bytes)) {
+        storageFreeGb = chosen.free_bytes / 1073741824;
+      } else if (isObject(chosen) && isNumber(chosen.free_gib)) {
+        storageFreeGb = chosen.free_gib;
+      } else if (isObject(chosen) && isNumber(chosen.free_gb)) {
+        storageFreeGb = chosen.free_gb;
+      }
+      if (isObject(chosen) && typeof chosen.media_type === 'string') {
+        storageMediaType = chosen.media_type;
+      }
+    } else if (isNumber(p.disk_free_gb)) { storageFreeGb = p.disk_free_gb; }
+    else if (isNumber(p.storage_free_gb)) { storageFreeGb = p.storage_free_gb; }
+
+    var platform = null;
+    if (typeof os.family === 'string') { platform = os.family; }
+    else if (typeof p.platform === 'string') { platform = p.platform; }
+    else if (typeof p.os === 'string') { platform = p.os; }
+
+    return {
+      profile_id: typeof p.profile_id === 'string' ? p.profile_id : null,
+      probe_version: isObject(p.probe) && typeof p.probe.version === 'string' ? p.probe.version : null,
+      profile_schema_version: typeof p.schema_version === 'string' ? p.schema_version : null,
+      platform: platform,
+      cpu_model: cpu.model || (typeof p.cpu_model === 'string' ? p.cpu_model : null),
+      cpu_cores: isNumber(cpu.physical_cores) ? cpu.physical_cores : (isNumber(cpu.cores) ? cpu.cores
+        : (isNumber(p.cpu_cores) ? p.cpu_cores : null)),
+      cpu_threads: isNumber(cpu.logical_processors) ? cpu.logical_processors : (isNumber(cpu.threads) ? cpu.threads
+        : (isNumber(p.cpu_threads) ? p.cpu_threads : null)),
+      avx2: avx2,
+      ram_gb: ramGb === null ? null : Math.round(ramGb * 100) / 100,
+      ram_channels: ramChannels,
+      ram_type: typeof p.ram_type === 'string' ? p.ram_type
+        : (Array.isArray(memory.modules) && memory.modules.length && memory.modules[0].memory_type
+          ? memory.modules[0].memory_type : null),
+      gpu_model: gpuModel,
+      gpu_kind: gpu ? (gpu.kind || null) : null,
+      vram_gb: vramGb === null ? null : Math.round(vramGb * 100) / 100,
+      vram_source: vramSource,
+      storage_free_gb: storageFreeGb === null ? null : Math.round(storageFreeGb * 100) / 100,
+      storage_media_type: storageMediaType,
+      battery_present: (isObject(p.power) && typeof p.power.battery_present === 'boolean')
+        ? p.power.battery_present
+        : (typeof p.battery_present === 'boolean' ? p.battery_present : null),
+      on_ac_power: typeof os.on_ac_power === 'boolean' ? os.on_ac_power
+        : (typeof p.on_ac_power === 'boolean' ? p.on_ac_power : null)
+    };
+  }
+
+  function validateProfile(profile) {
+    var errors = [], warnings = [];
+    if (!isObject(profile)) {
+      err(errors, '$', 'Profile must be a JSON object.');
+      return { ok: false, errors: errors, warnings: warnings, normalized: null };
+    }
+    scanIdentifiers(profile, '', warnings);
+    var n = normalizeProfile(profile);
+
+    if (!isNumber(n.ram_gb) || n.ram_gb <= 0) {
+      err(errors, 'ram_gb',
+        'RAM size is missing or not positive. Expected memory.total_bytes in a probe 0.1.1 profile or ram_gb in a simplified profile.');
+    }
+    if (n.avx2 === null) {
+      warn(warnings, 'avx2',
+        'AVX2 is unknown. CPU inference speed class stays unproven until the probe measures it.');
+    } else if (n.avx2 === false) {
+      warn(warnings, 'avx2',
+        'AVX2 is absent. Many local runtimes will be slow or will not start on this CPU.');
+    }
+    if (n.ram_channels === null) {
+      warn(warnings, 'ram_channels',
+        'RAM channels are unknown. For CPU and partial offload inference, channels decide speed as much as gigabytes.');
+    } else if (n.ram_channels === 1) {
+      warn(warnings, 'ram_channels',
+        'Single channel RAM. CPU and partial offload speed class is lowered until a second matching module is measured.');
+    }
+    if (isNumber(n.vram_gb) && n.vram_gb > 0) {
+      if (!n.vram_source) {
+        warn(warnings, 'vram_source',
+          'VRAM size has no source. AdapterRAM is not truth; for NVIDIA use NVML or nvidia-smi, otherwise VRAM is unknown.');
+      } else if (UNTRUSTED_VRAM_SOURCES.indexOf(n.vram_source) !== -1) {
+        warn(warnings, 'vram_source',
+          'VRAM source "' + n.vram_source + '" is not trusted. AdapterRAM is not truth; treat VRAM as unknown until measured by NVML, nvidia-smi or an equivalent.');
+      }
+    }
+    if (n.gpu_model && n.vram_gb === null && n.gpu_kind === 'discrete') {
+      warn(warnings, 'vram_gb',
+        'Discrete GPU present but dedicated VRAM is unknown. Model placement stays preliminary.');
+    }
+    if (!n.platform) {
+      warn(warnings, 'platform', 'Platform is unknown. The verified path is the Windows probe 0.1.1; other systems are experimental.');
+    }
+    if (n.on_ac_power === false) {
+      warn(warnings, 'on_ac_power', 'Machine is on battery. Benchmarks and night work need AC power.');
+    }
+    return { ok: errors.length === 0, errors: errors, warnings: warnings, normalized: n };
+  }
+
+  /* ---------- graph building ---------- */
+  function roleEntry(role, reason) {
+    return { role: role, status: 'preliminary', reason: reason };
+  }
+
+  function buildGraphFromProfile(profile, options) {
+    options = options || {};
+    var checked = validateProfile(profile);
+    if (!checked.ok) {
+      var failure = new Error('Profile is not valid: ' +
+        checked.errors.map(function (e) { return e.path + ': ' + e.message; }).join('; '));
+      failure.errors = checked.errors;
+      failure.warnings = checked.warnings;
+      throw failure;
+    }
+    var n = checked.normalized;
+    var hasDiscreteGpu = isNumber(n.vram_gb) && n.vram_gb >= 3.5;
+    var roles, models;
+
+    if (hasDiscreteGpu) {
+      roles = [
+        roleEntry('Worker', 'Discrete GPU can hold a resident small model; speed still needs a benchmark on this machine.'),
+        roleEntry('Thinker', 'Candidate only. A larger model with partial offload is a night class until measured after warm-up.'),
+        roleEntry('Verifier', 'Deterministic checks and file hashes do not need a large model.'),
+        roleEntry('NightBatch', 'Partial offload work belongs to slow background batches on AC power.')
+      ];
+      models = [
+        {
+          model_class: '3B', example_model: 'qwen2.5-coder:3b',
+          placement: 'resident_interactive', local: true, is_moe: false,
+          active_params_b: 3, file_size_gb: 1.9, kv_cache_budget_mb: 512,
+          context_tested: null, kv_quant: 'q8_0', flash_attention: null,
+          status: 'preliminary'
+        },
+        {
+          model_class: '7B', example_model: 'qwen2.5:7b',
+          placement: 'partial_offload_night', local: true, is_moe: false,
+          active_params_b: 7, file_size_gb: 4.7, kv_cache_budget_mb: 512,
+          context_tested: null, kv_quant: 'q8_0', flash_attention: null,
+          status: 'preliminary'
+        }
+      ];
+    } else if (n.ram_gb >= 8) {
+      roles = [
+        roleEntry('Sentinel', 'Always-on light checks, queue and retrieval fit a CPU node.'),
+        roleEntry('Worker', 'CPU inference is a slow class; honest only with measured speed.'),
+        roleEntry('Coordinator', 'Coordination is decided by idle watts, sleep reliability and uptime, not by model size.'),
+        roleEntry('Verifier', 'Deterministic checks and file hashes do not need a GPU.'),
+        roleEntry('NightBatch', 'Slow CPU work belongs to night batches with a deadline.')
+      ];
+      models = [
+        {
+          model_class: '3B', example_model: 'qwen2.5-coder:3b',
+          placement: 'cpu_slow', local: true, is_moe: false,
+          active_params_b: 3, file_size_gb: 1.9, kv_cache_budget_mb: 512,
+          context_tested: null, kv_quant: 'q8_0', flash_attention: null,
+          status: 'preliminary'
+        }
+      ];
+      if (n.ram_gb >= 16) {
+        models.push({
+          model_class: '7B', example_model: 'qwen2.5:7b',
+          placement: 'cpu_slow', local: true, is_moe: false,
+          active_params_b: 7, file_size_gb: 4.7, kv_cache_budget_mb: 512,
+          context_tested: null, kv_quant: 'q8_0', flash_attention: null,
+          status: 'candidate_unverified'
+        });
+      }
+    } else {
+      roles = [
+        roleEntry('Sentinel', 'Small RAM node: light checks and queue only until measured.'),
+        roleEntry('Verifier', 'Deterministic checks and file hashes fit small hardware.')
+      ];
+      models = [
+        {
+          model_class: '3B', example_model: 'qwen2.5-coder:3b',
+          placement: 'cpu_slow', local: true, is_moe: false,
+          active_params_b: 3, file_size_gb: 1.9, kv_cache_budget_mb: 256,
+          context_tested: null, kv_quant: 'q8_0', flash_attention: null,
+          status: 'candidate_unverified'
+        }
+      ];
+    }
+
+    var graph = {
+      schema_version: '0.2.0',
+      graph_id: options.graph_id || ('graph-' + sha256Hex(stableStringify(n)).slice(0, 16)),
+      created_at: options.created_at || new Date().toISOString(),
+      display_name: options.display_name || n.cpu_model || 'Maximon node',
+      status: 'preliminary',
+      source_profile: {
+        profile_id: n.profile_id,
+        probe_version: n.probe_version,
+        profile_schema_version: n.profile_schema_version
+      },
+      hardware: {
+        platform: n.platform,
+        cpu_model: n.cpu_model,
+        cpu_cores: n.cpu_cores,
+        cpu_threads: n.cpu_threads,
+        avx2: n.avx2,
+        ram_gb: n.ram_gb,
+        ram_channels: n.ram_channels,
+        ram_type: n.ram_type,
+        gpu_model: n.gpu_model,
+        vram_gb: n.vram_gb,
+        vram_source: n.vram_source,
+        storage_free_gb: n.storage_free_gb,
+        storage_media_type: n.storage_media_type,
+        battery_present: n.battery_present,
+        on_ac_power: n.on_ac_power
+      },
+      autonomy: {
+        level: 'talk_only',
+        target_level: 'act_verified',
+        proven_by: []
+      },
+      roles: roles,
+      models: models,
+      knowledge_modes: [
+        { mode: 'RAG', status: 'preliminary', reason: 'Large changing corpus with citations.' },
+        { mode: 'CAG', status: 'preliminary', reason: 'Small stable corpus, preloaded KV cache, invalidation by hash.' },
+        { mode: 'KAG', status: 'candidate_unverified', reason: 'Own structured project graph only in v1, traceable multi-hop paths.' }
+      ],
+      context_builder: {
+        prompt_budget_tokens: 4096,
+        reserve_output_tokens: 1024,
+        sources_with_hashes: true,
+        dropped: []
+      },
+      observability: {
+        monitor_budget_ram_mb: 128,
+        monitor_budget_cpu_percent: 5,
+        journal_required: true,
+        p99_required: true
+      },
+      privacy: {
+        may_leave_home: false,
+        identifiers_in_graph: false
+      },
+      notes: [
+        'Estimate from hardware, not proven autonomy. Above talk_only only after an Autonomy Test run or a home workunit exchange.',
+        'Model file sizes are full file sizes. KV cache budget is separate from weights.'
+      ]
+    };
+    return graph;
+  }
+
+  function validateProfileAndBuildGraph(profile, options) {
+    var checked = validateProfile(profile);
+    if (!checked.ok) {
+      return { ok: false, errors: checked.errors, warnings: checked.warnings, graph: null };
+    }
+    var graph = buildGraphFromProfile(profile, options);
+    var graphCheck = validateGraph(graph);
+    return {
+      ok: graphCheck.ok,
+      errors: graphCheck.errors,
+      warnings: checked.warnings.concat(graphCheck.warnings),
+      graph: graphCheck.ok ? graph : null
+    };
+  }
+
+  /* ---------- graph validation ---------- */
+  function validateGraph(graph) {
+    var errors = [], warnings = [];
+    if (!isObject(graph)) {
+      err(errors, '$', 'Graph must be a JSON object.');
+      return { ok: false, errors: errors, warnings: warnings };
+    }
+    findIdentifierKeys(graph, '', []).forEach(function (path) {
+      err(errors, path, 'Identifier field must not be stored in the graph.');
+    });
+    if (STATUSES.indexOf(graph.status) === -1) {
+      err(errors, 'status', 'Status must be one of: ' + STATUSES.join(', ') + '.');
+    }
+    var hardware = isObject(graph.hardware) ? graph.hardware : {};
+    if (!isNumber(hardware.ram_gb) || hardware.ram_gb <= 0) {
+      err(errors, 'hardware.ram_gb', 'RAM size in gigabytes is required and must be positive.');
+    }
+    if (hardware.avx2 === null || hardware.avx2 === undefined) {
+      warn(warnings, 'hardware.avx2', 'AVX2 is unknown in the graph.');
+    }
+    if (hardware.ram_channels === null || hardware.ram_channels === undefined) {
+      warn(warnings, 'hardware.ram_channels', 'RAM channels are unknown in the graph.');
+    }
+    if (isNumber(hardware.vram_gb) && hardware.vram_gb > 0 &&
+        (!hardware.vram_source || UNTRUSTED_VRAM_SOURCES.indexOf(hardware.vram_source) !== -1)) {
+      warn(warnings, 'hardware.vram_source',
+        'VRAM has no trusted source. AdapterRAM is not truth.');
+    }
+
+    var autonomy = isObject(graph.autonomy) ? graph.autonomy : {};
+    if (LEVELS.indexOf(autonomy.level) === -1) {
+      err(errors, 'autonomy.level', 'Level must be one of: ' + LEVELS.join(', ') + '.');
+    }
+    var provenBy = Array.isArray(autonomy.proven_by) ? autonomy.proven_by : [];
+    if (autonomy.level && autonomy.level !== 'talk_only' && provenBy.length === 0) {
+      err(errors, 'autonomy.proven_by',
+        'Level "' + autonomy.level + '" requires proven_by with a link to an Autonomy Test run or a home workunit exchange. Installed is not proven.');
+    }
+    provenBy.forEach(function (proof, idx) {
+      if (!isObject(proof) || !proof.kind || !proof.ref) {
+        err(errors, 'autonomy.proven_by[' + idx + ']',
+          'Each proof needs kind (autonomy_test or home_workunit_exchange) and ref.');
+      } else if (['autonomy_test', 'home_workunit_exchange'].indexOf(proof.kind) === -1) {
+        err(errors, 'autonomy.proven_by[' + idx + '].kind',
+          'Proof kind must be autonomy_test or home_workunit_exchange.');
+      }
+    });
+
+    var roles = Array.isArray(graph.roles) ? graph.roles : [];
+    if (!roles.length) { err(errors, 'roles', 'At least one role is required.'); }
+    roles.forEach(function (entry, idx) {
+      if (!isObject(entry) || ROLES.indexOf(entry.role) === -1) {
+        err(errors, 'roles[' + idx + '].role', 'Role must be one of: ' + ROLES.join(', ') + '.');
+      }
+      if (isObject(entry) && STATUSES.indexOf(entry.status) === -1) {
+        err(errors, 'roles[' + idx + '].status', 'Role status must be one of: ' + STATUSES.join(', ') + '.');
+      }
+      if (isObject(entry) && entry.status === 'verified_on_this_machine' && provenBy.length === 0) {
+        err(errors, 'roles[' + idx + '].status',
+          'A verified role requires proven_by. An installed application is not a verified capability.');
+      }
+    });
+
+    var models = Array.isArray(graph.models) ? graph.models : [];
+    if (!models.length) { err(errors, 'models', 'At least one model placement is required.'); }
+    models.forEach(function (model, idx) {
+      var base = 'models[' + idx + ']';
+      if (!isObject(model)) { err(errors, base, 'Model entry must be an object.'); return; }
+      if (PLACEMENTS.indexOf(model.placement) === -1) {
+        err(errors, base + '.placement', 'Placement must be one of: ' + PLACEMENTS.join(', ') + '.');
+      }
+      if (STATUSES.indexOf(model.status) === -1) {
+        err(errors, base + '.status', 'Model status must be one of: ' + STATUSES.join(', ') + '.');
+      }
+      if (!isNumber(model.file_size_gb) || model.file_size_gb <= 0) {
+        err(errors, base + '.file_size_gb',
+          'Full model file size in gigabytes is required. For MoE this is the whole file, not active parameters.');
+      }
+      if (!isNumber(model.kv_cache_budget_mb) || model.kv_cache_budget_mb < 0) {
+        err(errors, base + '.kv_cache_budget_mb',
+          'KV cache budget in megabytes is required separately from weights.');
+      }
+      if (model.is_moe === true && !isNumber(model.active_params_b)) {
+        warn(warnings, base + '.active_params_b',
+          'MoE entry without active parameters. Fit is decided by full file size plus context, not by active parameters.');
+      }
+      if (model.placement === 'external_fallback' && model.local !== false) {
+        err(errors, base + '.local',
+          'An external model must have local=false. An external model is not a local capability.');
+      }
+      if (model.placement !== 'external_fallback' && model.local === false) {
+        err(errors, base + '.local',
+          'A non-local model must use placement external_fallback.');
+      }
+      if (model.status === 'verified_on_this_machine' && model.placement === 'external_fallback') {
+        err(errors, base + '.status',
+          'An external fallback can never be a verified local capability of this machine.');
+      }
+      if (model.status === 'verified_on_this_machine' && provenBy.length === 0) {
+        err(errors, base + '.status',
+          'A verified model placement requires proven_by with a measured run.');
+      }
+    });
+
+    var modes = Array.isArray(graph.knowledge_modes) ? graph.knowledge_modes : [];
+    modes.forEach(function (entry, idx) {
+      if (!isObject(entry) || KNOWLEDGE_MODES.indexOf(entry.mode) === -1) {
+        err(errors, 'knowledge_modes[' + idx + '].mode',
+          'Knowledge mode must be one of: ' + KNOWLEDGE_MODES.join(', ') + '.');
+      }
+      if (isObject(entry) && STATUSES.indexOf(entry.status) === -1) {
+        err(errors, 'knowledge_modes[' + idx + '].status',
+          'Knowledge mode status must be one of: ' + STATUSES.join(', ') + '.');
+      }
+    });
+
+    var contextBuilder = isObject(graph.context_builder) ? graph.context_builder : null;
+    if (!contextBuilder) {
+      err(errors, 'context_builder', 'Context builder block is required: it owns the prompt budget.');
+    } else {
+      if (!isNumber(contextBuilder.prompt_budget_tokens) || contextBuilder.prompt_budget_tokens <= 0) {
+        err(errors, 'context_builder.prompt_budget_tokens',
+          'Prompt budget in tokens is required and must be positive.');
+      }
+      if (!Array.isArray(contextBuilder.dropped)) {
+        err(errors, 'context_builder.dropped',
+          'Dropped list is required: what was left out of the context and why must be recorded.');
+      }
+    }
+
+    var observability = isObject(graph.observability) ? graph.observability : null;
+    if (!observability) {
+      err(errors, 'observability', 'Observability block with a monitor budget is required.');
+    } else {
+      if (!isNumber(observability.monitor_budget_ram_mb) || observability.monitor_budget_ram_mb <= 0) {
+        err(errors, 'observability.monitor_budget_ram_mb',
+          'Monitor RAM budget is required. If monitoring exceeds its budget during a run, the run is invalid.');
+      }
+      if (!isNumber(observability.monitor_budget_cpu_percent) || observability.monitor_budget_cpu_percent <= 0) {
+        err(errors, 'observability.monitor_budget_cpu_percent',
+          'Monitor CPU budget in percent is required.');
+      }
+    }
+
+    if (isObject(graph.privacy) && graph.privacy.identifiers_in_graph === true) {
+      err(errors, 'privacy.identifiers_in_graph', 'Identifiers must not be stored in the graph.');
+    }
+    return { ok: errors.length === 0, errors: errors, warnings: warnings };
+  }
+
+  /* ---------- workunit validation ---------- */
+  function validateWorkunit(workunit) {
+    var errors = [], warnings = [];
+    if (!isObject(workunit)) {
+      err(errors, '$', 'Workunit must be a JSON object.');
+      return { ok: false, errors: errors, warnings: warnings };
+    }
+    if (WORKUNIT_STATUSES.indexOf(workunit.status) === -1) {
+      err(errors, 'status', 'Status must be one of: ' + WORKUNIT_STATUSES.join(', ') + '.');
+    }
+    if (typeof workunit.idempotency_key !== 'string' ||
+        !/^sha256:[a-f0-9]{64}$/.test(workunit.idempotency_key)) {
+      err(errors, 'idempotency_key',
+        'Idempotency key must be sha256 plus 64 hex characters, computed from the contract and input hashes.');
+    }
+
+    var contract = isObject(workunit.contract) ? workunit.contract : {};
+    if (contract.verifier_must_differ_from_worker !== true) {
+      err(errors, 'contract.verifier_must_differ_from_worker',
+        'Verifier must differ from worker. This rule cannot be switched off.');
+    }
+    if (contract.criteria_written_before_run !== true) {
+      err(errors, 'contract.criteria_written_before_run',
+        'Success criteria must be written before the run. This rule cannot be switched off.');
+    }
+    if (contract.award_on_valid_result_only !== true) {
+      err(errors, 'contract.award_on_valid_result_only',
+        'Credit is awarded on a valid result only. This rule cannot be switched off.');
+    }
+    if (!Array.isArray(contract.success_criteria) || contract.success_criteria.length === 0) {
+      err(errors, 'contract.success_criteria', 'At least one success criterion is required.');
+    }
+    if (!Array.isArray(contract.input_hashes)) {
+      err(errors, 'contract.input_hashes', 'Input hashes list is required, it feeds the idempotency key.');
+    } else if (typeof workunit.idempotency_key === 'string' &&
+               /^sha256:[a-f0-9]{64}$/.test(workunit.idempotency_key)) {
+      var contractForKey = {};
+      Object.keys(contract).forEach(function (key) {
+        if (key !== 'input_hashes') { contractForKey[key] = contract[key]; }
+      });
+      var expected = computeIdempotencyKey(contractForKey, contract.input_hashes);
+      if (expected !== workunit.idempotency_key) {
+        err(errors, 'idempotency_key',
+          'Idempotency key does not match the contract and input hashes. A changed contract is a new task.');
+      }
+    }
+
+    var assignment = isObject(workunit.assignment) ? workunit.assignment : {};
+    if (assignment.worker_node && assignment.verifier_node &&
+        assignment.worker_node === assignment.verifier_node) {
+      err(errors, 'assignment.verifier_node',
+        'Verifier node must differ from worker node. No proof, no done.');
+    }
+    var healthGate = isObject(assignment.health_gate) ? assignment.health_gate : {};
+    if (typeof healthGate.passed !== 'boolean') {
+      err(errors, 'assignment.health_gate.passed', 'Health gate result is required before assignment.');
+    } else if (healthGate.passed === false &&
+               ['assigned', 'running', 'awaiting_verification', 'valid'].indexOf(workunit.status) !== -1) {
+      err(errors, 'assignment.health_gate.passed',
+        'Health gate failed: the task must not be assigned. Queue it or send it to the manual queue, do not assign and hope.');
+    }
+    var breaker = isObject(assignment.circuit_breaker) ? assignment.circuit_breaker : {};
+    if (['closed', 'open', 'half_open'].indexOf(breaker.state) === -1) {
+      err(errors, 'assignment.circuit_breaker.state',
+        'Circuit breaker state must be closed, open or half_open.');
+    } else if (breaker.state === 'open' &&
+               ['running', 'awaiting_verification', 'valid'].indexOf(workunit.status) !== -1) {
+      err(errors, 'assignment.circuit_breaker.state',
+        'Circuit breaker is open: do not touch the dependency until the pause expires. Queue the task or give it to the owner.');
+    }
+
+    var privacy = isObject(workunit.privacy) ? workunit.privacy : {};
+    if (typeof privacy.may_leave_home !== 'boolean') {
+      err(errors, 'privacy.may_leave_home', 'may_leave_home must be stated explicitly.');
+    }
+    if (privacy.may_leave_home === false && privacy.exit_check_required !== true) {
+      err(errors, 'privacy.exit_check_required',
+        'may_leave_home=false is checked on exit from the node, not only on entry. Exit check is required.');
+    }
+
+    var verification = isObject(workunit.verification) ? workunit.verification : {};
+    var credits = isObject(workunit.credits) ? workunit.credits : {};
+    if (!isNumber(credits.awarded) || credits.awarded < 0 || credits.awarded > 1) {
+      err(errors, 'credits.awarded',
+        'Awarded credit must be between 0 and 1. One valid result, one credit.');
+    }
+    if (workunit.status === 'valid') {
+      if (verification.result !== 'valid') {
+        err(errors, 'verification.result', 'Status valid requires verification result valid.');
+      }
+      if (verification.false_done !== false) {
+        err(errors, 'verification.false_done', 'Status valid requires false_done=false.');
+      }
+      if (credits.awarded !== 1) {
+        err(errors, 'credits.awarded', 'A valid result awards exactly one credit.');
+      }
+    }
+    if (verification.false_done === true) {
+      if (['invalid', 'false_done'].indexOf(workunit.status) === -1) {
+        err(errors, 'status', 'false_done=true means status invalid or false_done.');
+      }
+      if (credits.awarded !== 0) {
+        err(errors, 'credits.awarded', 'false_done awards no credit.');
+      }
+      if (!isNumber(credits.reputation_delta) || credits.reputation_delta >= 0) {
+        err(errors, 'credits.reputation_delta', 'false_done lowers reputation: reputation_delta must be negative.');
+      }
+    }
+    if (workunit.status !== 'valid' && isNumber(credits.awarded) && credits.awarded > 0) {
+      err(errors, 'credits.awarded', 'Credit is awarded on a valid result only.');
+    }
+    return { ok: errors.length === 0, errors: errors, warnings: warnings };
+  }
+
+  /* ---------- browser file input ---------- */
+  function bindFileInput(input, callback, options) {
+    if (!input || typeof input.addEventListener !== 'function') {
+      throw new Error('bindFileInput: a file input element is required.');
+    }
+    input.addEventListener('change', function () {
+      var file = input.files && input.files[0];
+      if (!file) { return; }
+      var reader = new FileReader();
+      reader.onload = function () {
+        var parsed;
+        try {
+          parsed = JSON.parse(String(reader.result));
+        } catch (parseError) {
+          callback({
+            ok: false,
+            errors: [{ path: '$', message: 'File is not valid JSON: ' + parseError.message }],
+            warnings: [],
+            graph: null
+          });
+          return;
+        }
+        callback(validateProfileAndBuildGraph(parsed, options));
+      };
+      reader.onerror = function () {
+        callback({
+          ok: false,
+          errors: [{ path: '$', message: 'File could not be read.' }],
+          warnings: [],
+          graph: null
+        });
+      };
+      reader.readAsText(file);
+    });
+  }
+
+  return {
+    STATUSES: STATUSES,
+    ROLES: ROLES,
+    LEVELS: LEVELS,
+    KNOWLEDGE_MODES: KNOWLEDGE_MODES,
+    PLACEMENTS: PLACEMENTS,
+    WORKUNIT_STATUSES: WORKUNIT_STATUSES,
+    sha256Hex: sha256Hex,
+    computeIdempotencyKey: computeIdempotencyKey,
+    normalizeProfile: normalizeProfile,
+    validateProfile: validateProfile,
+    buildGraphFromProfile: buildGraphFromProfile,
+    validateProfileAndBuildGraph: validateProfileAndBuildGraph,
+    validateGraph: validateGraph,
+    validateWorkunit: validateWorkunit,
+    bindFileInput: bindFileInput
+  };
+});
+</script>
+<script>
 (function () {
   'use strict';
 
@@ -2066,6 +2871,37 @@ foreach ($c in $tools) {
       'toast.probeDownloadedV1':'probe.ps1 v0.1 downloaded','toast.probeDownloadedV2':'probe.ps1 v0.2 downloaded',
       'toast.langChanged':'Language: English','toast.configGenerated':'Ollama config generated',
       'sheet.node':'NODE','sheet.close':'Close',
+      "drop.demoLenovo":"Lenovo demo",
+      "drop.demoBad":"Bad profile demo",
+      "metric.yes":"yes",
+      "metric.no":"no",
+      "metric.unknown":"unknown",
+      "validator.honest":"This is a hardware estimate, not proven autonomy. A level above talk_only appears only after an Autonomy Test with proven_by.",
+      "validator.okTitle":"Profile accepted, graph built and validated",
+      "validator.okBody":"Processing happened locally in your browser. Personal identifiers are not copied into the graph.",
+      "validator.errorTitle":"Graph was not built",
+      "validator.errorBody":"Fix the errors below and upload the profile again.",
+      "validator.errorLabel":"Error",
+      "validator.warningLabel":"Warning",
+      "validator.path":"Field",
+      "validator.msg.identifier":"A personal identifier is present in the profile. It is not copied into the graph.",
+      "validator.msg.ram":"RAM size is missing or not positive. A probe 0.1.1 profile needs memory.total_bytes; a simplified profile needs ram_gb.",
+      "validator.msg.avx2Unknown":"AVX2 is unknown. The CPU inference speed class stays unproven until the probe measures it.",
+      "validator.msg.avx2Absent":"AVX2 is absent. Many local runtimes will be slow or will not start on this CPU.",
+      "validator.msg.channelsUnknown":"RAM channels are unknown. For CPU and partial offload inference, channels affect speed as much as gigabytes.",
+      "validator.msg.channelsSingle":"Single-channel RAM. The CPU and partial offload speed class is lowered until a second matching module is measured.",
+      "validator.msg.vramSource":"VRAM has no trusted source. AdapterRAM is not truth; for NVIDIA use NVML or nvidia-smi, otherwise VRAM is unknown.",
+      "validator.msg.vramUnknown":"A discrete GPU is present, but dedicated VRAM is unknown. Model placement stays preliminary.",
+      "validator.msg.platform":"Platform is unknown. The verified path is Windows probe 0.1.1; other systems are experimental.",
+      "validator.msg.battery":"The machine is on battery. Benchmarks and night work need AC power.",
+      "validator.msg.invalidJson":"The file is not valid JSON.",
+      "validator.msg.fileTooBig":"The file is too large.",
+      "validator.msg.readFail":"The file could not be read.",
+      "validator.msg.generic":"The validator reported an issue with this field. Check the profile and upload it again.",
+      "toast.validatorError":"Profile did not pass validation",
+      "toast.demoLenovoLoaded":"Lenovo demo loaded",
+      "toast.demoBadLoaded":"Bad profile demo: validation error shown",
+      "role.Verifier":"Independent check before completion or credit. No proof, no done.",
       'role.main':'Primary profile',
       'role.Sentinel':'Light sentinel layer: retrieval, classification, filtering. Does not need generative autonomy.',
       'role.Worker':'Atomic tasks with short context: extraction, rewriting, simple transformations.',
@@ -2267,6 +3103,37 @@ foreach ($c in $tools) {
       'toast.probeDownloadedV1':'probe.ps1 v0.1 скачан','toast.probeDownloadedV2':'probe.ps1 v0.2 скачан',
       'toast.langChanged':'Язык: Русский','toast.configGenerated':'Конфиг Ollama сгенерирован',
       'sheet.node':'УЗЕЛ','sheet.close':'Закрыть',
+      "drop.demoLenovo":"Демо Lenovo",
+      "drop.demoBad":"Демо плохого профиля",
+      "metric.yes":"да",
+      "metric.no":"нет",
+      "metric.unknown":"неизвестно",
+      "validator.honest":"Это оценка по железу, не доказанная автономность. Уровень выше talk_only появится только после Autonomy Test с proven_by.",
+      "validator.okTitle":"Профиль принят, граф собран и прошёл проверку",
+      "validator.okBody":"Обработка выполнена локально в браузере. Личные идентификаторы в граф не копируются.",
+      "validator.errorTitle":"Граф не построен",
+      "validator.errorBody":"Исправь ошибки ниже и загрузи профиль снова.",
+      "validator.errorLabel":"Ошибка",
+      "validator.warningLabel":"Предупреждение",
+      "validator.path":"Поле",
+      "validator.msg.identifier":"В профиле есть личный идентификатор. Он не копируется в граф.",
+      "validator.msg.ram":"Размер RAM отсутствует или не положителен. В профиле probe 0.1.1 нужно поле memory.total_bytes, в упрощённом профиле нужно ram_gb.",
+      "validator.msg.avx2Unknown":"AVX2 неизвестен. Класс скорости CPU вывода остаётся недоказанным, пока probe его не измерит.",
+      "validator.msg.avx2Absent":"AVX2 отсутствует. Многие локальные среды на этом процессоре будут медленными или не запустятся.",
+      "validator.msg.channelsUnknown":"Каналы RAM неизвестны. Для CPU вывода и частичной выгрузки каналы влияют на скорость не меньше гигабайт.",
+      "validator.msg.channelsSingle":"Одноканальная RAM. Класс скорости CPU вывода и частичной выгрузки понижен, пока вторая подходящая планка не измерена.",
+      "validator.msg.vramSource":"У VRAM нет доверенного источника. AdapterRAM не является истиной; для NVIDIA нужен NVML или nvidia-smi, иначе VRAM неизвестна.",
+      "validator.msg.vramUnknown":"Дискретная видеокарта есть, но выделенная VRAM неизвестна. Размещение модели остаётся предварительным.",
+      "validator.msg.platform":"Платформа неизвестна. Проверенный путь это Windows probe 0.1.1, остальные системы экспериментальные.",
+      "validator.msg.battery":"Машина работает от батареи. Для бенчмарков и ночной работы нужно питание от сети.",
+      "validator.msg.invalidJson":"Файл не является корректным JSON.",
+      "validator.msg.fileTooBig":"Файл слишком большой.",
+      "validator.msg.readFail":"Не удалось прочитать файл.",
+      "validator.msg.generic":"Валидатор сообщил о проблеме в этом поле. Проверь профиль и загрузи его снова.",
+      "toast.validatorError":"Профиль не прошёл проверку",
+      "toast.demoLenovoLoaded":"Демо Lenovo загружено",
+      "toast.demoBadLoaded":"Демо плохого профиля: показана ошибка проверки",
+      "role.Verifier":"Независимая проверка перед завершением или кредитом. Нет доказательства, нет готовности.",
       'role.main':'Основной профиль',
       'role.Sentinel':'Лёгкий сторожевой слой: retrieval, классификация, фильтрация. Не требует генеративной автономности.',
       'role.Worker':'Атомарные задачи с коротким контекстом: извлечение, переписывание, простые преобразования.',
@@ -2468,6 +3335,37 @@ foreach ($c in $tools) {
       'toast.probeDownloadedV1':'probe.ps1 v0.1 descargado','toast.probeDownloadedV2':'probe.ps1 v0.2 descargado',
       'toast.langChanged':'Idioma: Español','toast.configGenerated':'Configuración de Ollama generada',
       'sheet.node':'NODO','sheet.close':'Cerrar',
+      "drop.demoLenovo":"Demo Lenovo",
+      "drop.demoBad":"Demo de perfil incorrecto",
+      "metric.yes":"sí",
+      "metric.no":"no",
+      "metric.unknown":"desconocido",
+      "validator.honest":"Es una estimación según el hardware, no autonomía demostrada. Un nivel superior a talk_only aparece solo después de una Autonomy Test con proven_by.",
+      "validator.okTitle":"Perfil aceptado, grafo construido y validado",
+      "validator.okBody":"El procesamiento se hizo localmente en tu navegador. Los identificadores personales no se copian al grafo.",
+      "validator.errorTitle":"El grafo no se construyó",
+      "validator.errorBody":"Corrige los errores siguientes y sube el perfil otra vez.",
+      "validator.errorLabel":"Error",
+      "validator.warningLabel":"Advertencia",
+      "validator.path":"Campo",
+      "validator.msg.identifier":"Hay un identificador personal en el perfil. No se copia al grafo.",
+      "validator.msg.ram":"Falta el tamaño de RAM o no es positivo. Un perfil probe 0.1.1 necesita memory.total_bytes; un perfil simplificado necesita ram_gb.",
+      "validator.msg.avx2Unknown":"AVX2 es desconocido. La clase de velocidad de inferencia en CPU sigue sin demostrar hasta que probe lo mida.",
+      "validator.msg.avx2Absent":"No hay AVX2. Muchos entornos locales serán lentos o no se iniciarán en esta CPU.",
+      "validator.msg.channelsUnknown":"Los canales de RAM son desconocidos. Para inferencia en CPU y descarga parcial, los canales afectan la velocidad tanto como los gigabytes.",
+      "validator.msg.channelsSingle":"RAM de un solo canal. La clase de velocidad en CPU y descarga parcial baja hasta medir un segundo módulo compatible.",
+      "validator.msg.vramSource":"VRAM no tiene una fuente confiable. AdapterRAM no es la verdad; para NVIDIA usa NVML o nvidia-smi, si no VRAM es desconocida.",
+      "validator.msg.vramUnknown":"Hay una GPU discreta, pero la VRAM dedicada es desconocida. La ubicación del modelo sigue preliminar.",
+      "validator.msg.platform":"La plataforma es desconocida. La ruta verificada es Windows probe 0.1.1; otros sistemas son experimentales.",
+      "validator.msg.battery":"La máquina funciona con batería. Las pruebas y el trabajo nocturno necesitan corriente alterna.",
+      "validator.msg.invalidJson":"El archivo no es JSON válido.",
+      "validator.msg.fileTooBig":"El archivo es demasiado grande.",
+      "validator.msg.readFail":"No se pudo leer el archivo.",
+      "validator.msg.generic":"El validador informó un problema en este campo. Revisa el perfil y súbelo otra vez.",
+      "toast.validatorError":"El perfil no pasó la validación",
+      "toast.demoLenovoLoaded":"Demo Lenovo cargado",
+      "toast.demoBadLoaded":"Demo de perfil incorrecto: error de validación mostrado",
+      "role.Verifier":"Comprobación independiente antes de completar o dar crédito. Sin prueba no hay terminado.",
       'role.main':'Perfil principal',
       'role.Sentinel':'Capa centinela ligera: retrieval, clasificación, filtrado. No necesita autonomía generativa.',
       'role.Worker':'Tareas atómicas con contexto corto: extracción, reescritura, transformaciones simples.',
@@ -2489,6 +3387,8 @@ foreach ($c in $tools) {
     profile: null,
     graph: null,
     publicPassport: null,
+    validatorResult: null,
+    selectedNode: null,
     selectedOs: 'windows'
   };
 
@@ -2605,6 +3505,11 @@ foreach ($c in $tools) {
     if (!I18N[lang]) return;
     state.lang = lang;
     applyI18n();
+    renderValidatorMessages();
+    if (state.profile) fillMetrics(state.profile);
+    if (state.graph) setBadge('warn', t('badge.warn'));
+    else if (state.validatorResult && !state.validatorResult.ok) setBadge('', t('badge.empty'));
+    if (state.selectedNode && state.graph) selectNode(state.selectedNode);
     showToast(t('toast.langChanged'));
   }
 
@@ -2710,8 +3615,7 @@ foreach ($c in $tools) {
         gpu: gpu.name || gpu.model || 'unknown',
         vram_gb: vram,
         avx2: avx2,
-        platform: platform,
-        host_hash: profile.host_hash || null
+        platform: platform
       },
       contour: contour,
       roles: roles,
@@ -2722,9 +3626,6 @@ foreach ($c in $tools) {
       },
       edges: roles.map(function (r) { return { from: 'node', to: r }; })
     };
-    if (state.publicPassport) {
-      graph.public_passport = state.publicPassport;
-    }
     return graph;
   }
 
@@ -2737,7 +3638,7 @@ foreach ($c in $tools) {
     svg.style.display = 'block';
 
     var W = 640, H = 400, cx = W/2, cy = H/2, R = 140;
-    var roles = graph.roles || [];
+    var roles = (graph.roles || []).map(function (r) { return typeof r === 'string' ? r : r.role; });
     var n = roles.length;
 
     var parts = [];
@@ -2762,7 +3663,7 @@ foreach ($c in $tools) {
     parts.push('<g class="graph-node selected" data-node="node" tabindex="0">');
     parts.push('<circle cx="' + cx + '" cy="' + cy + '" r="46"/>');
     parts.push('<text class="graph-main-label" x="' + cx + '" y="' + (cy-4) + '" font-size="12">NODE</text>');
-    parts.push('<text x="' + cx + '" y="' + (cy+12) + '" font-size="10">E' + graph.axes.endurance + ' / D' + graph.axes.decision + '</text>');
+    parts.push('<text x="' + cx + '" y="' + (cy+12) + '" font-size="10">' + ((graph.autonomy && graph.autonomy.level) || 'talk_only') + '</text>');
     parts.push('</g>');
 
     for (var k = 0; k < n; k++) {
@@ -2771,7 +3672,7 @@ foreach ($c in $tools) {
       var y2 = cy + Math.sin(ang2)*R;
       parts.push('<g class="graph-node" data-node="' + roles[k] + '" tabindex="0">');
       parts.push('<circle cx="' + x2 + '" cy="' + y2 + '" r="30"/>');
-      parts.push('<text x="' + x2 + '" y="' + (y2+3) + '" font-size="10">' + roles[k] + '</text>');
+      parts.push('<text x="' + x2 + '" y="' + (y2+3) + '" font-size="10">' + (roles[k] === 'NightBatch' ? 'Night Batch' : roles[k]) + '</text>');
       parts.push('</g>');
     }
 
@@ -2789,6 +3690,7 @@ foreach ($c in $tools) {
   }
 
   function selectNode(nodeName) {
+    state.selectedNode = nodeName;
     document.querySelectorAll('.graph-node').forEach(function (g) {
       g.classList.toggle('selected', g.getAttribute('data-node') === nodeName);
     });
@@ -2797,12 +3699,14 @@ foreach ($c in $tools) {
     if (roleText === 'role.' + nodeName) roleText = t('role.unknown');
 
     if (nodeName === 'node' && state.graph) {
+      var roleNames = (state.graph.roles || []).map(function (r) { return typeof r === 'string' ? r : r.role; });
+      var contour = (state.graph.models || []).map(function (m) { return m.model_class + ' ' + m.placement; }).join(', ');
       var desc = t('role.mainDesc')
-        .replace('{contour}', state.graph.contour)
-        .replace('{roles}', state.graph.roles.join(', '));
+        .replace('{contour}', contour)
+        .replace('{roles}', roleNames.join(', '));
       detail.innerHTML = '<div class="nd-title">' + t('detail.title') + '</div>' +
         '<div class="nd-body">' + desc + '</div>' +
-        '<div class="nd-limit">' + state.graph.limit + '</div>';
+        '<div class="nd-limit">' + t('validator.honest') + '</div>';
     } else {
       detail.innerHTML = '<div class="nd-title">' + nodeName + '</div>' +
         '<div class="nd-body">' + roleText + '</div>';
@@ -2812,11 +3716,11 @@ foreach ($c in $tools) {
     var backdrop = $('sheetBackdrop');
     if (sheet && backdrop && window.innerWidth <= 900) {
       $('sheetRole').textContent = nodeName;
-      $('sheetBody').innerHTML = roleText;
+      $('sheetBody').innerHTML = nodeName === 'node' ? t('validator.honest') : roleText;
       var lim = $('sheetLimit');
       if (nodeName === 'node' && state.graph) {
         lim.style.display = 'block';
-        lim.textContent = state.graph.limit;
+        lim.textContent = t('validator.honest');
       } else {
         lim.style.display = 'none';
       }
@@ -2841,8 +3745,22 @@ foreach ($c in $tools) {
     gpu: { name: 'NVIDIA GTX 1050 Ti' },
     vram_gb: 4,
     avx2: true,
+    ram_channels: 2,
+    vram_source: 'nvidia_nvml',
+    platform: 'windows'
+  };
+  var DEMO_LENOVO_PROFILE = {
+    cpu: { name: 'Lenovo CPU' },
+    ram_gb: 16,
+    ram_channels: null,
+    gpu: null,
+    vram_gb: null,
+    avx2: null,
+    platform: 'windows'
+  };
+  var DEMO_BAD_PROFILE = {
     platform: 'windows',
-    host_hash: 'a1b2c3d4e5f60718'
+    computer_name: 'DEMO-PC'
   };
 
   function setMetric(name, value) {
@@ -2858,7 +3776,7 @@ foreach ($c in $tools) {
     setMetric('ram', profile.ram_gb ? profile.ram_gb + ' GB' : '—');
     setMetric('gpu', (profile.gpu && (profile.gpu.name || profile.gpu.model)) || '—');
     setMetric('vram', profile.vram_gb ? profile.vram_gb + ' GB' : '—');
-    setMetric('avx2', profile.avx2 ? 'yes' : 'no');
+    setMetric('avx2', profile.avx2 === true ? t('metric.yes') : (profile.avx2 === false ? t('metric.no') : t('metric.unknown')));
     setMetric('platform', platform);
   }
 
@@ -2881,7 +3799,7 @@ foreach ($c in $tools) {
     if (out.cpu) {
       if (!out.cpu.name && out.cpu.model) out.cpu.name = out.cpu.model;
       if (!out.cpu.cores && out.cpu.physical_cores) out.cpu.cores = out.cpu.physical_cores;
-      if (out.avx2 === undefined && out.cpu.instruction_sets) out.avx2 = !!out.cpu.instruction_sets.avx2;
+      if (out.avx2 === undefined && out.cpu.instruction_sets) out.avx2 = out.cpu.instruction_sets.avx2;
     }
     if ((!out.gpu || !out.gpu.name) && Array.isArray(out.gpus) && out.gpus.length) {
       var best = out.gpus.slice().sort(function (a, b) {
@@ -2891,19 +3809,121 @@ foreach ($c in $tools) {
       if (!out.vram_gb && best.dedicated_vram_bytes) out.vram_gb = gib(best.dedicated_vram_bytes);
     }
     if (!out.platform && out.os && out.os.family) out.platform = out.os.family;
-    if (!out.host_hash && out.profile_id) out.host_hash = String(out.profile_id).slice(0, 16);
-    return out;
+    return sanitizeProfile(out);
   }
 
-  function loadProfile(profile) {
-    profile = normalizeProfile(profile);
-    state.profile = profile;
-    if (profile.public_passport) {
-      state.publicPassport = profile.public_passport;
-      var gdocInput = $('gdocUrl');
-      if (gdocInput) gdocInput.value = profile.public_passport;
+  function sanitizeProfile(value) {
+    var banned = ['computer_name','hostname','host_name','username','user_name','serial_number','serial','mac_address','mac','host_hash'];
+    if (Array.isArray(value)) return value.map(sanitizeProfile);
+    if (!value || typeof value !== 'object') return value;
+    var clean = {};
+    Object.keys(value).forEach(function (key) {
+      if (banned.indexOf(key.toLowerCase()) === -1) clean[key] = sanitizeProfile(value[key]);
+    });
+    return clean;
+  }
+
+  function escapeHtml(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+
+  function validatorMessage(item) {
+    var path = String((item && item.path) || '');
+    var message = String((item && item.message) || '');
+    var lower = message.toLowerCase();
+    if (lower.indexOf('identifier field') !== -1) return t('validator.msg.identifier');
+    if (path === 'ram_gb' || path === 'hardware.ram_gb') return t('validator.msg.ram');
+    if (path.indexOf('avx2') !== -1 && lower.indexOf('unknown') !== -1) return t('validator.msg.avx2Unknown');
+    if (path.indexOf('avx2') !== -1) return t('validator.msg.avx2Absent');
+    if (path.indexOf('ram_channels') !== -1 && lower.indexOf('single') !== -1) return t('validator.msg.channelsSingle');
+    if (path.indexOf('ram_channels') !== -1) return t('validator.msg.channelsUnknown');
+    if (path === 'vram_source') return t('validator.msg.vramSource');
+    if (path === 'vram_gb') return t('validator.msg.vramUnknown');
+    if (path === 'platform') return t('validator.msg.platform');
+    if (path === 'on_ac_power') return t('validator.msg.battery');
+    if (path === 'file.invalidJson') return t('validator.msg.invalidJson');
+    if (path === 'file.tooBig') return t('validator.msg.fileTooBig');
+    if (path === 'file.readFail') return t('validator.msg.readFail');
+    return t('validator.msg.generic');
+  }
+
+  function renderValidatorMessages() {
+    var box = $('validatorMessages');
+    if (!box) return;
+    var result = state.validatorResult;
+    if (!result) { box.innerHTML = ''; return; }
+    var html = '';
+    if (result.ok) {
+      html += '<div class="validator-msg ok"><b>' + escapeHtml(t('validator.okTitle')) + '</b>' + escapeHtml(t('validator.okBody')) + '</div>';
+    } else {
+      html += '<div class="validator-msg error"><b>' + escapeHtml(t('validator.errorTitle')) + '</b>' + escapeHtml(t('validator.errorBody')) + '</div>';
     }
-    state.graph = computeGraph(profile);
+    (result.errors || []).forEach(function (item) {
+      html += '<div class="validator-msg error"><b>' + escapeHtml(t('validator.errorLabel')) + ': ' + escapeHtml(t('validator.path')) + ' <code>' + escapeHtml(item.path) + '</code></b>' + escapeHtml(validatorMessage(item)) + '</div>';
+    });
+    var seenWarnings = {};
+    (result.warnings || []).forEach(function (item) {
+      var warningKey = String(item.path || '').split('.').pop() + '|' + validatorMessage(item);
+      if (seenWarnings[warningKey]) return;
+      seenWarnings[warningKey] = true;
+      html += '<div class="validator-msg warning"><b>' + escapeHtml(t('validator.warningLabel')) + ': ' + escapeHtml(t('validator.path')) + ' <code>' + escapeHtml(item.path) + '</code></b>' + escapeHtml(validatorMessage(item)) + '</div>';
+    });
+    box.innerHTML = html;
+  }
+
+  function clearGraphAfterValidationError() {
+    state.profile = null;
+    state.graph = null;
+    state.selectedNode = null;
+    ['cpu','ram','gpu','vram','avx2','platform'].forEach(function (name) { setMetric(name, '—'); });
+    var svg = $('graphSvg'); if (svg) { svg.innerHTML = ''; svg.style.display = 'none'; }
+    var empty = $('graphEmpty'); if (empty) empty.style.display = '';
+    var detail = $('nodeDetail');
+    if (detail) detail.innerHTML = '<div class="nd-title">' + escapeHtml(t('detail.title')) + '</div><div class="nd-body">' + escapeHtml(t('detail.body')) + '</div>';
+    setBadge('', t('badge.empty'));
+    var saveBtn = $('saveBtn'); if (saveBtn) saveBtn.disabled = true;
+    var copyBtn = $('copyJsonBtn'); if (copyBtn) copyBtn.disabled = true;
+    closeSheet();
+  }
+
+  function showValidatorFileError(path) {
+    state.validatorResult = { ok: false, errors: [{ path: path, message: path }], warnings: [], graph: null };
+    renderValidatorMessages();
+    clearGraphAfterValidationError();
+  }
+
+  function loadProfile(rawProfile, options) {
+    options = options || {};
+    var result = window.MaximonsValidator.validateProfileAndBuildGraph(rawProfile, options);
+    state.validatorResult = result;
+    renderValidatorMessages();
+    if (!result.ok || !result.graph) {
+      clearGraphAfterValidationError();
+      showToast(t('toast.validatorError'));
+      return false;
+    }
+    var profile = normalizeProfile(rawProfile);
+    var hardware = result.graph.hardware || {};
+    profile.ram_gb = hardware.ram_gb;
+    profile.ram_channels = hardware.ram_channels;
+    profile.avx2 = hardware.avx2;
+    profile.platform = hardware.platform || profile.platform;
+    profile.cpu = profile.cpu || {};
+    if (hardware.cpu_model) profile.cpu.name = hardware.cpu_model;
+    if (hardware.cpu_cores) profile.cpu.cores = hardware.cpu_cores;
+    profile.gpu = hardware.gpu_model ? { name: hardware.gpu_model } : null;
+    profile.vram_gb = hardware.vram_gb;
+    profile.vram_source = hardware.vram_source;
+    state.profile = profile;
+    if (rawProfile && typeof rawProfile.public_passport === 'string' && /^https:\/\/docs\.google\.com\//i.test(rawProfile.public_passport)) {
+      state.publicPassport = rawProfile.public_passport;
+      var gdocInput = $('gdocUrl');
+      if (gdocInput) gdocInput.value = rawProfile.public_passport;
+    }
+    state.graph = result.graph;
+    state.selectedNode = null;
     fillMetrics(profile);
     renderGraph(state.graph);
     renderReadiness(profile);
@@ -2911,50 +3931,68 @@ foreach ($c in $tools) {
     var saveBtn = $('saveBtn'); if (saveBtn) saveBtn.disabled = false;
     var copyBtn = $('copyJsonBtn'); if (copyBtn) copyBtn.disabled = false;
     showToast(t('toast.profileLoaded'));
+    return true;
   }
 
   function handleFile(file) {
     if (!file) return;
-    if (file.size > 5 * 1024 * 1024) { showToast(t('toast.fileTooBig')); return; }
+    if (file.size > 5 * 1024 * 1024) { showValidatorFileError('file.tooBig'); showToast(t('toast.fileTooBig')); return; }
     var reader = new FileReader();
     reader.onload = function () {
       try {
         var data = JSON.parse(String(reader.result));
         loadProfile(data);
       } catch (e) {
+        showValidatorFileError('file.invalidJson');
         showToast(t('toast.invalidJson'));
       }
     };
-    reader.onerror = function () { showToast(t('toast.readFail')); };
+    reader.onerror = function () { showValidatorFileError('file.readFail'); showToast(t('toast.readFail')); };
     reader.readAsText(file);
   }
 
-  function loadDemo() {
+  function resetPassportForDemo() {
     state.publicPassport = null;
     var gdocInput = $('gdocUrl');
     if (gdocInput) gdocInput.value = '';
-    loadProfile(JSON.parse(JSON.stringify(DEMO_PROFILE)));
-    showToast(t('toast.demoLoaded'));
+  }
+
+  function loadDemo() {
+    resetPassportForDemo();
+    if (loadProfile(JSON.parse(JSON.stringify(DEMO_PROFILE)), { display_name: 'XPS 15 9570' })) showToast(t('toast.demoLoaded'));
+  }
+
+  function loadLenovoDemo() {
+    resetPassportForDemo();
+    if (loadProfile(JSON.parse(JSON.stringify(DEMO_LENOVO_PROFILE)), { display_name: 'Lenovo' })) showToast(t('toast.demoLenovoLoaded'));
+  }
+
+  function loadBadDemo() {
+    resetPassportForDemo();
+    loadProfile(JSON.parse(JSON.stringify(DEMO_BAD_PROFILE)));
+    showToast(t('toast.demoBadLoaded'));
   }
 
   /* ============================================================
      9. SAVE / COPY GRAPH
      ============================================================ */
+  function exportGraph() {
+    var graph = JSON.parse(JSON.stringify(state.graph));
+    if (state.publicPassport) {
+      graph.notes = graph.notes || [];
+      graph.notes.push('Public passport: ' + state.publicPassport);
+    }
+    return graph;
+  }
   function saveGraph() {
     if (!state.graph) return;
-    if (state.publicPassport) {
-      state.graph.public_passport = state.publicPassport;
-    }
-    var json = JSON.stringify(state.graph, null, 2);
+    var json = JSON.stringify(exportGraph(), null, 2);
     var ok = downloadTextFile('maximon_graph.json', json, 'application/json');
     showToast(ok ? t('toast.jsonSaved') : t('toast.copyFail'));
   }
   function copyGraph() {
     if (!state.graph) return;
-    if (state.publicPassport) {
-      state.graph.public_passport = state.publicPassport;
-    }
-    var json = JSON.stringify(state.graph, null, 2);
+    var json = JSON.stringify(exportGraph(), null, 2);
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(json).then(function () {
         showToast(t('toast.jsonCopied'));
@@ -3008,7 +4046,6 @@ foreach ($c in $tools) {
       if (!/^https:\/\/docs\.google\.com\//i.test(v)) { showToast(t('toast.linkBad')); return; }
       if (!state.graph) { showToast(t('toast.noLink')); return; }
       state.publicPassport = v;
-      state.graph.public_passport = v;
       showToast(t('toast.linkAdded'));
     });
     if (openBtn) openBtn.addEventListener('click', function () {
@@ -3027,11 +4064,15 @@ foreach ($c in $tools) {
     var fi = $('fileInput');
     var choose = $('chooseBtn');
     var demo = $('demoBtn');
+    var demoLenovo = $('demoLenovoBtn');
+    var demoBad = $('demoBadBtn');
     var demoTop = $('demoTopBtn');
 
     if (choose && fi) choose.addEventListener('click', function () { fi.click(); });
     if (fi) fi.addEventListener('change', function () { handleFile(fi.files[0]); });
     if (demo) demo.addEventListener('click', loadDemo);
+    if (demoLenovo) demoLenovo.addEventListener('click', loadLenovoDemo);
+    if (demoBad) demoBad.addEventListener('click', loadBadDemo);
     if (demoTop) demoTop.addEventListener('click', loadDemo);
 
     if (dz && fi) {
