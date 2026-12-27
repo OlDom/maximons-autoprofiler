@@ -1442,7 +1442,7 @@ curl -fsSL https://ollama.com/install.sh | sh</code>
             <div class="readiness-item"><span class="rname">Git</span><span class="rval">—</span><span class="rstatus unknown"><span class="rdot"></span>—</span></div>
             <div class="readiness-item"><span class="rname">Node.js</span><span class="rval">—</span><span class="rstatus unknown"><span class="rdot"></span>—</span></div>
             <div class="readiness-item"><span class="rname">curl</span><span class="rval">—</span><span class="rstatus unknown"><span class="rdot"></span>—</span></div>
-            <div class="readiness-item"><span class="rname">Free disk</span><span class="rval">—</span><span class="rstatus unknown"><span class="rdot"></span>—</span></div>
+            <div class="readiness-item"><span class="rname" data-i18n="readiness.freeDisk">Free disk</span><span class="rval">—</span><span class="rstatus unknown"><span class="rdot"></span>—</span></div>
           </div>
           <div class="readiness-summary" id="readinessSwSummary" data-i18n="readiness.swEmpty">Copy the check command below and run it in PowerShell.</div>
           <div class="readiness-actions">
@@ -3520,6 +3520,7 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "readiness.notYet":"not yet",
       "readiness.caveat":"caveat",
       "readiness.candidate":"candidate",
+      "readiness.freeDisk":"Free disk",
       "readiness.empty":"Upload a profile to see hardware readiness.",
       "readiness.swEmpty":"Copy the check command below and run it in PowerShell.",
       "readiness.cpuCores":"CPU cores",
@@ -3818,14 +3819,15 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
     ru: {
       "readiness.pending":"Benchmark и Autonomy Test ещё не проведены; профиль Lenovo и microbenchmark не измерены.",
       "readiness.limit7b":"При 4 ГБ VRAM модель 7B не помещается целиком; честный контур резидентная 3B и ночная частичная выгрузка.",
-      "readiness.summary":"Кандидатная роль: {role}. RAM {ram} ГБ, VRAM {vram} ГБ. Статус: candidate, не benchmarked, не verified.",
+      "readiness.summary":"Кандидатная роль: {role}. RAM {ram} ГБ, VRAM {vram} ГБ. Статус: кандидат, без бенчмарка, не подтверждён.",
       "readiness.roleWeak":"ниже полезного локального LLM контура; в лучшем случае Sentinel",
       "readiness.roleWorkerCpu":"кандидат CPU Worker / Coordinator",
       "readiness.roleWorkerNight":"кандидат Worker + Night Batch, не доказанный Thinker",
       "readiness.roleSentinel":"кандидат Sentinel",
       "readiness.notYet":"пока нет",
       "readiness.caveat":"оговорка",
-      "readiness.candidate":"candidate",
+      "readiness.candidate":"кандидат",
+      "readiness.freeDisk":"Свободное место на диске",
       "readiness.empty":"Загрузи профиль, чтобы увидеть готовность железа.",
       "readiness.swEmpty":"Скопируй команду проверки ниже и запусти её в PowerShell.",
       "readiness.cpuCores":"Ядра CPU",
@@ -4124,14 +4126,15 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
     es: {
       "readiness.pending":"Benchmark y Autonomy Test están pendientes; el perfil Lenovo y el microbenchmark aún no se han medido.",
       "readiness.limit7b":"Con 4 GB de VRAM, 7B no cabe por completo; el contorno honesto es 3B residente y descarga parcial nocturna.",
-      "readiness.summary":"Rol candidato: {role}. RAM {ram} GB, VRAM {vram} GB. Estado: candidate, no benchmarked, no verified.",
+      "readiness.summary":"Rol candidato: {role}. RAM {ram} GB, VRAM {vram} GB. Estado: candidato, sin benchmark, no verificado.",
       "readiness.roleWeak":"por debajo de un contorno LLM local útil; como máximo Sentinel",
       "readiness.roleWorkerCpu":"candidato CPU Worker / Coordinator",
       "readiness.roleWorkerNight":"candidato Worker + Night Batch, no Thinker probado",
       "readiness.roleSentinel":"candidato Sentinel",
       "readiness.notYet":"aún no",
       "readiness.caveat":"reserva",
-      "readiness.candidate":"candidate",
+      "readiness.candidate":"candidato",
+      "readiness.freeDisk":"Espacio libre en disco",
       "readiness.empty":"Sube un perfil para ver la preparación del hardware.",
       "readiness.swEmpty":"Copia el comando de verificación siguiente y ejecútalo en PowerShell.",
       "readiness.cpuCores":"Núcleos de CPU",
