@@ -836,7 +836,7 @@
       <div class="orch sav" id="smartauto-validator">
         <div class="eyebrow" data-i18n="sav.eyebrow">Smart-auto validator</div>
         <h3 data-i18n="sav.title">No switch without a consistency check</h3>
-        <p data-i18n="sav.lead">Before smart-auto switches a task to another resource, the validator checks the registry, quota state, quota events, handoff, switch plan and the resource policy in maximon_graph.json against one explicit moment in time.</p>
+        <p data-i18n="sav.lead">Before smart-auto switches a task to another resource, the validator checks the registry, quota state, quota events, handoff, switch plan and the resource policy in maximon_graph.json, the WorkUnit, its events and node reputation against one explicit moment in time.</p>
         <div class="orch-file">
           <div data-i18n="sav.c1">Cross-file: unknown resources, allowed roles, executor, prefix hashes, handoff revision and idempotency keys.</div>
           <div data-i18n="sav.c2">Temporal: stale quota observations, cooldown, expired switch plans and prewarm, orphan leases.</div>
@@ -847,13 +847,20 @@
           <div class="orch-role"><b data-i18n="sav.p2.t">Cost and quality by role</b><span data-i18n="sav.p2.b">Each role has a maximum cost class and a minimum quality tier. Worker stays local or free tier; paid resources need policy permission.</span></div>
           <div class="orch-role"><b data-i18n="sav.p3.t">Hard stops</b><span data-i18n="sav.p3.b">Cooldown, blind spending, ignored rate headers, privacy violations, drift, missing idempotency keys and money without owner confirmation block the switch.</span></div>
         </div>
-        <p style="margin-top:14px" data-i18n="sav.rule">Rule: any error cancels the switch and invalidates the plan. Warnings are written to the journal as validation_warning events for calibration, not silently ignored. The component is covered by 49 tests.</p>
+        <p style="margin-top:14px" data-i18n="sav.rule">Rule: any error cancels the switch and invalidates the plan. Warnings are written to the journal as validation_warning events for calibration, not silently ignored. The component is covered by 76 tests.</p>
+        <div class="orch-roles" style="margin-top:14px">
+          <div class="orch-role"><b data-i18n="sav.wu.t">WorkUnit layer</b><span data-i18n="sav.wu.b">The same validator now checks the atomic task itself: retry budget and reasons, concurrency, turns, partial outcomes with requeue, Sentinel classification before intent, quiet hours, and append-only node reputation. A WorkUnit error blocks execution just like a switch error.</span></div>
+        </div>
         <p style="margin-top:10px" data-i18n="sav.demoLead">Try it here. The demo runs locally in your browser on an example fixture, with no server and no external calls.</p>
         <div class="sav-demo-actions">
           <button type="button" class="btn btn-sm" data-sav-scenario="clean" data-i18n="sav.demo.clean">Clean fixture</button>
           <button type="button" class="btn btn-sm btn-ghost" data-sav-scenario="cooldown" data-i18n="sav.demo.cooldown">Candidate in cooldown</button>
           <button type="button" class="btn btn-sm btn-ghost" data-sav-scenario="verifier" data-i18n="sav.demo.verifier">Verifier from same provider</button>
           <button type="button" class="btn btn-sm btn-ghost" data-sav-scenario="money" data-i18n="sav.demo.money">Money without confirmation</button>
+          <button type="button" class="btn btn-sm btn-ghost" data-sav-scenario="retry" data-i18n="sav.demo.retry">Retry without a reason</button>
+          <button type="button" class="btn btn-sm btn-ghost" data-sav-scenario="partial" data-i18n="sav.demo.partial">Partial without requeue</button>
+          <button type="button" class="btn btn-sm btn-ghost" data-sav-scenario="sentinel" data-i18n="sav.demo.sentinel">Intent without Sentinel</button>
+          <button type="button" class="btn btn-sm btn-ghost" data-sav-scenario="reputation" data-i18n="sav.demo.reputation">Reputation sequence gap</button>
         </div>
         <div class="validator-messages sav-result" id="savResult" aria-live="polite"></div>
         <p class="validator-honest" style="margin-top:10px" data-i18n="sav.honest">The fixture is an example only. Its resources are candidate_unverified, and no real provider quota is promised or measured here.</p>
@@ -2742,10 +2749,9 @@ foreach ($c in $tools) {
 });
 </script>
 <script>
-/* Smart-auto validator: local switch-decision checks, no external calls. */
+/* Smart-auto validator with WorkUnit layer: local checks, no external calls. */
 (function () {
 'use strict';
-
 
 // ============================================================
 // smartauto-validator.js
@@ -2755,6 +2761,10 @@ foreach ($c in $tools) {
 // Restored from Oleg's message of 27 December 2026 and audited
 // as foreign code. Defects found in audit are fixed and covered
 // by tests below; see README_RU.md for the audit list.
+// 28 December 2026: WorkUnit checks from the supplied v2 merged
+// into this audited file. The raw v2 was NOT adopted wholesale:
+// it had lost the 27 December audit fixes (candidate cooldown,
+// registry-based verifier independence, candidate_unverified).
 // Internal Orchestrator component. Not a site component.
 // ============================================================
 
@@ -2806,6 +2816,11 @@ function warn(list, code, message, context) {
 
 function isObj(x) { return x !== null && typeof x === 'object' && !Array.isArray(x); }
 function isNum(x) { return typeof x === 'number' && Number.isFinite(x); }
+function isNonNegInt(x) { return Number.isInteger(x) && x >= 0; }
+function isPosInt(x) { return Number.isInteger(x) && x > 0; }
+function confirmedByOwner(c) {
+  return c === true || (isObj(c) && Boolean(c.confirmed_by || c.confirmed_at));
+}
 
 // Achieved independence is computed from registry facts, not from
 // what the handoff claims about provider/model. Same session is
@@ -2832,6 +2847,9 @@ function validate(input) {
   const handoff = src.handoff;
   const switch_plan = src.switch_plan;
   const maximon_graph = src.maximon_graph;
+  const workunit = src.workunit;
+  const workunit_events = src.workunit_events === undefined ? [] : src.workunit_events;
+  const node_reputation = src.node_reputation;
   const now = src.now;
 
   const errors = [];
@@ -2848,6 +2866,18 @@ function validate(input) {
   }
   if (!Array.isArray(quota_events)) {
     err(errors, 'invalid_type', 'quota_events must be an array', { field: 'quota_events' });
+    return { errors, warnings };
+  }
+  if (!Array.isArray(workunit_events)) {
+    err(errors, 'invalid_type', 'workunit_events must be an array', { field: 'workunit_events' });
+    return { errors, warnings };
+  }
+  if (workunit !== undefined && !isObj(workunit)) {
+    err(errors, 'invalid_type', 'workunit must be an object', { field: 'workunit' });
+    return { errors, warnings };
+  }
+  if (node_reputation !== undefined && !isObj(node_reputation)) {
+    err(errors, 'invalid_type', 'node_reputation must be an object', { field: 'node_reputation' });
     return { errors, warnings };
   }
   if (registry !== undefined && (!isObj(registry) ||
@@ -2888,16 +2918,17 @@ function validate(input) {
     }
   }
 
-  const ctx = { resourcesById, quota_state, quota_events, handoff, switch_plan, maximon_graph, errors, warnings, nowMs };
+  const ctx = { resourcesById, quota_state, quota_events, handoff, switch_plan, maximon_graph, workunit, workunit_events, node_reputation, errors, warnings, nowMs };
   crossFileChecks(ctx);
   temporalChecks(ctx);
   semanticChecks(ctx);
+  workunitChecks(ctx);
 
   return { errors, warnings };
 }
 
 function crossFileChecks(ctx) {
-  const { resourcesById, quota_state, quota_events, handoff, switch_plan, errors } = ctx;
+  const { resourcesById, quota_state, quota_events, handoff, switch_plan, workunit, errors } = ctx;
 
   const refs = [];
   if (quota_state && quota_state.resource_id) refs.push({ where: 'quota_state.resource_id', id: quota_state.resource_id });
@@ -2907,6 +2938,7 @@ function crossFileChecks(ctx) {
   if (switch_plan && switch_plan.candidate_resource_id) refs.push({ where: 'switch_plan.candidate_resource_id', id: switch_plan.candidate_resource_id });
   if (handoff && handoff.executor && handoff.executor.resource_id) refs.push({ where: 'handoff.executor.resource_id', id: handoff.executor.resource_id });
   if (handoff && handoff.verifier_resource_id) refs.push({ where: 'handoff.verifier_resource_id', id: handoff.verifier_resource_id });
+  if (workunit && workunit.executor_resource_id) refs.push({ where: 'workunit.executor_resource_id', id: workunit.executor_resource_id });
 
   for (const ref of refs) {
     if (!resourcesById.has(ref.id)) {
@@ -2978,6 +3010,17 @@ function crossFileChecks(ctx) {
     }
   }
 
+  // One decision, one task: workunit, handoff and switch_plan
+  // must name the same task_id when they name one at all.
+  const taskIds = [];
+  if (workunit && workunit.task_id !== undefined) taskIds.push(['workunit', workunit.task_id]);
+  if (handoff && handoff.task_id !== undefined) taskIds.push(['handoff', handoff.task_id]);
+  if (switch_plan && switch_plan.task_id !== undefined) taskIds.push(['switch_plan', switch_plan.task_id]);
+  if (taskIds.length > 1 && new Set(taskIds.map(x => x[1])).size > 1) {
+    err(errors, 'task_id_mismatch', 'task_id differs across workunit, handoff and switch_plan',
+      { task_ids: Object.fromEntries(taskIds) });
+  }
+
   if (handoff && Array.isArray(handoff.pending_side_effects)) {
     for (const se of handoff.pending_side_effects) {
       if (!se || !se.idempotency_key) {
@@ -2985,7 +3028,7 @@ function crossFileChecks(ctx) {
       }
       if (se && se.kind === 'money') {
         const c = se.owner_confirmation;
-        const confirmed = c === true || (isObj(c) && (c.confirmed_by || c.confirmed_at));
+        const confirmed = confirmedByOwner(c);
         if (!confirmed) {
           err(errors, 'money_side_effect_no_confirmation', 'money side effect without owner_confirmation', { side_effect: se });
         }
@@ -3381,10 +3424,367 @@ function semanticChecks(ctx) {
   }
 }
 
+
+// ---------- WorkUnit checks (merged from supplied v2, hardened) ----------
+
+function workunitChecks(ctx) {
+  const { resourcesById, workunit, workunit_events, quota_events, node_reputation, maximon_graph, errors, warnings } = ctx;
+  if (workunit) {
+    checkWorkunitRole(workunit, resourcesById, maximon_graph, errors);
+    checkRetryBudget(workunit, errors);
+    checkConcurrency(workunit, resourcesById, errors);
+    checkTurns(workunit, errors, warnings);
+    checkPartialOutcome(workunit, errors);
+    checkQuietHours(workunit, quota_events, resourcesById, errors);
+  }
+  if (workunit_events.length > 0) checkSentinelBeforeIntent(workunit, workunit_events, errors);
+  if (node_reputation) checkReputationAppendOnly(node_reputation, errors);
+}
+
+function validAttempts(workunit, errors) {
+  if (workunit.attempts === undefined) return [];
+  if (!Array.isArray(workunit.attempts)) {
+    err(errors, 'invalid_type', 'workunit.attempts must be an array', { field: 'workunit.attempts' });
+    return [];
+  }
+  const seen = new Set();
+  const out = [];
+  for (const a of workunit.attempts) {
+    if (!isObj(a) || !isPosInt(a.attempt)) {
+      err(errors, 'invalid_attempt', 'each attempt needs a positive integer attempt number', { attempt: a });
+      continue;
+    }
+    if (seen.has(a.attempt)) {
+      err(errors, 'duplicate_attempt', `duplicate attempt number ${a.attempt}`, { attempt: a.attempt });
+    }
+    seen.add(a.attempt);
+    out.push(a);
+  }
+  return out;
+}
+
+function checkWorkunitRole(workunit, resourcesById, maximon_graph, errors) {
+  if (workunit.role !== undefined && (typeof workunit.role !== 'string' || !workunit.role)) {
+    err(errors, 'invalid_type', 'workunit.role must be a non-empty string', { field: 'workunit.role' });
+    return;
+  }
+  if (!workunit.role || !workunit.executor_resource_id) return;
+  const r = resourcesById.get(workunit.executor_resource_id);
+  if (!r) return;
+  if (Array.isArray(r.roles_allowed) && !r.roles_allowed.includes(workunit.role)) {
+    err(errors, 'role_not_allowed', `workunit role ${workunit.role} not allowed on ${r.resource_id}`,
+      { role: workunit.role, resource_id: r.resource_id, roles_allowed: r.roles_allowed });
+  }
+  const policy = maximon_graph && maximon_graph.resource_policy &&
+    maximon_graph.resource_policy.roles && maximon_graph.resource_policy.roles[workunit.role];
+  if (!isObj(policy)) return;
+  if (policy.max_cost_class !== undefined && costClassLevel(policy.max_cost_class) >= 0 &&
+      costClassLevel(r.cost_class) > costClassLevel(policy.max_cost_class)) {
+    err(errors, 'cost_class_exceeded',
+      `workunit executor ${r.resource_id} cost_class ${r.cost_class} exceeds role ${workunit.role} max ${policy.max_cost_class}`,
+      { resource_id: r.resource_id, cost_class: r.cost_class, max_cost_class: policy.max_cost_class });
+  }
+  if (policy.min_quality_tier !== undefined && (r.quality_tier || 0) < policy.min_quality_tier) {
+    err(errors, 'quality_tier_insufficient',
+      `workunit executor ${r.resource_id} quality_tier ${r.quality_tier} < role ${workunit.role} min ${policy.min_quality_tier}`,
+      { resource_id: r.resource_id, quality_tier: r.quality_tier, min_quality_tier: policy.min_quality_tier });
+  }
+}
+
+function checkRetryBudget(workunit, errors) {
+  const attempts = validAttempts(workunit, errors);
+  const rb = workunit.retry_budget;
+  if (rb !== undefined && !isObj(rb)) {
+    err(errors, 'invalid_retry_budget', 'retry_budget must be an object', { retry_budget: rb });
+    return;
+  }
+  let budget = null;
+  if (rb) {
+    for (const field of ['inner_validation_retry', 'outer_replan_retry', 'max_total']) {
+      if (rb[field] !== undefined && !isNonNegInt(rb[field])) {
+        err(errors, 'invalid_retry_budget', `retry_budget.${field} must be a non-negative integer`,
+          { field, value: rb[field] });
+      }
+    }
+    const inner = isNonNegInt(rb.inner_validation_retry) ? rb.inner_validation_retry : 0;
+    const outer = isNonNegInt(rb.outer_replan_retry) ? rb.outer_replan_retry : 0;
+    if (isNonNegInt(rb.max_total) && inner + outer > rb.max_total) {
+      err(errors, 'retry_budget_inconsistent',
+        `inner ${inner} + outer ${outer} > max_total ${rb.max_total}`,
+        { inner, outer, max_total: rb.max_total });
+    }
+    budget = isNonNegInt(rb.max_total) ? rb.max_total : inner + outer;
+  }
+  let observedRetries = 0;
+  for (const a of attempts) {
+    const hasReason = typeof a.retry_reason === 'string' && a.retry_reason.length > 0;
+    if (a.retry_reason !== undefined && !hasReason) {
+      err(errors, 'invalid_retry_reason', `attempt ${a.attempt} retry_reason must be a non-empty string`,
+        { attempt: a.attempt });
+    }
+    if (a.attempt > 1) {
+      observedRetries++;
+      if (rb && rb.retry_reason_required !== false && !hasReason) {
+        err(errors, 'retry_missing_reason', `attempt ${a.attempt} is a retry but has no retry_reason`,
+          { attempt: a.attempt });
+      }
+    }
+  }
+  if (budget !== null && observedRetries > budget) {
+    err(errors, 'retry_budget_exceeded',
+      `observed ${observedRetries} retries > budget ${budget}`,
+      { observed: observedRetries, budget });
+  }
+}
+
+function checkConcurrency(workunit, resourcesById, errors) {
+  if (workunit.concurrency_requested !== undefined && !isPosInt(workunit.concurrency_requested)) {
+    err(errors, 'invalid_concurrency', 'concurrency_requested must be a positive integer',
+      { concurrency_requested: workunit.concurrency_requested });
+    return;
+  }
+  if (!workunit.executor_resource_id) return;
+  const r = resourcesById.get(workunit.executor_resource_id);
+  if (!r || !r.limits || r.limits.max_parallel_sessions === undefined) return;
+  if (!isPosInt(r.limits.max_parallel_sessions)) {
+    err(errors, 'invalid_resource_limit', `resource ${r.resource_id} max_parallel_sessions must be a positive integer`,
+      { resource_id: r.resource_id, max_parallel_sessions: r.limits.max_parallel_sessions });
+    return;
+  }
+  const requested = workunit.concurrency_requested === undefined ? 1 : workunit.concurrency_requested;
+  if (requested > r.limits.max_parallel_sessions) {
+    err(errors, 'concurrency_exceeds_resource_cap',
+      `requested concurrency ${requested} > resource max_parallel_sessions ${r.limits.max_parallel_sessions}`,
+      { requested, resource_max: r.limits.max_parallel_sessions, resource_id: r.resource_id });
+  }
+}
+
+function checkTurns(workunit, errors, warnings) {
+  for (const field of ['max_turns_per_workunit', 'max_turns_before_escalation', 'max_output_tokens']) {
+    if (workunit[field] !== undefined && !isPosInt(workunit[field])) {
+      err(errors, 'invalid_turn_limit', `workunit.${field} must be a positive integer`,
+        { field, value: workunit[field] });
+    }
+  }
+  const attempts = Array.isArray(workunit.attempts) ? workunit.attempts.filter(isObj) : [];
+  let totalTurns = 0;
+  for (const a of attempts) {
+    if (a.turns !== undefined && !isNonNegInt(a.turns)) {
+      err(errors, 'invalid_turns', `attempt ${a.attempt} turns must be a non-negative integer`,
+        { attempt: a.attempt, turns: a.turns });
+    } else {
+      const t = a.turns || 0;
+      totalTurns += t;
+      if (isPosInt(workunit.max_turns_per_workunit) && t > workunit.max_turns_per_workunit) {
+        err(errors, 'turns_per_workunit_exceeded',
+          `attempt ${a.attempt} has ${t} turns, max_turns_per_workunit is ${workunit.max_turns_per_workunit}`,
+          { attempt: a.attempt, turns: t, max_turns_per_workunit: workunit.max_turns_per_workunit });
+      }
+    }
+    if (a.output_tokens !== undefined && !isNonNegInt(a.output_tokens)) {
+      err(errors, 'invalid_output_tokens', `attempt ${a.attempt} output_tokens must be a non-negative integer`,
+        { attempt: a.attempt, output_tokens: a.output_tokens });
+    } else if (isNonNegInt(a.output_tokens)) {
+      const cap = isPosInt(a.max_output_tokens) ? a.max_output_tokens
+        : (isPosInt(workunit.max_output_tokens) ? workunit.max_output_tokens : null);
+      if (cap !== null && a.output_tokens > cap) {
+        err(errors, 'output_tokens_exceeded',
+          `attempt ${a.attempt} output_tokens ${a.output_tokens} > max_output_tokens ${cap}`,
+          { attempt: a.attempt, output_tokens: a.output_tokens, max_output_tokens: cap });
+      }
+    }
+  }
+  if (isPosInt(workunit.max_turns_before_escalation) && totalTurns > workunit.max_turns_before_escalation) {
+    const escalated = attempts.some(a => a.escalated === true || a.outcome === 'escalated');
+    if (!escalated) {
+      warn(warnings, 'turns_before_escalation_exceeded',
+        `total turns ${totalTurns} > max_turns_before_escalation ${workunit.max_turns_before_escalation} without escalation`,
+        { total_turns: totalTurns, max_turns_before_escalation: workunit.max_turns_before_escalation });
+    }
+  }
+}
+
+function checkPartialOutcome(workunit, errors) {
+  if (workunit.outcome !== 'partial') return;
+  const requeue = workunit.requeue;
+  if (!Array.isArray(requeue) || requeue.length === 0) {
+    err(errors, 'partial_without_requeue', 'outcome is partial but requeue is missing or empty',
+      { outcome: workunit.outcome });
+    return;
+  }
+  const seen = new Set();
+  for (const item of requeue) {
+    if (!isObj(item) || typeof item.workunit_id !== 'string' || !item.workunit_id) {
+      err(errors, 'invalid_requeue_item', 'each requeue item needs a non-empty workunit_id', { item });
+      continue;
+    }
+    if (item.workunit_id === workunit.workunit_id) {
+      err(errors, 'invalid_requeue_item', 'requeue must not contain the partial workunit itself', { item });
+    }
+    if (seen.has(item.workunit_id)) {
+      err(errors, 'invalid_requeue_item', `duplicate requeue workunit_id ${item.workunit_id}`, { item });
+    }
+    seen.add(item.workunit_id);
+    if (item.reason !== undefined && (typeof item.reason !== 'string' || !item.reason)) {
+      err(errors, 'invalid_requeue_item', 'requeue reason must be a non-empty string when present', { item });
+    }
+  }
+}
+
+function checkSentinelBeforeIntent(workunit, workunit_events, errors) {
+  const seenIds = new Set();
+  const groups = new Map();
+  workunit_events.forEach((ev, idx) => {
+    if (!isObj(ev)) {
+      err(errors, 'invalid_workunit_event', 'workunit event must be an object', { index: idx });
+      return;
+    }
+    if (ev.event_id !== undefined) {
+      if (seenIds.has(ev.event_id)) {
+        err(errors, 'duplicate_workunit_event_id', `duplicate workunit event_id ${ev.event_id}`,
+          { event_id: ev.event_id });
+      }
+      seenIds.add(ev.event_id);
+    }
+    const ms = ev.ts === undefined ? null : tsToMs(ev.ts);
+    if (ev.ts !== undefined && ms === null) {
+      err(errors, 'invalid_workunit_event_ts', `workunit event ${ev.event_id} has invalid ts`,
+        { event_id: ev.event_id, ts: ev.ts });
+    }
+    const key = ev.workunit_id === undefined ? '(none)' : ev.workunit_id;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push({ ev, idx, ms });
+  });
+  // Only the workunit under decision is judged when it is named;
+  // a sentinel classification of another workunit proves nothing.
+  const keys = workunit && workunit.workunit_id !== undefined
+    ? [workunit.workunit_id] : [...groups.keys()];
+  for (const key of keys) {
+    const list = groups.get(key) || [];
+    const sentinel = list.filter(x => x.ev.type === 'sentinel_classified');
+    const intent = list.filter(x => x.ev.type === 'workunit_intent');
+    if (intent.length === 0) continue;
+    const firstIntent = intent[0];
+    const ok = sentinel.some(x => {
+      if (x.ms !== null && firstIntent.ms !== null) return x.ms <= firstIntent.ms;
+      return x.idx < firstIntent.idx;
+    });
+    if (!ok) {
+      err(errors, 'intent_without_sentinel',
+        `workunit_intent for ${key} has no sentinel_classified at or before it`,
+        { workunit_id: key });
+    }
+  }
+}
+
+function checkQuietHours(workunit, quota_events, resourcesById, errors) {
+  if (workunit.quiet_hours_active !== undefined && typeof workunit.quiet_hours_active !== 'boolean') {
+    err(errors, 'invalid_type', 'quiet_hours_active must be boolean', { field: 'quiet_hours_active' });
+    return;
+  }
+  if (!workunit.quiet_hours_active) return;
+  // Relevant period: explicit quiet_hours_window wins, then
+  // workunit.started_at. With neither, the caller is assumed to
+  // pass only the journal slice for this decision, so any
+  // reset_probe in it counts. That assumption is documented in
+  // README_RU.md; pass a window for a long journal.
+  const win = isObj(workunit.quiet_hours_window) ? workunit.quiet_hours_window : null;
+  const winStart = win ? tsToMs(win.starts_at || win.start) : null;
+  const winEnd = win ? tsToMs(win.ends_at || win.end) : null;
+  const startedMs = workunit.started_at === undefined ? null : tsToMs(workunit.started_at);
+  for (const ev of quota_events) {
+    if (!ev || ev.type !== 'reset_probe') continue;
+    const ms = tsToMs(ev.ts);
+    let relevant = true;
+    if (win && ms !== null) {
+      relevant = (winStart === null || ms >= winStart) && (winEnd === null || ms <= winEnd);
+    } else if (!win && startedMs !== null && ms !== null) {
+      relevant = ms >= startedMs;
+    }
+    if (relevant) {
+      err(errors, 'reset_probe_in_quiet_hours',
+        `reset_probe event ${ev.event_id} during quiet hours`,
+        { event_id: ev.event_id, ts: ev.ts });
+    }
+  }
+  if (workunit.executor_resource_id) {
+    const r = resourcesById.get(workunit.executor_resource_id);
+    if (r && r.cost_class === 'paid' && !confirmedByOwner(workunit.owner_confirmation)) {
+      err(errors, 'paid_resource_in_quiet_hours',
+        `quiet hours + paid resource ${r.resource_id} without owner_confirmation`,
+        { resource_id: r.resource_id, cost_class: r.cost_class });
+    }
+  }
+}
+
+function checkReputationAppendOnly(node_reputation, errors) {
+  const events = node_reputation.events;
+  if (events !== undefined && !Array.isArray(events)) {
+    err(errors, 'invalid_type', 'node_reputation.events must be an array', { field: 'node_reputation.events' });
+    return;
+  }
+  const list = events || [];
+  const seen = new Set();
+  const seqs = [];
+  for (const ev of list) {
+    if (!isObj(ev) || !isPosInt(ev.seq)) {
+      err(errors, 'invalid_reputation_seq', 'each reputation event needs a positive integer seq', { event: ev });
+      continue;
+    }
+    if (seen.has(ev.seq)) {
+      err(errors, 'reputation_duplicate_seq', `duplicate reputation seq ${ev.seq}`, { seq: ev.seq });
+    }
+    seen.add(ev.seq);
+    seqs.push(ev.seq);
+    if (ev.deleted === true) {
+      err(errors, 'reputation_deleted_record',
+        `reputation event seq ${ev.seq} has deleted=true (append-only violated)`, { seq: ev.seq });
+    }
+    if (ev.ts !== undefined && tsToMs(ev.ts) === null) {
+      err(errors, 'invalid_reputation_ts', `reputation event seq ${ev.seq} has invalid ts`,
+        { seq: ev.seq, ts: ev.ts });
+    }
+  }
+  const sorted = [...new Set(seqs)].sort((a, b) => a - b);
+  if (sorted.length > 0) {
+    if (sorted[0] !== 1) {
+      err(errors, 'reputation_seq_gap', `reputation events start at seq ${sorted[0]}, expected 1`,
+        { first_seq: sorted[0] });
+    } else {
+      for (let i = 1; i < sorted.length; i++) {
+        if (sorted[i] !== sorted[i - 1] + 1) {
+          err(errors, 'reputation_seq_gap',
+            `reputation seq gap between ${sorted[i - 1]} and ${sorted[i]}`,
+            { prev: sorted[i - 1], next: sorted[i] });
+          break;
+        }
+      }
+    }
+  }
+  const maxSeq = sorted.length ? sorted[sorted.length - 1] : 0;
+  if (node_reputation.reputation_seq !== undefined &&
+      node_reputation.reputation_seq !== maxSeq) {
+    err(errors, 'reputation_seq_mismatch',
+      `reputation_seq ${node_reputation.reputation_seq} != max event seq ${maxSeq}`,
+      { reputation_seq: node_reputation.reputation_seq, max_seq: maxSeq });
+  }
+  const bySeq = list.filter(e => isObj(e) && isPosInt(e.seq)).sort((a, b) => a.seq - b.seq);
+  for (let i = 1; i < bySeq.length; i++) {
+    const prevMs = tsToMs(bySeq[i - 1].ts);
+    const ms = tsToMs(bySeq[i].ts);
+    if (prevMs !== null && ms !== null && ms < prevMs) {
+      err(errors, 'reputation_ts_out_of_order',
+        `reputation seq ${bySeq[i].seq} timestamp is before seq ${bySeq[i - 1].seq}`,
+        { seq: bySeq[i].seq, prev_seq: bySeq[i - 1].seq });
+      break;
+    }
+  }
+}
+
 // ---------- Base fixture (clean, example only) ----------
 // Fixture resources are examples, not proven provider quotas and
 // not verified resources. The supplied fixture claimed
-// verified_by probe_0.1.1; a hardware probe cannot verify a
+// A hardware probe cannot verify a
 // provider resource, so that claim is removed in audit.
 
 function baseFixture() {
@@ -3492,10 +3892,31 @@ function baseFixture() {
         },
       },
     },
+    workunit: {
+      workunit_id: 'wu_001', task_id: 'workunit-0042', role: 'thinker',
+      executor_resource_id: 'anthropic-main-sonnet-45', concurrency_requested: 1,
+      retry_budget: { inner_validation_retry: 1, outer_replan_retry: 1, max_total: 2,
+        shared_with_escalation: false, retry_reason_required: true },
+      max_turns_per_workunit: 3, max_turns_before_escalation: 12, max_output_tokens: 4096,
+      attempts: [{ attempt: 1, turns: 2, output_tokens: 1200, outcome: 'valid' }],
+      outcome: 'valid', requeue: [], quiet_hours_active: false,
+      owner_confirmation: false, sentinel_completed: true,
+    },
+    workunit_events: [
+      { event_id: 'we_001', ts: '2026-12-27T09:50:00Z', type: 'sentinel_classified', workunit_id: 'wu_001' },
+      { event_id: 'we_002', ts: '2026-12-27T09:52:00Z', type: 'workunit_intent', workunit_id: 'wu_001' },
+      { event_id: 'we_003', ts: '2026-12-27T09:55:00Z', type: 'workunit_outcome', workunit_id: 'wu_001', outcome: 'valid' },
+    ],
+    node_reputation: {
+      node_id: 'node-xps15', reputation_seq: 2,
+      events: [
+        { seq: 1, ts: '2026-12-26T10:00:00Z', type: 'workunit_verified', workunit_id: 'wu_000', role: 'worker', verified: true },
+        { seq: 2, ts: '2026-12-27T09:55:00Z', type: 'workunit_verified', workunit_id: 'wu_001', role: 'thinker', verified: true },
+      ],
+    },
     now: '2026-12-27T10:00:00Z',
   };
 }
-
 
 window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
 })();
@@ -3754,7 +4175,7 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "metric.no":"no",
       "metric.unknown":"unknown",      "sav.eyebrow":"Smart-auto validator",
       "sav.title":"No switch without a consistency check",
-      "sav.lead":"Before smart-auto switches a task to another resource, the validator checks the registry, quota state, quota events, handoff, switch plan and the resource policy in maximon_graph.json against one explicit moment in time.",
+      "sav.lead":"Before smart-auto switches a task to another resource, the validator checks the registry, quota state, quota events, handoff, switch plan and the resource policy in maximon_graph.json, the WorkUnit, its events and node reputation against one explicit moment in time.",
       "sav.c1":"Cross-file: unknown resources, allowed roles, executor, prefix hashes, handoff revision and idempotency keys.",
       "sav.c2":"Temporal: stale quota observations, cooldown, expired switch plans and prewarm, orphan leases.",
       "sav.c3":"Semantic: blind spending, rate headers, privacy filter, drift, reserved quota and role policy.",
@@ -3764,15 +4185,26 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "sav.p2.b":"Each role has a maximum cost class and a minimum quality tier. Worker stays local or free tier; paid resources need policy permission.",
       "sav.p3.t":"Hard stops",
       "sav.p3.b":"Cooldown, blind spending, ignored rate headers, privacy violations, drift, missing idempotency keys and money without owner confirmation block the switch.",
-      "sav.rule":"Rule: any error cancels the switch and invalidates the plan. Warnings are written to the journal as validation_warning events for calibration, not silently ignored. The component is covered by 49 tests.",
+      "sav.rule":"Rule: any error cancels the switch and invalidates the plan. Warnings are written to the journal as validation_warning events for calibration, not silently ignored. The component is covered by 76 tests.",
       "sav.demoLead":"Try it here. The demo runs locally in your browser on an example fixture, with no server and no external calls.",
       "sav.demo.clean":"Clean fixture",
       "sav.demo.cooldown":"Candidate in cooldown",
       "sav.demo.verifier":"Verifier from same provider",
       "sav.demo.money":"Money without confirmation",
+      "sav.wu.t":"WorkUnit layer",
+      "sav.wu.b":"The same validator now checks the atomic task itself: retry budget and reasons, concurrency, turns, partial outcomes with requeue, Sentinel classification before intent, quiet hours, and append-only node reputation. A WorkUnit error blocks execution just like a switch error.",
+      "sav.demo.retry":"Retry without a reason",
+      "sav.demo.partial":"Partial without requeue",
+      "sav.demo.sentinel":"Intent without Sentinel",
+      "sav.demo.reputation":"Reputation sequence gap",
+      "sav.code.retry_missing_reason":"A retry attempt has no recorded reason, so the loop is not bounded by new information.",
+      "sav.code.partial_without_requeue":"A partial outcome must requeue the unfinished remainder.",
+      "sav.code.intent_without_sentinel":"WorkUnit intent was recorded before Sentinel classification for this task.",
+      "sav.code.reputation_seq_gap":"Node reputation history has a sequence gap, so append-only history cannot be trusted.",
+      "sav.code.reputation_deleted_record":"A reputation record is marked deleted, which breaks append-only history.",
       "sav.honest":"The fixture is an example only. Its resources are candidate_unverified, and no real provider quota is promised or measured here.",
       "sav.result.okTitle":"Switch allowed",
-      "sav.result.okBody":"The clean fixture passed with no errors and no warnings.",
+      "sav.result.okBody":"The clean switch and WorkUnit fixture passed with no errors and no warnings.",
       "sav.result.errTitle":"Switch cancelled",
       "sav.result.errBody":"The validator found errors, so the switch plan is invalid.",
       "sav.result.warnLabel":"Warning",
@@ -4061,7 +4493,7 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "metric.no":"нет",
       "metric.unknown":"неизвестно",      "sav.eyebrow":"Валидатор smart-auto",
       "sav.title":"Никакого переключения без проверки согласованности",
-      "sav.lead":"Перед переключением задачи на другой ресурс smart-auto проверяет реестр, состояние квоты, события квоты, handoff, план переключения и политику ресурсов из maximon_graph.json на один явный момент времени.",
+      "sav.lead":"Перед переключением задачи на другой ресурс smart-auto проверяет реестр, состояние квоты, события квоты, handoff, план переключения и политику ресурсов из maximon_graph.json, WorkUnit, его события и репутацию узла на один явный момент времени.",
       "sav.c1":"Межфайловые проверки: неизвестные ресурсы, разрешённые роли, исполнитель, хэши префикса, ревизия handoff и ключи идемпотентности.",
       "sav.c2":"Временные проверки: устаревшие наблюдения квоты, cooldown, истёкшие план переключения и prewarm, осиротевшие резервы.",
       "sav.c3":"Семантические проверки: слепые траты, rate headers, фильтр приватности, дрейф, зарезервированная квота и политика ролей.",
@@ -4071,15 +4503,26 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "sav.p2.b":"У каждой роли есть максимальный класс цены и минимальный уровень качества. Worker остаётся локальным или на free tier, платные ресурсы требуют разрешения политики.",
       "sav.p3.t":"Жёсткие остановки",
       "sav.p3.b":"Cooldown, слепые траты, проигнорированные rate headers, нарушения приватности, дрейф, отсутствующие ключи идемпотентности и деньги без подтверждения владельца блокируют переключение.",
-      "sav.rule":"Правило: любая ошибка отменяет переключение и инвалидирует план. Предупреждения пишутся в журнал как события validation_warning для калибровки, а не игнорируются молча. Компонент покрыт 49 тестами.",
+      "sav.rule":"Правило: любая ошибка отменяет переключение и инвалидирует план. Предупреждения пишутся в журнал как события validation_warning для калибровки, а не игнорируются молча. Компонент покрыт 76 тестами.",
       "sav.demoLead":"Попробуй здесь. Демо работает локально в браузере на примере фикстуры, без сервера и внешних вызовов.",
       "sav.demo.clean":"Чистая фикстура",
       "sav.demo.cooldown":"Кандидат в cooldown",
       "sav.demo.verifier":"Verifier от того же провайдера",
       "sav.demo.money":"Деньги без подтверждения",
+      "sav.wu.t":"Слой WorkUnit",
+      "sav.wu.b":"Тот же валидатор теперь проверяет саму атомарную задачу: бюджет и причины повторов, параллельность, ходы, частичный результат с requeue, классификацию Sentinel до intent, тихие часы и append-only репутацию узла. Ошибка WorkUnit блокирует исполнение так же, как ошибка переключения.",
+      "sav.demo.retry":"Повтор без причины",
+      "sav.demo.partial":"Partial без requeue",
+      "sav.demo.sentinel":"Intent без Sentinel",
+      "sav.demo.reputation":"Разрыв seq репутации",
+      "sav.code.retry_missing_reason":"У повторной попытки нет записанной причины, поэтому цикл не ограничен новой информацией.",
+      "sav.code.partial_without_requeue":"Частичный результат обязан вернуть незавершённый остаток в requeue.",
+      "sav.code.intent_without_sentinel":"Intent WorkUnit записан до классификации Sentinel для этой задачи.",
+      "sav.code.reputation_seq_gap":"В истории репутации узла разрыв последовательности, поэтому append-only истории нельзя доверять.",
+      "sav.code.reputation_deleted_record":"Запись репутации помечена удалённой, что ломает append-only историю.",
       "sav.honest":"Фикстура это только пример. Её ресурсы candidate_unverified, реальные квоты провайдеров здесь не обещаются и не измеряются.",
       "sav.result.okTitle":"Переключение разрешено",
-      "sav.result.okBody":"Чистая фикстура прошла без ошибок и предупреждений.",
+      "sav.result.okBody":"Чистая фикстура переключения и WorkUnit прошла без ошибок и предупреждений.",
       "sav.result.errTitle":"Переключение отменено",
       "sav.result.errBody":"Валидатор нашёл ошибки, поэтому план переключения недействителен.",
       "sav.result.warnLabel":"Предупреждение",
@@ -4368,7 +4811,7 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "metric.no":"no",
       "metric.unknown":"desconocido",      "sav.eyebrow":"Validador smart-auto",
       "sav.title":"Ningún cambio sin comprobar la coherencia",
-      "sav.lead":"Antes de cambiar una tarea a otro recurso, smart-auto comprueba el registro, el estado de cuota, los eventos de cuota, el handoff, el plan de cambio y la política de recursos de maximon_graph.json en un momento explícito.",
+      "sav.lead":"Antes de cambiar una tarea a otro recurso, smart-auto comprueba el registro, el estado de cuota, los eventos de cuota, el handoff, el plan de cambio y la política de recursos de maximon_graph.json, el WorkUnit, sus eventos y la reputación del nodo en un momento explícito.",
       "sav.c1":"Entre archivos: recursos desconocidos, roles permitidos, ejecutor, hashes de prefijo, revisión del handoff y claves de idempotencia.",
       "sav.c2":"Temporal: observaciones de cuota antiguas, cooldown, plan de cambio y prewarm caducados, reservas huérfanas.",
       "sav.c3":"Semántico: gasto ciego, rate headers, filtro de privacidad, deriva, cuota reservada y política de roles.",
@@ -4378,15 +4821,26 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "sav.p2.b":"Cada rol tiene una clase de coste máxima y un nivel de calidad mínimo. Worker se queda local o en free tier; los recursos de pago necesitan permiso de la política.",
       "sav.p3.t":"Paradas duras",
       "sav.p3.b":"Cooldown, gasto ciego, rate headers ignorados, violaciones de privacidad, deriva, claves de idempotencia ausentes y dinero sin confirmación del dueño bloquean el cambio.",
-      "sav.rule":"Regla: cualquier error cancela el cambio e invalida el plan. Las advertencias se escriben en el diario como eventos validation_warning para calibración, no se ignoran en silencio. El componente tiene 49 pruebas.",
+      "sav.rule":"Regla: cualquier error cancela el cambio e invalida el plan. Las advertencias se escriben en el diario como eventos validation_warning para calibración, no se ignoran en silencio. El componente tiene 76 pruebas.",
       "sav.demoLead":"Pruébalo aquí. La demo funciona localmente en tu navegador con una fixture de ejemplo, sin servidor y sin llamadas externas.",
       "sav.demo.clean":"Fixture limpia",
       "sav.demo.cooldown":"Candidato en cooldown",
       "sav.demo.verifier":"Verifier del mismo proveedor",
       "sav.demo.money":"Dinero sin confirmación",
+      "sav.wu.t":"Capa WorkUnit",
+      "sav.wu.b":"El mismo validador ahora comprueba la tarea atómica: presupuesto y motivos de reintento, concurrencia, turnos, resultado parcial con requeue, clasificación Sentinel antes del intent, horas de silencio y reputación del nodo append-only. Un error de WorkUnit bloquea la ejecución igual que un error de cambio.",
+      "sav.demo.retry":"Reintento sin motivo",
+      "sav.demo.partial":"Parcial sin requeue",
+      "sav.demo.sentinel":"Intent sin Sentinel",
+      "sav.demo.reputation":"Hueco en la secuencia de reputación",
+      "sav.code.retry_missing_reason":"Un reintento no tiene motivo registrado, así que el ciclo no está limitado por información nueva.",
+      "sav.code.partial_without_requeue":"Un resultado parcial debe devolver el resto sin terminar a requeue.",
+      "sav.code.intent_without_sentinel":"El intent del WorkUnit se registró antes de la clasificación Sentinel de esta tarea.",
+      "sav.code.reputation_seq_gap":"El historial de reputación del nodo tiene un hueco de secuencia, así que no se puede confiar en el historial append-only.",
+      "sav.code.reputation_deleted_record":"Un registro de reputación está marcado como borrado, lo que rompe el historial append-only.",
       "sav.honest":"La fixture es solo un ejemplo. Sus recursos son candidate_unverified y aquí no se promete ni se mide ninguna cuota real de proveedor.",
       "sav.result.okTitle":"Cambio permitido",
-      "sav.result.okBody":"La fixture limpia pasó sin errores ni advertencias.",
+      "sav.result.okBody":"La fixture limpia de cambio y WorkUnit pasó sin errores ni advertencias.",
       "sav.result.errTitle":"Cambio cancelado",
       "sav.result.errBody":"El validador encontró errores, así que el plan de cambio no es válido.",
       "sav.result.warnLabel":"Advertencia",
@@ -5488,6 +5942,21 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       input.handoff.verifier_resource_id = sameProvider.resource_id;
     } else if (name === 'money') {
       input.handoff.pending_side_effects = [{ kind: 'money', amount: 10, idempotency_key: 'demo-money-1' }];
+    } else if (name === 'retry') {
+      input.workunit.attempts = [
+        { attempt: 1, turns: 1, output_tokens: 400, outcome: 'invalid' },
+        { attempt: 2, turns: 1, output_tokens: 400, outcome: 'valid' }
+      ];
+    } else if (name === 'partial') {
+      input.workunit.outcome = 'partial';
+      input.workunit.requeue = [];
+    } else if (name === 'sentinel') {
+      input.workunit_events = input.workunit_events.filter(function (ev) { return ev.type !== 'sentinel_classified'; });
+      input.workunit.sentinel_completed = false;
+    } else if (name === 'reputation') {
+      input.node_reputation.events = input.node_reputation.events.filter(function (ev) { return ev.seq !== 2; });
+      input.node_reputation.events.push({ seq: 3, ts: '2026-12-27T10:00:00Z', type: 'workunit_verified', workunit_id: 'wu_001', role: 'thinker', verified: true });
+      input.node_reputation.reputation_seq = 3;
     }
     return input;
   }
