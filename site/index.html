@@ -363,6 +363,11 @@
   .readiness-item .rstatus.warn { color: var(--warn); }
   .readiness-item .rstatus.miss { color: var(--danger); }
   .readiness-item .rstatus.unknown { color: var(--text-lo); }
+  .readiness-item .rstatus.stub { color: var(--warn); }
+  .readiness-paste { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .readiness-paste label { font-family: var(--mono); font-size: calc(11px * var(--fs)); color: var(--text-lo); letter-spacing: .06em; text-transform: uppercase; }
+  .readiness-paste textarea { width: 100%; box-sizing: border-box; background: var(--bg-void); border: 1px solid var(--line-hi); border-radius: var(--radius-sm); padding: 10px 12px; font-family: var(--mono); font-size: calc(12px * var(--fs)); color: var(--text-hi); resize: vertical; }
+  .readiness-paste textarea:focus { outline: none; border-color: var(--accent); }
   .readiness-item .rstatus .rdot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
   .readiness-summary { margin-top: 12px; padding: 12px 14px; border-radius: var(--radius-sm); font-family: var(--mono); font-size: 12px; background: var(--bg-void); border: 1px solid var(--line); }
   .readiness-summary.ok { border-color: var(--accent-dim); color: var(--accent); }
@@ -651,6 +656,7 @@
             <div data-i18n="hero.trust3">macOS, Linux and mobile are experimental. Mobile is a future Sentinel roadmap, not a local LLM promise.</div>
           </div>
           <p class="source-line"><span data-i18n="hero.source">Source and release on GitHub. Easy-start ZIP SHA256:</span> <code>2886b06f90027d1e50190eb5edd991659f360d2c266f12835b05cead3d5cfd73</code> · <a href="https://github.com/OlDom/maximons-autoprofiler" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/OlDom/maximons-autoprofiler/releases/tag/v0.1.1" target="_blank" rel="noopener">Release v0.1.1</a></p>
+          <p class="source-line" data-i18n="hero.shaNote">SHA256 catches a corrupted or mismatched download. It does not prove the site itself was not substituted, because a substituted site could publish a matching hash. A signature or attestation is the next step and is not ready yet.</p>
         </div>
 
         <div class="terminal" role="img" aria-label="PowerShell example">
@@ -762,6 +768,7 @@
               <button type="button" class="btn btn-sm btn-ghost" id="demoBadBtn" data-i18n="drop.demoBad">Bad profile demo</button>
             </div>
             <div class="local-note" data-i18n="drop.local">Processing happens locally in your browser</div>
+            <div class="validator-honest" data-i18n="profile.privacy">Probe 0.1.1 profile contains no personal identifiers: no serial numbers, user name, MAC addresses or document paths. It still describes your machine. A v0.2 profile and profiles from other people may contain machine details: do not publish them.</div>
             <div class="validator-messages" id="validatorMessages" aria-live="polite"></div>
             <div class="validator-honest" data-i18n="validator.honest">Hardware estimate, not proof. Sentinel and Verifier on 3B or a weak CPU stay candidate, not admitted and not proven; admission only through proven_by. Offline night acceptance needs an admitted verifier on another resource or a manual queue.</div>
           </div>
@@ -774,6 +781,9 @@
               <div class="metric"><span class="k">VRAM</span><span class="v empty" data-metric="vram">—</span></div>
               <div class="metric"><span class="k">AVX2</span><span class="v empty" data-metric="avx2">—</span></div>
               <div class="metric"><span class="k" data-i18n="metric.platform">Platform</span><span class="v empty" data-metric="platform">—</span></div>
+              <div class="metric"><span class="k" data-i18n="metric.storage">Storage</span><span class="v empty" data-metric="storage">—</span></div>
+              <div class="metric"><span class="k" data-i18n="metric.power">Power</span><span class="v empty" data-metric="power">—</span></div>
+              <div class="metric"><span class="k" data-i18n="metric.runtimes">Runtimes</span><span class="v empty" data-metric="runtimes">—</span></div>
             </div>
 
             <div class="graph-stage" id="graphStage">
@@ -888,8 +898,8 @@
       <details class="optional">
         <summary data-i18n="gdoc.summary">▸ Optional public passport (Google document)</summary>
         <div class="optional-body">
-          <div class="warn-note" data-i18n="gdoc.warn"><strong>Caution:</strong> a link-shared document is visible to anyone who has the address. Do not publish personal data or secrets.</div>
-          <p style="font-size:calc(14px * var(--fs)); margin-bottom:14px;" data-i18n="gdoc.intro">No new Gmail needed. If you want a public node passport, create a Google document yourself, paste the copied JSON there and enter the link below.</p>
+          <div class="warn-note" data-i18n="gdoc.warn"><strong>Caution:</strong> a link-shared document is visible to anyone who has the address. Probe 0.1.1 has no personal identifiers, but the graph still describes your machine. Do not publish a v0.2 profile, profiles from other people, personal data or secrets.</div>
+          <p style="font-size:calc(14px * var(--fs)); margin-bottom:14px;" data-i18n="gdoc.intro">No new Gmail needed. If you want a public node passport, create a Google document yourself, paste the copied JSON there and enter the link below. Only https links on docs.google.com or drive.google.com are accepted.</p>
           <div class="field">
             <input type="url" id="gdocUrl" placeholder="https://docs.google.com/...">
             <button type="button" class="btn btn-sm" id="addGdocBtn" data-i18n="gdoc.add">Add link to graph</button>
@@ -905,9 +915,9 @@
     <div class="wrap">
       <div class="section-head">
         <div class="eyebrow" data-i18n="builder.eyebrow">Phase 1 · Builder</div>
-        <h2 id="builder-title" data-i18n="builder.title">Check your system, review tools manually, generate a fixed-preset config</h2>
-        <p data-i18n="builder.lead">Builder in fact uses fixed preset modes and coarse hardware thresholds, not a configuration built individually from your profile. Install steps are experimental manual checks: the shown list is installed as a whole, not only the missing items. Review every command and confirm system changes yourself. Non-Windows paths are experimental until tested on real hardware.</p>
-        <p class="validator-honest" data-i18n="builder.fixed">Fixed modes in fact: Fast, Powerful and Night are preset choices, not selected from your profile. Night uses local qwen-night only; there is no public download and no build for it in this package, so the guard stops Night when that local model is absent.</p>
+        <h2 id="builder-title" data-i18n="builder.title">Check your system, install only what is missing, generate a profile-based config</h2>
+        <p data-i18n="builder.lead">Builder takes the model contour from your profile where that is honestly possible. Context and num_gpu are preset estimates from RAM and VRAM until a benchmark measures them. Install steps first check what is missing and install only MISS or STUB items, after your confirmation. Non-Windows paths are experimental until tested on real hardware.</p>
+        <p class="validator-honest" data-i18n="builder.fixed">Honest limits: the model contour comes from the profile graph where possible; context and num_gpu are preset estimates, marked as preset, not measured on your machine. Night uses local qwen-night only; there is no public download and no build for it in this package, so the guard stops Night when that local model is absent.</p>
       </div>
 
       <div class="os-tabs" role="tablist" aria-label="Operating system">
@@ -929,7 +939,30 @@
     # LLM+ AutoProfiler - Windows
     # No automatic downloads
 
-    Write-Host &quot;`n=== LLM+ AutoProfiler ===&quot; -ForegroundColor Cyan
+    Write-Host "`n=== LLM+ AutoProfiler ===" -ForegroundColor Cyan
+
+
+    Write-Host "`n=== Tools ==="
+    $tools = 'python','pip','git','node','npm','ollama','winget','curl.exe','nvidia-smi'
+    foreach ($c in $tools) {
+      $x = Get-Command $c -ErrorAction SilentlyContinue
+      if (-not $x) {
+        Write-Host ("MISS " + $c.PadRight(12))
+        continue
+      }
+      if ($c -eq 'python' -and $x.Source -like '*\Microsoft\WindowsApps\python.exe') {
+        Write-Host ("STUB " + $c.PadRight(12) + " Microsoft Store stub: " + $x.Source)
+        continue
+      }
+      $ver = try { (&amp; $c --version 2&gt;&amp;1 | Select-Object -First 1) } catch { '' }
+      if ($c -eq 'python' -and "$ver" -notmatch '^Python \d+\.\d+(\.\d+)?') {
+        Write-Host ("STUB " + $c.PadRight(12) + " no real Python version: " + $ver)
+      } elseif ("$ver" -match '\d') {
+        Write-Host ("OK   " + $c.PadRight(12) + " " + $ver)
+      } else {
+        Write-Host ("MISS " + $c.PadRight(12) + " no version output")
+      }
+    }
 
     # 1. Find Ollama
     $cmd = Get-Command ollama -ErrorAction SilentlyContinue
@@ -938,135 +971,135 @@
         $exe = $cmd.Source
     }
     else {
-        $exe = Join-Path $env:LOCALAPPDATA &quot;Programs\Ollama\ollama.exe&quot;
+        $exe = Join-Path $env:LOCALAPPDATA "Programs\Ollama\ollama.exe"
 
         if (-not (Test-Path $exe)) {
-            Write-Host &quot;Ollama is not installed or not found.&quot; -ForegroundColor Red
-            Write-Host &quot;Nothing will be downloaded.&quot;
+            Write-Host "Ollama is not installed or not found." -ForegroundColor Red
+            Write-Host "Nothing will be downloaded."
             return
         }
     }
 
     # 2. Check version
-    Write-Host &quot;`nOllama version:&quot; -ForegroundColor Green
+    Write-Host "`nOllama version:" -ForegroundColor Green
     &amp; $exe --version
 
     # 3. Check installed models
-    Write-Host &quot;`nInstalled models:&quot; -ForegroundColor Cyan
+    Write-Host "`nInstalled models:" -ForegroundColor Cyan
 
     try {
         $response = Invoke-RestMethod `
-            -Uri &quot;http://127.0.0.1:11434/api/tags&quot; `
+            -Uri "http://127.0.0.1:11434/api/tags" `
             -TimeoutSec 5
 
         $installed = @($response.models | ForEach-Object { $_.name })
     }
     catch {
-        Write-Host &quot;Ollama server is not responding.&quot; -ForegroundColor Red
-        Write-Host &quot;Start Ollama and run this script again.&quot;
+        Write-Host "Ollama server is not responding." -ForegroundColor Red
+        Write-Host "Start Ollama and run this script again."
         return
     }
 
     if ($installed.Count -eq 0) {
-        Write-Host &quot;No models installed.&quot;
+        Write-Host "No models installed."
     }
     else {
         $installed | ForEach-Object {
-            Write-Host &quot;  $_&quot; -ForegroundColor Green
+            Write-Host "  $_" -ForegroundColor Green
         }
     }
 
-    # 4. Choose a fixed preset mode (not selected from your profile)
-    Write-Host &quot;`n=== SELECT MODE ===&quot; -ForegroundColor Cyan
+    # 4. Choose a preset mode (context and num_gpu are preset estimates)
+    Write-Host "`n=== SELECT MODE ===" -ForegroundColor Cyan
 
-    Write-Host &quot;1 - Fast: Qwen Coder 3B, context 8192&quot;
-    Write-Host &quot;2 - Powerful: Qwen 2.5 7B, context 4096&quot;
-    Write-Host &quot;3 - Night: local qwen-night only, context 2048, no public download&quot;
-    Write-Host &quot;0 - Exit&quot;
+    Write-Host "1 - Fast: Qwen Coder 3B, context 8192"
+    Write-Host "2 - Powerful: Qwen 2.5 7B, context 4096"
+    Write-Host "3 - Night: local qwen-night only, context 2048, no public download"
+    Write-Host "0 - Exit"
 
-    $choice = Read-Host &quot;`nEnter 1, 2, 3 or 0&quot;
+    $choice = Read-Host "`nEnter 1, 2, 3 or 0"
 
     switch ($choice) {
-        &quot;1&quot; {
-            $model = &quot;qwen2.5-coder:3b&quot;
+        "1" {
+            $model = "qwen2.5-coder:3b"
             $ctx = 8192
             $gpu = 99
-            $keepAlive = &quot;5m&quot;
+            $keepAlive = "5m"
         }
-        &quot;2&quot; {
-            $model = &quot;qwen2.5:7b&quot;
+        "2" {
+            $model = "qwen2.5:7b"
             $ctx = 4096
             $gpu = 20
-            $keepAlive = &quot;5m&quot;
+            $keepAlive = "5m"
         }
-        &quot;3&quot; {
-            $model = &quot;qwen-night:latest&quot;
+        "3" {
+            $model = "qwen-night:latest"
             $ctx = 2048
             $gpu = 20
-            $keepAlive = &quot;30m&quot;
+            $keepAlive = "30m"
         }
-        &quot;0&quot; {
-            Write-Host &quot;Exit. Nothing changed.&quot;
+        "0" {
+            Write-Host "Exit. Nothing changed."
             return
         }
         default {
-            Write-Host &quot;Invalid selection. Exit.&quot; -ForegroundColor Yellow
+            Write-Host "Invalid selection. Exit." -ForegroundColor Yellow
             return
         }
     }
 
     # 5. Check selected model
-    Write-Host &quot;`nSelected model: $model&quot; -ForegroundColor Cyan
+    Write-Host "`nSelected model: $model" -ForegroundColor Cyan
 
-    if ($model -eq &quot;qwen-night:latest&quot; -and $installed -notcontains $model) {
-        Write-Host &quot;Night mode uses a local model named qwen-night.&quot; -ForegroundColor Yellow
-        Write-Host &quot;It is a local model only, built on this computer from a Modelfile. There is no public download and no build for it in this package; it cannot be downloaded from the Ollama library.&quot;
-        Write-Host &quot;Choose Fast or Powerful mode, or build the night model first.&quot;
+    if ($model -eq "qwen-night:latest" -and $installed -notcontains $model) {
+        Write-Host "Night mode uses a local model named qwen-night." -ForegroundColor Yellow
+        Write-Host "It is a local model only, built on this computer from a Modelfile. There is no public download and no build for it in this package; it cannot be downloaded from the Ollama library."
+        Write-Host "Choose Fast or Powerful mode, or build the night model first."
         return
     }
 
     if ($installed -notcontains $model) {
-        Write-Host &quot;Model is not installed.&quot; -ForegroundColor Yellow
+        Write-Host "Model is not installed." -ForegroundColor Yellow
 
-        $confirm = Read-Host &quot;Download $model ? Type YES to confirm&quot;
+        $confirm = Read-Host "Download $model ? Type YES to confirm"
 
-        if ($confirm -cne &quot;YES&quot;) {
-            Write-Host &quot;Download cancelled. Exit.&quot;
+        if ($confirm -cne "YES") {
+            Write-Host "Download cancelled. Exit."
             return
         }
 
-        Write-Host &quot;Downloading $model...&quot; -ForegroundColor Yellow
+        Write-Host "Downloading $model..." -ForegroundColor Yellow
 
         &amp; $exe pull $model
 
         if ($LASTEXITCODE -ne 0) {
-            Write-Host &quot;Download failed.&quot; -ForegroundColor Red
+            Write-Host "Download failed." -ForegroundColor Red
             return
         }
     }
     else {
-        Write-Host &quot;Model already installed. No download needed.&quot; -ForegroundColor Green
+        Write-Host "Model already installed. No download needed." -ForegroundColor Green
     }
 
     # 6. Confirm launch
-    Write-Host &quot;`n=== LAUNCH SETTINGS ===&quot; -ForegroundColor Cyan
+    Write-Host "`n=== LAUNCH SETTINGS ===" -ForegroundColor Cyan
 
-    Write-Host &quot;Model: $model&quot;
-    Write-Host &quot;Context: $ctx&quot;
-    Write-Host &quot;GPU layers requested: $gpu&quot;
-    Write-Host &quot;Keep alive: $keepAlive&quot;
+    Write-Host "Model: $model"
+    Write-Host "Context: $ctx"
+    Write-Host "GPU layers requested: $gpu"
+    Write-Host "Keep alive: $keepAlive"
 
-    $launch = Read-Host &quot;`nLaunch model? Type YES to confirm&quot;
+    $launch = Read-Host "`nLaunch model? Type YES to confirm"
 
-    if ($launch -cne &quot;YES&quot;) {
-        Write-Host &quot;Launch cancelled.&quot;
+    if ($launch -cne "YES") {
+        Write-Host "Launch cancelled."
         return
     }
 
     # 7. Run model with options
     $body = @{
         model = $model
-        prompt = &quot;Ответь кратко на русском языке: модель готова к работе?&quot;
+        prompt = "Ответь кратко на русском языке: модель готова к работе?"
         stream = $false
         keep_alive = $keepAlive
         options = @{
@@ -1075,24 +1108,24 @@
         }
     } | ConvertTo-Json -Depth 5
 
-    Write-Host &quot;`nStarting model...&quot; -ForegroundColor Green
+    Write-Host "`nStarting model..." -ForegroundColor Green
 
     try {
         $result = Invoke-RestMethod `
-            -Uri &quot;http://127.0.0.1:11434/api/generate&quot; `
+            -Uri "http://127.0.0.1:11434/api/generate" `
             -Method Post `
-            -ContentType &quot;application/json; charset=utf-8&quot; `
+            -ContentType "application/json; charset=utf-8" `
             -Body ([System.Text.Encoding]::UTF8.GetBytes($body)) `
             -TimeoutSec 600
 
-        Write-Host &quot;`nMODEL RESPONSE:&quot; -ForegroundColor Cyan
+        Write-Host "`nMODEL RESPONSE:" -ForegroundColor Cyan
         Write-Host $result.response
 
-        Write-Host &quot;`nGPU / CPU STATUS:&quot; -ForegroundColor Cyan
+        Write-Host "`nGPU / CPU STATUS:" -ForegroundColor Cyan
         &amp; $exe ps
     }
     catch {
-        Write-Host &quot;Model launch failed: $_&quot; -ForegroundColor Red
+        Write-Host "Model launch failed: $_" -ForegroundColor Red
     }
 }</code>
               <button type="button" class="copy-btn" data-copy="&amp; {
@@ -1100,6 +1133,29 @@
     # No automatic downloads
 
     Write-Host &quot;`n=== LLM+ AutoProfiler ===&quot; -ForegroundColor Cyan
+
+
+    Write-Host &quot;`n=== Tools ===&quot;
+    $tools = &#x27;python&#x27;,&#x27;pip&#x27;,&#x27;git&#x27;,&#x27;node&#x27;,&#x27;npm&#x27;,&#x27;ollama&#x27;,&#x27;winget&#x27;,&#x27;curl.exe&#x27;,&#x27;nvidia-smi&#x27;
+    foreach ($c in $tools) {
+      $x = Get-Command $c -ErrorAction SilentlyContinue
+      if (-not $x) {
+        Write-Host (&quot;MISS &quot; + $c.PadRight(12))
+        continue
+      }
+      if ($c -eq &#x27;python&#x27; -and $x.Source -like &#x27;*\Microsoft\WindowsApps\python.exe&#x27;) {
+        Write-Host (&quot;STUB &quot; + $c.PadRight(12) + &quot; Microsoft Store stub: &quot; + $x.Source)
+        continue
+      }
+      $ver = try { (&amp; $c --version 2&gt;&amp;1 | Select-Object -First 1) } catch { &#x27;&#x27; }
+      if ($c -eq &#x27;python&#x27; -and &quot;$ver&quot; -notmatch &#x27;^Python \d+\.\d+(\.\d+)?&#x27;) {
+        Write-Host (&quot;STUB &quot; + $c.PadRight(12) + &quot; no real Python version: &quot; + $ver)
+      } elseif (&quot;$ver&quot; -match &#x27;\d&#x27;) {
+        Write-Host (&quot;OK   &quot; + $c.PadRight(12) + &quot; &quot; + $ver)
+      } else {
+        Write-Host (&quot;MISS &quot; + $c.PadRight(12) + &quot; no version output&quot;)
+      }
+    }
 
     # 1. Find Ollama
     $cmd = Get-Command ollama -ErrorAction SilentlyContinue
@@ -1146,7 +1202,7 @@
         }
     }
 
-    # 4. Choose a fixed preset mode (not selected from your profile)
+    # 4. Choose a preset mode (context and num_gpu are preset estimates)
     Write-Host &quot;`n=== SELECT MODE ===&quot; -ForegroundColor Cyan
 
     Write-Host &quot;1 - Fast: Qwen Coder 3B, context 8192&quot;
@@ -1266,23 +1322,59 @@
     }
 }" data-i18n="copy">Copy</button>
             </div>
+            <p style="margin-top:10px;" data-i18n="builder.check.note">You will see OK, MISS or STUB for each tool. Paste the result into the Readiness checklist. The next step installs only MISS or STUB items.</p>
           </div>
           <div class="builder-card">
-            <h4 data-i18n="builder.install.t">2. Experimental manual install check: whole list</h4>
-            <p data-i18n="builder.install.b">Experimental. This is not auto-install and not only the missing tools: the command installs the whole shown list. Check each item against the step 1 result, remove what you do not need, and confirm every system change yourself.</p>
+            <h4 data-i18n="builder.install.t">2. Install only the missing tools</h4>
+            <p data-i18n="builder.install.b">First run the check in step 1. This step installs only MISS or STUB items and asks for confirmation where the package manager allows it. Review every command and confirm system changes yourself.</p>
             <div class="cmdline">
-              <code>winget install --id Python.Python.3.12 -e
-winget install --id Git.Git -e
-winget install --id OpenJS.NodeJS.LTS -e
-winget install --id Ollama.Ollama -e</code>
-              <button type="button" class="copy-btn" data-copy="winget install --id Python.Python.3.12 -e; winget install --id Git.Git -e; winget install --id OpenJS.NodeJS.LTS -e; winget install --id Ollama.Ollama -e" data-i18n="copy">Copy</button>
+              <code>$missing = @()
+$python = Get-Command python -ErrorAction SilentlyContinue
+$pythonOk = $false
+if ($python -and $python.Source -notlike '*\Microsoft\WindowsApps\python.exe') {
+  $pythonVer = try { (&amp; python --version 2&gt;&amp;1 | Select-Object -First 1) } catch { '' }
+  $pythonOk = "$pythonVer" -match '^Python \d+\.\d+(\.\d+)?'
+}
+if (-not $pythonOk) { $missing += 'Python.Python.3.12' }
+if (-not (Get-Command git -ErrorAction SilentlyContinue)) { $missing += 'Git.Git' }
+if (-not (Get-Command node -ErrorAction SilentlyContinue)) { $missing += 'OpenJS.NodeJS.LTS' }
+if (-not (Get-Command ollama -ErrorAction SilentlyContinue)) { $missing += 'Ollama.Ollama' }
+if ($missing.Count -eq 0) {
+  Write-Host 'Nothing missing. Nothing to install.'
+} else {
+  Write-Host ('Missing only: ' + ($missing -join ', '))
+  $confirm = Read-Host 'Install only these with winget? Type YES to confirm'
+  if ($confirm -ceq 'YES') {
+    foreach ($id in $missing) { winget install --id $id -e }
+  }
+}</code>
+              <button type="button" class="copy-btn" data-copy="$missing = @()
+$python = Get-Command python -ErrorAction SilentlyContinue
+$pythonOk = $false
+if ($python -and $python.Source -notlike &#x27;*\Microsoft\WindowsApps\python.exe&#x27;) {
+  $pythonVer = try { (&amp; python --version 2&gt;&amp;1 | Select-Object -First 1) } catch { &#x27;&#x27; }
+  $pythonOk = &quot;$pythonVer&quot; -match &#x27;^Python \d+\.\d+(\.\d+)?&#x27;
+}
+if (-not $pythonOk) { $missing += &#x27;Python.Python.3.12&#x27; }
+if (-not (Get-Command git -ErrorAction SilentlyContinue)) { $missing += &#x27;Git.Git&#x27; }
+if (-not (Get-Command node -ErrorAction SilentlyContinue)) { $missing += &#x27;OpenJS.NodeJS.LTS&#x27; }
+if (-not (Get-Command ollama -ErrorAction SilentlyContinue)) { $missing += &#x27;Ollama.Ollama&#x27; }
+if ($missing.Count -eq 0) {
+  Write-Host &#x27;Nothing missing. Nothing to install.&#x27;
+} else {
+  Write-Host (&#x27;Missing only: &#x27; + ($missing -join &#x27;, &#x27;))
+  $confirm = Read-Host &#x27;Install only these with winget? Type YES to confirm&#x27;
+  if ($confirm -ceq &#x27;YES&#x27;) {
+    foreach ($id in $missing) { winget install --id $id -e }
+  }
+}" data-i18n="copy">Copy</button>
             </div>
             <p style="margin-top:10px;" data-i18n="builder.install.note">After installation, close and reopen your terminal so PATH updates. If an installer is needed, download it manually from the official site and verify the publisher and checksum or signature when provided before running it.</p>
           </div>
         </div>
         <div class="builder-card" style="margin-top:16px;">
-          <h4 data-i18n="builder.gen.t">3. Generate a fixed-preset Ollama config</h4>
-          <p data-i18n="builder.gen.b">In fact this chooses one fixed preset by coarse RAM and VRAM thresholds; it is not built individually from your profile and does not prove the mode on your machine. Night qwen-night is a local model only: no public download and no build for it is included in the package.</p>
+          <h4 data-i18n="builder.gen.t">3. Generate an Ollama config from the profile</h4>
+          <p data-i18n="builder.gen.b">The model contour is taken from the profile graph where honestly possible. Context and num_gpu are preset estimates from RAM and VRAM, marked as preset until a benchmark measures them. Night qwen-night is a local model only: no public download and no build for it is included in the package.</p>
           <button type="button" class="btn btn-sm" id="genOllamaBtn" data-i18n="builder.gen.btn">Generate config</button>
           <div class="builder-result" id="ollamaResult" data-i18n="builder.gen.empty">Upload a profile first — the config will appear here.</div>
         </div>
@@ -1310,22 +1402,65 @@ for c in python3 pip3 git node npm ollama brew curl docker; do
     printf "MISS %-12s\n" "$c"
   fi
 done</code>
-              <button type="button" class="copy-btn" data-copy="echo &quot;=== Shell ===&quot;; echo &quot;zsh: ${ZSH_VERSION:-not running}&quot;; echo &quot;bash: ${BASH_VERSION:-not running}&quot;; echo &quot;OS: $(sw_vers -productName) $(sw_vers -productVersion) build $(sw_vers -buildVersion)&quot;; echo &quot;Arch: $(uname -m)&quot;; echo &quot;&quot;; echo &quot;=== Tools ===&quot;; for c in python3 pip3 git node npm ollama brew curl docker; do if command -v $c &gt;/dev/null 2&gt;&amp;1; then ver=$( $c --version 2&gt;&amp;1 | head -1 ); printf &quot;OK   %-12s %s\n&quot; &quot;$c&quot; &quot;$ver&quot;; else printf &quot;MISS %-12s\n&quot; &quot;$c&quot;; fi; done" data-i18n="copy">Copy</button>
+              <button type="button" class="copy-btn" data-copy="echo &quot;=== Shell ===&quot;
+echo &quot;zsh: ${ZSH_VERSION:-not running}&quot;
+echo &quot;bash: ${BASH_VERSION:-not running}&quot;
+echo &quot;OS: $(sw_vers -productName) $(sw_vers -productVersion) build $(sw_vers -buildVersion)&quot;
+echo &quot;Arch: $(uname -m)&quot;
+echo &quot;&quot;
+echo &quot;=== Tools ===&quot;
+for c in python3 pip3 git node npm ollama brew curl docker; do
+  if command -v $c &gt;/dev/null 2&gt;&amp;1; then
+    ver=$( $c --version 2&gt;&amp;1 | head -1 )
+    printf &quot;OK   %-12s %s\n&quot; &quot;$c&quot; &quot;$ver&quot;
+  else
+    printf &quot;MISS %-12s\n&quot; &quot;$c&quot;
+  fi
+done" data-i18n="copy">Copy</button>
             </div>
+            <p style="margin-top:10px;" data-i18n="builder.check.note">You will see OK, MISS or STUB for each tool. Paste the result into the Readiness checklist. The next step installs only MISS or STUB items.</p>
           </div>
           <div class="builder-card">
-            <h4 data-i18n="builder.install.t">2. Experimental manual install check: whole list</h4>
-            <p data-i18n="builder.install.b">Experimental. This is not auto-install and not only the missing tools: the command installs the whole shown list. Check each item against the step 1 result, remove what you do not need, and confirm every system change yourself.</p>
+            <h4 data-i18n="builder.install.t">2. Install only the missing tools</h4>
+            <p data-i18n="builder.install.b">First run the check in step 1. This step installs only MISS or STUB items and asks for confirmation where the package manager allows it. Review every command and confirm system changes yourself.</p>
             <div class="cmdline">
-              <code>brew install python git node ollama</code>
-              <button type="button" class="copy-btn" data-copy="brew install python git node ollama" data-i18n="copy">Copy</button>
+              <code>if ! command -v brew &gt;/dev/null 2&gt;&amp;1; then
+  echo "MISS brew: install Homebrew manually from the official site first."
+else
+  missing=""
+  command -v python3 &gt;/dev/null 2&gt;&amp;1 || missing="$missing python"
+  command -v git &gt;/dev/null 2&gt;&amp;1 || missing="$missing git"
+  command -v node &gt;/dev/null 2&gt;&amp;1 || missing="$missing node"
+  command -v ollama &gt;/dev/null 2&gt;&amp;1 || missing="$missing ollama"
+  if [ -z "$missing" ]; then
+    echo "Nothing missing. Nothing to install."
+  else
+    echo "Missing only:$missing"
+    brew install $missing
+  fi
+fi</code>
+              <button type="button" class="copy-btn" data-copy="if ! command -v brew &gt;/dev/null 2&gt;&amp;1; then
+  echo &quot;MISS brew: install Homebrew manually from the official site first.&quot;
+else
+  missing=&quot;&quot;
+  command -v python3 &gt;/dev/null 2&gt;&amp;1 || missing=&quot;$missing python&quot;
+  command -v git &gt;/dev/null 2&gt;&amp;1 || missing=&quot;$missing git&quot;
+  command -v node &gt;/dev/null 2&gt;&amp;1 || missing=&quot;$missing node&quot;
+  command -v ollama &gt;/dev/null 2&gt;&amp;1 || missing=&quot;$missing ollama&quot;
+  if [ -z &quot;$missing&quot; ]; then
+    echo &quot;Nothing missing. Nothing to install.&quot;
+  else
+    echo &quot;Missing only:$missing&quot;
+    brew install $missing
+  fi
+fi" data-i18n="copy">Copy</button>
             </div>
             <p style="margin-top:10px;" data-i18n="builder.install.macos.note">If Homebrew is not installed, do not pipe a remote script into a shell. Download the official installer manually, read it, verify its source and checksum or signature when provided, and run it only after your own check.</p>
           </div>
         </div>
         <div class="builder-card" style="margin-top:16px;">
-          <h4 data-i18n="builder.gen.t">3. Generate a fixed-preset Ollama config</h4>
-          <p data-i18n="builder.gen.b">In fact this chooses one fixed preset by coarse RAM and VRAM thresholds; it is not built individually from your profile and does not prove the mode on your machine. Night qwen-night is a local model only: no public download and no build for it is included in the package.</p>
+          <h4 data-i18n="builder.gen.t">3. Generate an Ollama config from the profile</h4>
+          <p data-i18n="builder.gen.b">The model contour is taken from the profile graph where honestly possible. Context and num_gpu are preset estimates from RAM and VRAM, marked as preset until a benchmark measures them. Night qwen-night is a local model only: no public download and no build for it is included in the package.</p>
           <button type="button" class="btn btn-sm" id="genOllamaBtnMac" data-i18n="builder.gen.btn">Generate config</button>
           <div class="builder-result" id="ollamaResultMac" data-i18n="builder.gen.empty">Upload a profile first — the config will appear here.</div>
         </div>
@@ -1354,23 +1489,64 @@ for c in python3 pip3 git node npm ollama apt curl docker nvidia-smi; do
     printf "MISS %-12s\n" "$c"
   fi
 done</code>
-              <button type="button" class="copy-btn" data-copy="echo &quot;=== Shell ===&quot;; echo &quot;bash: ${BASH_VERSION:-not running}&quot;; echo &quot;zsh: ${ZSH_VERSION:-not running}&quot;; echo &quot;OS: $(. /etc/os-release; echo &quot;$PRETTY_NAME&quot;)&quot;; echo &quot;Kernel: $(uname -r)&quot;; echo &quot;Arch: $(uname -m)&quot;; echo &quot;&quot;; echo &quot;=== Tools ===&quot;; for c in python3 pip3 git node npm ollama apt curl docker nvidia-smi; do if command -v $c &gt;/dev/null 2&gt;&amp;1; then ver=$( $c --version 2&gt;&amp;1 | head -1 ); printf &quot;OK   %-12s %s\n&quot; &quot;$c&quot; &quot;$ver&quot;; else printf &quot;MISS %-12s\n&quot; &quot;$c&quot;; fi; done" data-i18n="copy">Copy</button>
+              <button type="button" class="copy-btn" data-copy="echo &quot;=== Shell ===&quot;
+echo &quot;bash: ${BASH_VERSION:-not running}&quot;
+echo &quot;zsh: ${ZSH_VERSION:-not running}&quot;
+echo &quot;OS: $(. /etc/os-release; echo &quot;$PRETTY_NAME&quot;)&quot;
+echo &quot;Kernel: $(uname -r)&quot;
+echo &quot;Arch: $(uname -m)&quot;
+echo &quot;&quot;
+echo &quot;=== Tools ===&quot;
+for c in python3 pip3 git node npm ollama apt curl docker nvidia-smi; do
+  if command -v $c &gt;/dev/null 2&gt;&amp;1; then
+    ver=$( $c --version 2&gt;&amp;1 | head -1 )
+    printf &quot;OK   %-12s %s\n&quot; &quot;$c&quot; &quot;$ver&quot;
+  else
+    printf &quot;MISS %-12s\n&quot; &quot;$c&quot;
+  fi
+done" data-i18n="copy">Copy</button>
             </div>
+            <p style="margin-top:10px;" data-i18n="builder.check.note">You will see OK, MISS or STUB for each tool. Paste the result into the Readiness checklist. The next step installs only MISS or STUB items.</p>
           </div>
           <div class="builder-card">
-            <h4 data-i18n="builder.install.t">2. Experimental manual install check: whole list</h4>
-            <p data-i18n="builder.install.b">Experimental. This is not auto-install and not only the missing tools: the command installs the whole shown list. Check each item against the step 1 result, remove what you do not need, and confirm every system change yourself.</p>
+            <h4 data-i18n="builder.install.t">2. Install only the missing tools</h4>
+            <p data-i18n="builder.install.b">First run the check in step 1. This step installs only MISS or STUB items and asks for confirmation where the package manager allows it. Review every command and confirm system changes yourself.</p>
             <div class="cmdline">
-              <code>sudo apt update
-sudo apt install python3 python3-pip git nodejs npm curl</code>
-              <button type="button" class="copy-btn" data-copy="sudo apt update" data-i18n="copy">Copy</button>
+              <code>missing=""
+command -v python3 &gt;/dev/null 2&gt;&amp;1 || missing="$missing python3"
+command -v pip3 &gt;/dev/null 2&gt;&amp;1 || missing="$missing python3-pip"
+command -v git &gt;/dev/null 2&gt;&amp;1 || missing="$missing git"
+command -v node &gt;/dev/null 2&gt;&amp;1 || missing="$missing nodejs"
+command -v npm &gt;/dev/null 2&gt;&amp;1 || missing="$missing npm"
+command -v curl &gt;/dev/null 2&gt;&amp;1 || missing="$missing curl"
+if [ -z "$missing" ]; then
+  echo "Nothing missing. Nothing to install."
+else
+  echo "Missing only:$missing"
+  sudo apt update
+  sudo apt install $missing
+fi</code>
+              <button type="button" class="copy-btn" data-copy="missing=&quot;&quot;
+command -v python3 &gt;/dev/null 2&gt;&amp;1 || missing=&quot;$missing python3&quot;
+command -v pip3 &gt;/dev/null 2&gt;&amp;1 || missing=&quot;$missing python3-pip&quot;
+command -v git &gt;/dev/null 2&gt;&amp;1 || missing=&quot;$missing git&quot;
+command -v node &gt;/dev/null 2&gt;&amp;1 || missing=&quot;$missing nodejs&quot;
+command -v npm &gt;/dev/null 2&gt;&amp;1 || missing=&quot;$missing npm&quot;
+command -v curl &gt;/dev/null 2&gt;&amp;1 || missing=&quot;$missing curl&quot;
+if [ -z &quot;$missing&quot; ]; then
+  echo &quot;Nothing missing. Nothing to install.&quot;
+else
+  echo &quot;Missing only:$missing&quot;
+  sudo apt update
+  sudo apt install $missing
+fi" data-i18n="copy">Copy</button>
             </div>
-            <p style="margin-top:10px;" data-i18n="builder.install.official">For Ollama on Linux, do not pipe a remote script into a shell. Download the official installer manually from the official Ollama site, verify the publisher and checksum or signature when provided, read what it will change, and run it only after your own check. The package-manager command above installs the whole shown list, not only missing items.</p>
+            <p style="margin-top:10px;" data-i18n="builder.install.official">For Ollama on Linux, do not pipe a remote script into a shell. Download the official installer manually from the official Ollama site, verify the publisher and checksum or signature when provided, read what it will change, and run it only after your own check. The package-manager command above installs only the missing items it found.</p>
           </div>
         </div>
         <div class="builder-card" style="margin-top:16px;">
-          <h4 data-i18n="builder.gen.t">3. Generate a fixed-preset Ollama config</h4>
-          <p data-i18n="builder.gen.b">In fact this chooses one fixed preset by coarse RAM and VRAM thresholds; it is not built individually from your profile and does not prove the mode on your machine. Night qwen-night is a local model only: no public download and no build for it is included in the package.</p>
+          <h4 data-i18n="builder.gen.t">3. Generate an Ollama config from the profile</h4>
+          <p data-i18n="builder.gen.b">The model contour is taken from the profile graph where honestly possible. Context and num_gpu are preset estimates from RAM and VRAM, marked as preset until a benchmark measures them. Night qwen-night is a local model only: no public download and no build for it is included in the package.</p>
           <button type="button" class="btn btn-sm" id="genOllamaBtnUbuntu" data-i18n="builder.gen.btn">Generate config</button>
           <div class="builder-result" id="ollamaResultUbuntu" data-i18n="builder.gen.empty">Upload a profile first — the config will appear here.</div>
         </div>
@@ -1399,26 +1575,90 @@ for c in python3 pip3 git node npm ollama dnf pacman curl docker nvidia-smi; do
     printf "MISS %-12s\n" "$c"
   fi
 done</code>
-              <button type="button" class="copy-btn" data-copy="echo &quot;=== Shell ===&quot;; echo &quot;bash: ${BASH_VERSION:-not running}&quot;; echo &quot;zsh: ${ZSH_VERSION:-not running}&quot;; echo &quot;OS: $(. /etc/os-release; echo &quot;$PRETTY_NAME&quot;)&quot;; echo &quot;Kernel: $(uname -r)&quot;; echo &quot;Arch: $(uname -m)&quot;; echo &quot;&quot;; echo &quot;=== Tools ===&quot;; for c in python3 pip3 git node npm ollama dnf pacman curl docker nvidia-smi; do if command -v $c &gt;/dev/null 2&gt;&amp;1; then ver=$( $c --version 2&gt;&amp;1 | head -1 ); printf &quot;OK   %-12s %s\n&quot; &quot;$c&quot; &quot;$ver&quot;; else printf &quot;MISS %-12s\n&quot; &quot;$c&quot;; fi; done" data-i18n="copy">Copy</button>
+              <button type="button" class="copy-btn" data-copy="echo &quot;=== Shell ===&quot;
+echo &quot;bash: ${BASH_VERSION:-not running}&quot;
+echo &quot;zsh: ${ZSH_VERSION:-not running}&quot;
+echo &quot;OS: $(. /etc/os-release; echo &quot;$PRETTY_NAME&quot;)&quot;
+echo &quot;Kernel: $(uname -r)&quot;
+echo &quot;Arch: $(uname -m)&quot;
+echo &quot;&quot;
+echo &quot;=== Tools ===&quot;
+for c in python3 pip3 git node npm ollama dnf pacman curl docker nvidia-smi; do
+  if command -v $c &gt;/dev/null 2&gt;&amp;1; then
+    ver=$( $c --version 2&gt;&amp;1 | head -1 )
+    printf &quot;OK   %-12s %s\n&quot; &quot;$c&quot; &quot;$ver&quot;
+  else
+    printf &quot;MISS %-12s\n&quot; &quot;$c&quot;
+  fi
+done" data-i18n="copy">Copy</button>
             </div>
+            <p style="margin-top:10px;" data-i18n="builder.check.note">You will see OK, MISS or STUB for each tool. Paste the result into the Readiness checklist. The next step installs only MISS or STUB items.</p>
           </div>
           <div class="builder-card">
-            <h4 data-i18n="builder.install.t">2. Experimental manual install check: whole list</h4>
-            <p data-i18n="builder.install.b">Experimental. This is not auto-install and not only the missing tools: the command installs the whole shown list. Check each item against the step 1 result, remove what you do not need, and confirm every system change yourself.</p>
+            <h4 data-i18n="builder.install.t">2. Install only the missing tools</h4>
+            <p data-i18n="builder.install.b">First run the check in step 1. This step installs only MISS or STUB items and asks for confirmation where the package manager allows it. Review every command and confirm system changes yourself.</p>
             <div class="cmdline">
-              <code>sudo dnf install python3 python3-pip git nodejs npm curl</code>
-              <button type="button" class="copy-btn" data-copy="sudo dnf install python3 python3-pip git nodejs npm curl" data-i18n="copy">Copy</button>
+              <code>missing=""
+command -v python3 &gt;/dev/null 2&gt;&amp;1 || missing="$missing python3"
+command -v pip3 &gt;/dev/null 2&gt;&amp;1 || missing="$missing python3-pip"
+command -v git &gt;/dev/null 2&gt;&amp;1 || missing="$missing git"
+command -v node &gt;/dev/null 2&gt;&amp;1 || missing="$missing nodejs"
+command -v npm &gt;/dev/null 2&gt;&amp;1 || missing="$missing npm"
+command -v curl &gt;/dev/null 2&gt;&amp;1 || missing="$missing curl"
+if [ -z "$missing" ]; then
+  echo "Nothing missing. Nothing to install."
+else
+  echo "Missing only:$missing"
+  sudo dnf install $missing
+fi</code>
+              <button type="button" class="copy-btn" data-copy="missing=&quot;&quot;
+command -v python3 &gt;/dev/null 2&gt;&amp;1 || missing=&quot;$missing python3&quot;
+command -v pip3 &gt;/dev/null 2&gt;&amp;1 || missing=&quot;$missing python3-pip&quot;
+command -v git &gt;/dev/null 2&gt;&amp;1 || missing=&quot;$missing git&quot;
+command -v node &gt;/dev/null 2&gt;&amp;1 || missing=&quot;$missing nodejs&quot;
+command -v npm &gt;/dev/null 2&gt;&amp;1 || missing=&quot;$missing npm&quot;
+command -v curl &gt;/dev/null 2&gt;&amp;1 || missing=&quot;$missing curl&quot;
+if [ -z &quot;$missing&quot; ]; then
+  echo &quot;Nothing missing. Nothing to install.&quot;
+else
+  echo &quot;Missing only:$missing&quot;
+  sudo dnf install $missing
+fi" data-i18n="copy">Copy</button>
             </div>
             <div class="cmdline" style="margin-top:8px;">
-              <code>sudo pacman -S python python-pip git nodejs npm curl</code>
-              <button type="button" class="copy-btn" data-copy="sudo pacman -S python python-pip git nodejs npm curl" data-i18n="copy">Copy</button>
+              <code>missing=""
+command -v python3 &gt;/dev/null 2&gt;&amp;1 || missing="$missing python"
+command -v pip3 &gt;/dev/null 2&gt;&amp;1 || missing="$missing python-pip"
+command -v git &gt;/dev/null 2&gt;&amp;1 || missing="$missing git"
+command -v node &gt;/dev/null 2&gt;&amp;1 || missing="$missing nodejs"
+command -v npm &gt;/dev/null 2&gt;&amp;1 || missing="$missing npm"
+command -v curl &gt;/dev/null 2&gt;&amp;1 || missing="$missing curl"
+if [ -z "$missing" ]; then
+  echo "Nothing missing. Nothing to install."
+else
+  echo "Missing only:$missing"
+  sudo pacman -S $missing
+fi</code>
+              <button type="button" class="copy-btn" data-copy="missing=&quot;&quot;
+command -v python3 &gt;/dev/null 2&gt;&amp;1 || missing=&quot;$missing python&quot;
+command -v pip3 &gt;/dev/null 2&gt;&amp;1 || missing=&quot;$missing python-pip&quot;
+command -v git &gt;/dev/null 2&gt;&amp;1 || missing=&quot;$missing git&quot;
+command -v node &gt;/dev/null 2&gt;&amp;1 || missing=&quot;$missing nodejs&quot;
+command -v npm &gt;/dev/null 2&gt;&amp;1 || missing=&quot;$missing npm&quot;
+command -v curl &gt;/dev/null 2&gt;&amp;1 || missing=&quot;$missing curl&quot;
+if [ -z &quot;$missing&quot; ]; then
+  echo &quot;Nothing missing. Nothing to install.&quot;
+else
+  echo &quot;Missing only:$missing&quot;
+  sudo pacman -S $missing
+fi" data-i18n="copy">Copy</button>
             </div>
-            <p style="margin-top:10px;" data-i18n="builder.install.official">For Ollama on Linux, do not pipe a remote script into a shell. Download the official installer manually from the official Ollama site, verify the publisher and checksum or signature when provided, read what it will change, and run it only after your own check. The package-manager command above installs the whole shown list, not only missing items.</p>
+            <p style="margin-top:10px;" data-i18n="builder.install.official">For Ollama on Linux, do not pipe a remote script into a shell. Download the official installer manually from the official Ollama site, verify the publisher and checksum or signature when provided, read what it will change, and run it only after your own check. The package-manager command above installs only the missing items it found.</p>
           </div>
         </div>
         <div class="builder-card" style="margin-top:16px;">
-          <h4 data-i18n="builder.gen.t">3. Generate a fixed-preset Ollama config</h4>
-          <p data-i18n="builder.gen.b">In fact this chooses one fixed preset by coarse RAM and VRAM thresholds; it is not built individually from your profile and does not prove the mode on your machine. Night qwen-night is a local model only: no public download and no build for it is included in the package.</p>
+          <h4 data-i18n="builder.gen.t">3. Generate an Ollama config from the profile</h4>
+          <p data-i18n="builder.gen.b">The model contour is taken from the profile graph where honestly possible. Context and num_gpu are preset estimates from RAM and VRAM, marked as preset until a benchmark measures them. Night qwen-night is a local model only: no public download and no build for it is included in the package.</p>
           <button type="button" class="btn btn-sm" id="genOllamaBtnFedora" data-i18n="builder.gen.btn">Generate config</button>
           <div class="builder-result" id="ollamaResultFedora" data-i18n="builder.gen.empty">Upload a profile first — the config will appear here.</div>
         </div>
@@ -1432,6 +1672,29 @@ done</code>
           <p style="margin-top:10px;" data-i18n="builder.mobile.note">Experimental mobile note. Treat mobile as a Sentinel candidate only, with admission only through proven_by. No mobile install command is offered until it is tested on real devices.</p>
         </div>
       </div>
+
+      <div class="builder-card" style="margin-top:16px;">
+        <h4 data-i18n="agent.t">Install with an AI agent: pinned release v0.1.1</h4>
+        <p data-i18n="agent.b">Give the agent the pinned tag and this exact command list, not a floating branch. The agent must stop if the tag or hash does not match.</p>
+        <div class="cmdline">
+          <code>git clone --branch v0.1.1 --depth 1 https://github.com/OlDom/maximons-autoprofiler.git
+cd maximons-autoprofiler
+git describe --tags --exact-match
+git rev-parse HEAD</code>
+          <button type="button" class="copy-btn" data-copy="git clone --branch v0.1.1 --depth 1 https://github.com/OlDom/maximons-autoprofiler.git
+cd maximons-autoprofiler
+git describe --tags --exact-match
+git rev-parse HEAD" data-i18n="copy">Copy</button>
+        </div>
+        <ol style="margin-top:12px; padding-left:20px; line-height:1.7;">
+          <li data-i18n="agent.s1">Read README.md and the v0.1.1 release notes before changing anything.</li>
+          <li data-i18n="agent.s2">Run the check command first and report the OK, MISS and STUB lines.</li>
+          <li data-i18n="agent.s3">Install only MISS or STUB items, and only after my explicit confirmation.</li>
+          <li data-i18n="agent.s4">Do not pipe a remote script into a shell and do not use unattended confirmation flags.</li>
+          <li data-i18n="agent.s5">Verify the easy-start ZIP SHA256 against the site, knowing SHA256 catches corruption, not a substituted site. Signature or attestation is a next step, not ready yet.</li>
+          <li data-i18n="agent.s6">Stop and report if the tag, hash or command list does not match.</li>
+        </ol>
+      </div>
     </div>
   </section>
 
@@ -1441,7 +1704,7 @@ done</code>
       <div class="section-head">
         <div class="eyebrow" data-i18n="readiness.eyebrow">Phase 1 · Readiness</div>
         <h2 id="readiness-title" data-i18n="readiness.title">Is your computer ready for the LLM+ contour?</h2>
-        <p data-i18n="readiness.lead">Before installing LiteLLM, Ollama, Graphify and the night worker, check that the machine meets the requirements: RAM, VRAM, AVX2, Python, Ollama, Git, Node, curl, free disk space. The checklist updates automatically after you upload a profile.</p>
+        <p data-i18n="readiness.lead">Before installing LiteLLM, Ollama, Graphify and the night worker, check that the machine meets the requirements: RAM, VRAM, AVX2, Python, Ollama, Git, Node, curl.exe, free disk space. Hardware updates after you upload a profile; software updates when you paste the check command result below.</p>
       </div>
 
       <div class="readiness-grid">
@@ -1460,19 +1723,27 @@ done</code>
         <div class="readiness-card">
           <h4 data-i18n="readiness.sw.t">Software (run the check command)</h4>
           <div class="readiness-list" id="readinessSw">
-            <div class="readiness-item"><span class="rname">PowerShell</span><span class="rval">—</span><span class="rstatus unknown"><span class="rdot"></span>—</span></div>
-            <div class="readiness-item"><span class="rname">Python</span><span class="rval">—</span><span class="rstatus unknown"><span class="rdot"></span>—</span></div>
-            <div class="readiness-item"><span class="rname">pip</span><span class="rval">—</span><span class="rstatus unknown"><span class="rdot"></span>—</span></div>
-            <div class="readiness-item"><span class="rname">Ollama</span><span class="rval">—</span><span class="rstatus unknown"><span class="rdot"></span>—</span></div>
-            <div class="readiness-item"><span class="rname">Git</span><span class="rval">—</span><span class="rstatus unknown"><span class="rdot"></span>—</span></div>
-            <div class="readiness-item"><span class="rname">Node.js</span><span class="rval">—</span><span class="rstatus unknown"><span class="rdot"></span>—</span></div>
-            <div class="readiness-item"><span class="rname">curl</span><span class="rval">—</span><span class="rstatus unknown"><span class="rdot"></span>—</span></div>
-            <div class="readiness-item"><span class="rname" data-i18n="readiness.freeDisk">Free disk</span><span class="rval">—</span><span class="rstatus unknown"><span class="rdot"></span>—</span></div>
+            <div class="readiness-item" data-tool="powershell"><span class="rname">PowerShell</span><span class="rval">—</span><span class="rstatus unknown"><span class="rdot"></span>—</span></div>
+            <div class="readiness-item" data-tool="python"><span class="rname">Python</span><span class="rval">—</span><span class="rstatus unknown"><span class="rdot"></span>—</span></div>
+            <div class="readiness-item" data-tool="pip"><span class="rname">pip</span><span class="rval">—</span><span class="rstatus unknown"><span class="rdot"></span>—</span></div>
+            <div class="readiness-item" data-tool="git"><span class="rname">Git</span><span class="rval">—</span><span class="rstatus unknown"><span class="rdot"></span>—</span></div>
+            <div class="readiness-item" data-tool="node"><span class="rname">Node.js</span><span class="rval">—</span><span class="rstatus unknown"><span class="rdot"></span>—</span></div>
+            <div class="readiness-item" data-tool="npm"><span class="rname">npm</span><span class="rval">—</span><span class="rstatus unknown"><span class="rdot"></span>—</span></div>
+            <div class="readiness-item" data-tool="ollama"><span class="rname">Ollama</span><span class="rval">—</span><span class="rstatus unknown"><span class="rdot"></span>—</span></div>
+            <div class="readiness-item" data-tool="winget"><span class="rname">winget</span><span class="rval">—</span><span class="rstatus unknown"><span class="rdot"></span>—</span></div>
+            <div class="readiness-item" data-tool="curl.exe"><span class="rname">curl.exe</span><span class="rval">—</span><span class="rstatus unknown"><span class="rdot"></span>—</span></div>
+            <div class="readiness-item" data-tool="nvidia-smi"><span class="rname">nvidia-smi</span><span class="rval">—</span><span class="rstatus unknown"><span class="rdot"></span>—</span></div>
+            <div class="readiness-item" data-tool="disk"><span class="rname" data-i18n="readiness.freeDisk">Free disk</span><span class="rval">—</span><span class="rstatus unknown"><span class="rdot"></span>—</span></div>
           </div>
-          <div class="readiness-summary" id="readinessSwSummary" data-i18n="readiness.swEmpty">Copy the check command below and run it in PowerShell.</div>
+          <div class="readiness-summary" id="readinessSwSummary" data-i18n="readiness.swEmpty">Copy the check command below, run it in PowerShell, then paste the result here and press Apply.</div>
           <div class="readiness-actions">
             <button type="button" class="btn btn-sm" id="copyReadinessCmd" data-i18n="readiness.copy">⧉ Copy check command</button>
             <button type="button" class="btn btn-sm btn-ghost" id="openBuilderFromReadiness" data-i18n="readiness.gotoBuilder">→ Go to Builder</button>
+          </div>
+          <div class="readiness-paste">
+            <label for="readinessSwInput" data-i18n="readiness.pasteLabel">Paste the check command result</label>
+            <textarea id="readinessSwInput" rows="6" spellcheck="false" placeholder="OK   python       Python 3.12.0&#10;MISS ollama&#10;STUB python       Microsoft Store stub"></textarea>
+            <button type="button" class="btn btn-sm" id="applyReadinessSw" data-i18n="readiness.apply">Apply result to checklist</button>
           </div>
         </div>
       </div>
@@ -1494,17 +1765,62 @@ $drive = Get-PSDrive C -ErrorAction SilentlyContinue
 if ($drive) { Write-Host ("Disk C free: " + [math]::Round($drive.Free / 1GB, 1) + " GB") }
 Write-Host ""
 Write-Host "=== Tools ==="
-$tools = 'python','pip','git','node','npm','ollama','winget','curl','nvidia-smi'
+$tools = 'python','pip','git','node','npm','ollama','winget','curl.exe','nvidia-smi'
 foreach ($c in $tools) {
   $x = Get-Command $c -ErrorAction SilentlyContinue
-  if ($x) {
-    $ver = try { (& $c --version 2>&1 | Select-Object -First 1) } catch { $x.Version }
+  if (-not $x) {
+    Write-Host ("MISS " + $c.PadRight(12))
+    continue
+  }
+  if ($c -eq 'python' -and $x.Source -like '*\Microsoft\WindowsApps\python.exe') {
+    Write-Host ("STUB " + $c.PadRight(12) + " Microsoft Store stub: " + $x.Source)
+    continue
+  }
+  $ver = try { (&amp; $c --version 2&gt;&amp;1 | Select-Object -First 1) } catch { '' }
+  if ($c -eq 'python' -and "$ver" -notmatch '^Python \d+\.\d+(\.\d+)?') {
+    Write-Host ("STUB " + $c.PadRight(12) + " no real Python version: " + $ver)
+  } elseif ("$ver" -match '\d') {
     Write-Host ("OK   " + $c.PadRight(12) + " " + $ver)
   } else {
-    Write-Host ("MISS " + $c.PadRight(12))
+    Write-Host ("MISS " + $c.PadRight(12) + " no version output")
   }
 }</code>
-        <button type="button" class="copy-btn" data-copy="Write-Host &quot;=== Shell ===&quot;; Write-Host (&quot;PowerShell &quot; + $PSVersionTable.PSVersion); Write-Host (&quot;OS: &quot; + (Get-CimInstance Win32_OperatingSystem).Caption + &quot; build &quot; + [System.Environment]::OSVersion.Version.Build); Write-Host &quot;&quot;; Write-Host &quot;=== Hardware ===&quot;; $cs = Get-CimInstance Win32_ComputerSystem; Write-Host (&quot;RAM: &quot; + [math]::Round($cs.TotalPhysicalMemory / 1GB, 1) + &quot; GB&quot;); $cpu = Get-CimInstance Win32_Processor | Select-Object -First 1; Write-Host (&quot;CPU: &quot; + $cpu.Name.Trim() + &quot; (&quot; + $cpu.NumberOfCores + &quot; cores / &quot; + $cpu.NumberOfLogicalProcessors + &quot; threads)&quot;); Get-CimInstance Win32_VideoController | ForEach-Object { Write-Host (&quot;GPU: &quot; + $_.Name + &quot; (&quot; + [math]::Round($_.VRAM-from-probe / 1GB, 1) + &quot; GB VRAM-from-probe)&quot;) }; $drive = Get-PSDrive C -ErrorAction SilentlyContinue; if ($drive) { Write-Host (&quot;Disk C free: &quot; + [math]::Round($drive.Free / 1GB, 1) + &quot; GB&quot;) }; Write-Host &quot;&quot;; Write-Host &quot;=== Tools ===&quot;; $tools = 'python','pip','git','node','npm','ollama','winget','curl','nvidia-smi'; foreach ($c in $tools) { $x = Get-Command $c -ErrorAction SilentlyContinue; if ($x) { $ver = try { (& $c --version 2&gt;&amp;1 | Select-Object -First 1) } catch { $x.Version }; Write-Host (&quot;OK   &quot; + $c.PadRight(12) + &quot; &quot; + $ver) } else { Write-Host (&quot;MISS &quot; + $c.PadRight(12)) } }" data-i18n="copy">Copy</button>
+        <button type="button" class="copy-btn" data-copy="Write-Host &quot;=== Shell ===&quot;
+Write-Host (&quot;PowerShell &quot; + $PSVersionTable.PSVersion)
+Write-Host (&quot;OS: &quot; + (Get-CimInstance Win32_OperatingSystem).Caption + &quot; build &quot; + [System.Environment]::OSVersion.Version.Build)
+Write-Host &quot;&quot;
+Write-Host &quot;=== Hardware ===&quot;
+$cs = Get-CimInstance Win32_ComputerSystem
+Write-Host (&quot;RAM: &quot; + [math]::Round($cs.TotalPhysicalMemory / 1GB, 1) + &quot; GB&quot;)
+$cpu = Get-CimInstance Win32_Processor | Select-Object -First 1
+Write-Host (&quot;CPU: &quot; + $cpu.Name.Trim() + &quot; (&quot; + $cpu.NumberOfCores + &quot; cores / &quot; + $cpu.NumberOfLogicalProcessors + &quot; threads)&quot;)
+Get-CimInstance Win32_VideoController | ForEach-Object {
+  Write-Host (&quot;GPU: &quot; + $_.Name + &quot; (VRAM: use probe NVML/nvidia-smi result)&quot;)
+}
+$drive = Get-PSDrive C -ErrorAction SilentlyContinue
+if ($drive) { Write-Host (&quot;Disk C free: &quot; + [math]::Round($drive.Free / 1GB, 1) + &quot; GB&quot;) }
+Write-Host &quot;&quot;
+Write-Host &quot;=== Tools ===&quot;
+$tools = &#x27;python&#x27;,&#x27;pip&#x27;,&#x27;git&#x27;,&#x27;node&#x27;,&#x27;npm&#x27;,&#x27;ollama&#x27;,&#x27;winget&#x27;,&#x27;curl.exe&#x27;,&#x27;nvidia-smi&#x27;
+foreach ($c in $tools) {
+  $x = Get-Command $c -ErrorAction SilentlyContinue
+  if (-not $x) {
+    Write-Host (&quot;MISS &quot; + $c.PadRight(12))
+    continue
+  }
+  if ($c -eq &#x27;python&#x27; -and $x.Source -like &#x27;*\Microsoft\WindowsApps\python.exe&#x27;) {
+    Write-Host (&quot;STUB &quot; + $c.PadRight(12) + &quot; Microsoft Store stub: &quot; + $x.Source)
+    continue
+  }
+  $ver = try { (&amp; $c --version 2&gt;&amp;1 | Select-Object -First 1) } catch { &#x27;&#x27; }
+  if ($c -eq &#x27;python&#x27; -and &quot;$ver&quot; -notmatch &#x27;^Python \d+\.\d+(\.\d+)?&#x27;) {
+    Write-Host (&quot;STUB &quot; + $c.PadRight(12) + &quot; no real Python version: &quot; + $ver)
+  } elseif (&quot;$ver&quot; -match &#x27;\d&#x27;) {
+    Write-Host (&quot;OK   &quot; + $c.PadRight(12) + &quot; &quot; + $ver)
+  } else {
+    Write-Host (&quot;MISS &quot; + $c.PadRight(12) + &quot; no version output&quot;)
+  }
+}" data-i18n="copy">Copy</button>
       </div>
     </div>
   </section>
@@ -1605,7 +1921,7 @@ foreach ($c in $tools) {
         <p data-i18n="arch.lead">Maximons does not promise a swarm before proof on one computer. First hardware measurement, then a local contour, then a home network, a trusted circle, and only then an open swarm.</p>
       </div>
       <div class="principles">
-        <article class="principle"><div class="glyph">1</div><div class="ptitle" data-i18n="arch.c1.t">Local contour</div><p data-i18n="arch.c1.b">An old computer must first prove it can work on its own. Probe measures the hardware. Builder assembles the minimal sufficient configuration. Autonomy Test checks speed, memory, quality, and fallback. Without this, there is no network role.</p></article>
+        <article class="principle"><div class="glyph">1</div><div class="ptitle" data-i18n="arch.c1.t">Local contour</div><p data-i18n="arch.c1.b">An old computer must first prove it can work on its own. Probe measures the hardware. Builder takes the model contour from the profile where honestly possible and marks context and num_gpu as preset estimates. Autonomy Test checks speed, memory, quality, and fallback. Without this, there is no network role.</p></article>
         <article class="principle"><div class="glyph">2</div><div class="ptitle" data-i18n="arch.c2.t">Home network</div><p data-i18n="arch.c2.b">Two machines owned by the same person exchange atomic tasks over the local network. A weak node can coordinate, search, and validate. A stronger node takes generation and analysis. Every task has a contract, a deadline, and a test.</p></article>
         <article class="principle"><div class="glyph">3</div><div class="ptitle" data-i18n="arch.c3.t">Trusted circle</div><p data-i18n="arch.c3.b">Known nodes exchange signed capability graphs. Work moves through a queue. The owner sets time, memory, and privacy limits. Results are checked by tests, replication, or an independent node.</p></article>
         <article class="principle"><div class="glyph">4</div><div class="ptitle" data-i18n="arch.c4.t">Open swarm</div><p data-i18n="arch.c4.b">A node requests work itself and does not open an inbound port to strangers. Personal tasks never enter the open swarm. Only tasks whose content can be shown to another computer belong there.</p></article>
@@ -1813,7 +2129,7 @@ foreach ($c in $tools) {
           <div class="ph-num" data-i18n="roadmap.p1.num">Phase 1</div>
           <div class="ph-status"><span class="dot"></span><span data-i18n="roadmap.next">Next</span></div>
           <h3>Readiness &amp; Builder</h3>
-          <p data-i18n="roadmap.p1.body">Check readiness, review the experimental manual install list as a whole, then use fixed Builder presets. This is not a profile-built configuration and not auto-install of only missing tools.</p>
+          <p data-i18n="roadmap.p1.body">Check readiness, install only MISS or STUB tools after confirmation, then generate a Builder config from the profile contour with preset context and num_gpu estimates.</p>
           <a href="#readiness" class="ph-cta" data-i18n="roadmap.p1.cta">→ Check readiness</a>
         </li>
         <li class="phase next">
@@ -1847,7 +2163,7 @@ foreach ($c in $tools) {
         <div class="eyebrow"><span data-i18n="cx.001">Development notes · pre-publication check</span></div>
         <h2 id="dev-title"><span data-i18n="cx.171">Honest status of probe 0.1.1 and the v0.2 candidate</span></h2>
         <p><span data-i18n="cx.172">The verified path today is the Windows probe 0.1.1 with double-click launch. The embedded simplified v0.1 is not the history of the real product. The embedded v0.2 is an experimental candidate and has not yet been tested on real machines of different systems.</span></p>
-        <p data-i18n="docs.repos">Repositories: OlDom/maximons-autoprofiler is the main public repository and the source of this site and release. ainsoosaar/maximons-autoprofiler is the companion repository with the working core.</p><p class="validator-honest" data-i18n="docs.hostHashWarn">Warning, v0.2 experimental: host_hash uses a public salt, so it is not anonymization. Do not publish a v0.2 profile.</p><p data-i18n="dev.short">Short version: probe 0.1.1 is verified on XPS 15 9570 only. Candidate v0.2 is experimental: do not publish a v0.2 profile. Its host_hash uses a public salt, so it is not anonymization. Full history stays in the repository changelog.</p><p><a href="https://github.com/OlDom/maximons-autoprofiler/commits/main/" target="_blank" rel="noopener" data-i18n="dev.changelog">Repository changelog / commits</a> · <a href="https://github.com/OlDom/maximons-autoprofiler/issues" target="_blank" rel="noopener" data-i18n="dev.issues">GitHub issues / security contact</a></p>
+        <p data-i18n="docs.repos">Repositories: OlDom/maximons-autoprofiler is the main public repository and the source of this site and release. ainsoosaar/maximons-autoprofiler is the companion repository with the working core.</p><p class="validator-honest" data-i18n="docs.hostHashWarn">Warning, v0.2 experimental: host_hash uses a public salt, so it is not anonymization. A v0.2 profile may contain machine details: do not publish it, and do not publish profiles from other people.</p><p data-i18n="dev.short">Short version: probe 0.1.1 is verified on XPS 15 9570 only. Candidate v0.2 is experimental: do not publish a v0.2 profile. Its host_hash uses a public salt, so it is not anonymization. Full history stays in the repository changelog.</p><p><a href="https://github.com/OlDom/maximons-autoprofiler/commits/v0.1.1/" target="_blank" rel="noopener" data-i18n="dev.changelog">Repository changelog / commits</a> · <a href="https://github.com/OlDom/maximons-autoprofiler/issues" target="_blank" rel="noopener" data-i18n="dev.issues">GitHub issues / security contact</a></p>
       </div>
       <div class="dev-section">
         <div class="dev-head"><h3><span data-i18n="cx.173">Claims audit</span> <span class="tag"><span data-i18n="cx.174">19 December 2026</span></span></h3></div>
@@ -1879,7 +2195,7 @@ foreach ($c in $tools) {
         </details>
         <details class="faq-item">
           <summary><span class="qnum">Q02</span> <span data-i18n="faq.q2.q">What does probe send to the internet?</span> <span class="chev">›</span></summary>
-          <div class="faq-body" data-i18n="faq.q2.a">Nothing. It creates local files hardware_profile.json and hardware_report.md. The profile contains no serial numbers, user name, MAC addresses or document paths.</div>
+          <div class="faq-body" data-i18n="faq.q2.a">Nothing. It creates local files hardware_profile.json and hardware_report.md. The probe 0.1.1 profile contains no personal identifiers: no serial numbers, user name, MAC addresses or document paths. It still describes your machine, so publish it only if you accept that. Do not publish a v0.2 profile or profiles from other people: they may contain machine details.</div>
         </details>
         <details class="faq-item">
           <summary><span class="qnum">Q03</span> <span data-i18n="faq.q3.q">Which operating systems are verified?</span> <span class="chev">›</span></summary>
@@ -1900,7 +2216,7 @@ foreach ($c in $tools) {
         </details>
         <details class="faq-item">
           <summary><span class="qnum">Q07</span> <span data-i18n="faq.q7.q">What happens after the profile?</span> <span class="chev">›</span></summary>
-          <div class="faq-body" data-i18n="faq.q7.a">The site builds a preliminary candidate graph from the profile; that estimate is not proof. Then a clean microbenchmark measures speed and memory. Builder then offers fixed preset modes by coarse thresholds, not a configuration built individually from the profile.</div>
+          <div class="faq-body" data-i18n="faq.q7.a">The site builds a preliminary candidate graph from the profile; that estimate is not proof. Then a clean microbenchmark measures speed and memory. Builder then takes the model contour from the profile where honestly possible and marks context and num_gpu as preset estimates.</div>
         </details>
         <details class="faq-item">
           <summary><span class="qnum">Q08</span> <span data-i18n="faq.q8.q">When does my computer join the network?</span> <span class="chev">›</span></summary>
@@ -1916,7 +2232,7 @@ foreach ($c in $tools) {
         </details>
         <details class="faq-item">
           <summary><span class="qnum">Q11</span> <span data-i18n="faq.q11.q">What data can leave my computer?</span> <span class="chev">›</span></summary>
-          <div class="faq-body" data-i18n="faq.q11.a">The probe profile is local and contains no serial numbers, user name, MAC addresses or document paths. Personal tasks stay local. Trusted-circle tasks go only to known signed nodes. Open-swarm tasks must be safe to show to another computer.</div>
+          <div class="faq-body" data-i18n="faq.q11.a">The probe 0.1.1 profile is local and contains no personal identifiers: no serial numbers, user name, MAC addresses or document paths. It still describes your machine. A v0.2 profile and profiles from other people may contain machine details: do not publish them. Personal tasks stay local. Trusted-circle tasks go only to known signed nodes. Open-swarm tasks must be safe to show to another computer.</div>
         </details>
         <details class="faq-item">
           <summary><span class="qnum">Q12</span> <span data-i18n="faq.q12.q">What if my computer is very weak?</span> <span class="chev">›</span></summary>
@@ -1940,8 +2256,8 @@ foreach ($c in $tools) {
           <a href="https://github.com/OlDom/maximons-autoprofiler" target="_blank" rel="noopener" data-i18n="footer.mainRepo">OlDom main public repository</a>
           <a href="https://github.com/ainsoosaar/maximons-autoprofiler" target="_blank" rel="noopener" data-i18n="footer.companion">ainsoosaar companion repository: working core</a>
           <a href="https://github.com/OlDom/maximons-autoprofiler/releases/tag/v0.1.1" target="_blank" rel="noopener">Release v0.1.1</a>
-          <a href="https://github.com/OlDom/maximons-autoprofiler/blob/main/LICENSE" target="_blank" rel="noopener">Apache License 2.0</a>
-          <a href="https://github.com/OlDom/maximons-autoprofiler/commits/main/" target="_blank" rel="noopener" data-i18n="dev.changelog">Repository changelog / commits</a>
+          <a href="https://github.com/OlDom/maximons-autoprofiler/blob/v0.1.1/LICENSE" target="_blank" rel="noopener">Apache License 2.0</a>
+          <a href="https://github.com/OlDom/maximons-autoprofiler/commits/v0.1.1/" target="_blank" rel="noopener" data-i18n="dev.changelog">Repository changelog / commits</a>
           <a href="https://github.com/OlDom/maximons-autoprofiler/issues" target="_blank" rel="noopener" data-i18n="dev.issues">GitHub issues / security contact</a>
         </div>
       </div>
@@ -2182,6 +2498,7 @@ foreach ($c in $tools) {
     if (!vramSource && typeof p.vram_source === 'string') { vramSource = p.vram_source; }
 
     var storageFreeGb = null;
+    var storageTotalGb = null;
     var storageMediaType = null;
     if (Array.isArray(p.storage) && p.storage.length) {
       var system = null;
@@ -2195,6 +2512,13 @@ foreach ($c in $tools) {
         storageFreeGb = chosen.free_gib;
       } else if (isObject(chosen) && isNumber(chosen.free_gb)) {
         storageFreeGb = chosen.free_gb;
+      }
+      if (isObject(chosen) && isNumber(chosen.total_bytes)) {
+        storageTotalGb = chosen.total_bytes / 1073741824;
+      } else if (isObject(chosen) && isNumber(chosen.total_gib)) {
+        storageTotalGb = chosen.total_gib;
+      } else if (isObject(chosen) && isNumber(chosen.total_gb)) {
+        storageTotalGb = chosen.total_gb;
       }
       if (isObject(chosen) && typeof chosen.media_type === 'string') {
         storageMediaType = chosen.media_type;
@@ -2228,7 +2552,16 @@ foreach ($c in $tools) {
       vram_gb: vramGb === null ? null : Math.round(vramGb * 100) / 100,
       vram_source: vramSource,
       storage_free_gb: storageFreeGb === null ? null : Math.round(storageFreeGb * 100) / 100,
+      storage_total_gb: storageTotalGb === null ? null : Math.round(storageTotalGb * 100) / 100,
       storage_media_type: storageMediaType,
+      installed_runtimes: Array.isArray(p.installed_runtimes) ? p.installed_runtimes.filter(isObject).map(function (r) {
+        return {
+          name: typeof r.name === 'string' ? r.name : null,
+          present: typeof r.present === 'boolean' ? r.present : null,
+          version: typeof r.version === 'string' ? r.version : null,
+          backend: typeof r.backend === 'string' ? r.backend : null
+        };
+      }).filter(function (r) { return !!r.name; }) : null,
       battery_present: (isObject(p.power) && typeof p.power.battery_present === 'boolean')
         ? p.power.battery_present
         : (typeof p.battery_present === 'boolean' ? p.battery_present : null),
@@ -2401,7 +2734,9 @@ foreach ($c in $tools) {
         vram_gb: n.vram_gb,
         vram_source: n.vram_source,
         storage_free_gb: n.storage_free_gb,
+        storage_total_gb: n.storage_total_gb,
         storage_media_type: n.storage_media_type,
+        installed_runtimes: n.installed_runtimes,
         battery_present: n.battery_present,
         on_ac_power: n.on_ac_power
       },
@@ -3963,14 +4298,14 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
      ============================================================ */
   var I18N = {
     en: {
-      "builder.fixed":"Fixed modes in fact: Fast, Powerful and Night are preset choices, not selected from your profile. Night uses local qwen-night only; there is no public download and no build for it in this package, so the guard stops Night when that local model is absent.",
-      "builder.install.official":"For Ollama on Linux, do not pipe a remote script into a shell. Download the official installer manually from the official Ollama site, verify the publisher and checksum or signature when provided, read what it will change, and run it only after your own check. The package-manager command above installs the whole shown list, not only missing items.",
+      "builder.fixed":"Honest limits: the model contour comes from the profile graph where possible; context and num_gpu are preset estimates, marked as preset, not measured on your machine. Night uses local qwen-night only; there is no public download and no build for it in this package, so the guard stops Night when that local model is absent.",
+      "builder.install.official":"For Ollama on Linux, do not pipe a remote script into a shell. Download the official installer manually from the official Ollama site, verify the publisher and checksum or signature when provided, read what it will change, and run it only after your own check. The package-manager command above installs only the missing items it found.",
       "matrix.admission":"Admission rule for every row: candidate roles are not admitted and not proven by hardware. Sentinel and Verifier on 3B or weak CPU stay candidates; admission only through proven_by. Offline night acceptance needs an admitted verifier on another resource or a manual queue.",
       "matrix.role.sentinelCandidate":"Sentinel candidate, not admitted",
       "detail.status":"Status: {status}. Admission: {admission}. Hardware estimate is not proof; admission requires proven_by. Offline night acceptance needs an admitted verifier on another resource or a manual queue.",
       "stand.repos":"Repositories: OlDom/maximons-autoprofiler is the main public repository; ainsoosaar/maximons-autoprofiler is the companion repository with the working core.",
       "docs.repos":"Repositories: OlDom/maximons-autoprofiler is the main public repository and the source of this site and release. ainsoosaar/maximons-autoprofiler is the companion repository with the working core.",
-      "docs.hostHashWarn":"Warning, v0.2 experimental: host_hash uses a public salt, so it is not anonymization. Do not publish a v0.2 profile.",
+      "docs.hostHashWarn":"Warning, v0.2 experimental: host_hash uses a public salt, so it is not anonymization. A v0.2 profile may contain machine details: do not publish it, and do not publish profiles from other people.",
       "docs.v02Defects":"Short v0.2 defect list: claimed Get-ComputerInfo is absent; VRAM registry property and GPU choice, first nvidia-smi card, AVX2 heuristic, public host_hash salt, CPU boost semantics and profile_sha256 verification need fixes and tests. iOS is not detected, Linux VRAM is not measured, and macOS and mobile branches are not hardware-tested.",
       "colibri.admission":"Admission rule: Sentinel and Verifier here are candidates only on 3B or weak CPU, not admitted and not proven. Admission only through proven_by. Offline night acceptance needs an admitted verifier on another resource or a manual queue.",
       "colibri.sentinelCard":"Retrieval, filtering and knowledge-graph work as a candidate only; not admitted or proven on 3B or weak CPU, admission only through proven_by.",
@@ -4367,7 +4702,7 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "readiness.candidate":"candidate",
       "readiness.freeDisk":"Free disk",
       "readiness.empty":"Upload a profile to see hardware readiness.",
-      "readiness.swEmpty":"Copy the check command below and run it in PowerShell.",
+      "readiness.swEmpty":"Copy the check command below, run it in PowerShell, then paste the result here and press Apply.",
       "readiness.cpuCores":"CPU cores",
       "readiness.platform":"Platform",
       "builder.noProfile":"No profile loaded. Upload hardware_profile.json first.",
@@ -4469,22 +4804,22 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "packs.limits":"Honest limits from our check of the open stack: OpenTag is not a task router and is not in the packs; classification is done by our own smart-auto on a small local model. OpenHands is not a default for a 4 GB VRAM card or a CPU-only node. Research data tools are online and paid, with a budget, not offline-first.",
       "packs.note":"Windows probe 0.1.1 with a double-click start is verified on XPS 15 9570 only; probe v0.2 and other systems are experimental. Pack applications are still experimental on old hardware: we check each one against its primary source, license and requirements, and we do not promise speed or autonomy before our own measurement. A weak node honestly gets light roles, not a promise of a large model.",
       'gdoc.summary':'▸ Optional public passport (Google document)',
-      'gdoc.warn':'<strong>Caution:</strong> a link-shared document is visible to anyone who has the address. Do not publish personal data or secrets.',
-      'gdoc.intro':'No new Gmail needed. If you want a public node passport, create a Google document yourself, paste the copied JSON there and enter the link below.',
+      "gdoc.warn":"<strong>Caution:</strong> a link-shared document is visible to anyone who has the address. Probe 0.1.1 has no personal identifiers, but the graph still describes your machine. Do not publish a v0.2 profile, profiles from other people, personal data or secrets.",
+      "gdoc.intro":"No new Gmail needed. If you want a public node passport, create a Google document yourself, paste the copied JSON there and enter the link below. Only https links on docs.google.com or drive.google.com are accepted.",
       'gdoc.add':'Add link to graph','gdoc.open':'Open document',
-      'builder.eyebrow':'Phase 1 · Builder',"builder.title":"Check your system, review tools manually, generate a fixed-preset config",
-      "builder.lead":"Builder in fact uses fixed preset modes and coarse hardware thresholds, not a configuration built individually from your profile. Install steps are experimental manual checks: the shown list is installed as a whole, not only the missing items. Review every command and confirm system changes yourself. Non-Windows paths are experimental until tested on real hardware.",
+      'builder.eyebrow':'Phase 1 · Builder',"builder.title":"Check your system, install only what is missing, generate a profile-based config",
+      "builder.lead":"Builder takes the model contour from your profile where that is honestly possible. Context and num_gpu are preset estimates from RAM and VRAM until a benchmark measures them. Install steps first check what is missing and install only MISS or STUB items, after your confirmation. Non-Windows paths are experimental until tested on real hardware.",
       'builder.check.t':'1. Check installed tools','builder.check.b':'Run these commands in your terminal to see what is already installed. Copy the block below and paste it into your terminal.',
-      "builder.check.note":"You will see OK or MISS for each tool. Compare manually: the next step shows a whole install list, not only the MISS items.",
-      "builder.install.t":"2. Experimental manual install check: whole list","builder.install.b":"Experimental. This is not auto-install and not only the missing tools: the command installs the whole shown list. Check each item against the step 1 result, remove what you do not need, and confirm every system change yourself.",
+      "builder.check.note":"You will see OK, MISS or STUB for each tool. Paste the result into the Readiness checklist. The next step installs only MISS or STUB items.",
+      "builder.install.t":"2. Install only the missing tools","builder.install.b":"First run the check in step 1. This step installs only MISS or STUB items and asks for confirmation where the package manager allows it. Review every command and confirm system changes yourself.",
       "builder.install.note":"After installation, close and reopen your terminal so PATH updates. If an installer is needed, download it manually from the official site and verify the publisher and checksum or signature when provided before running it.",
       "builder.install.macos.note":"If Homebrew is not installed, do not pipe a remote script into a shell. Download the official installer manually, read it, verify its source and checksum or signature when provided, and run it only after your own check.",
-      "builder.gen.t":"3. Generate a fixed-preset Ollama config","builder.gen.b":"In fact this chooses one fixed preset by coarse RAM and VRAM thresholds; it is not built individually from your profile and does not prove the mode on your machine. Night qwen-night is a local model only: no public download and no build for it is included in the package.",
+      "builder.gen.t":"3. Generate an Ollama config from the profile","builder.gen.b":"The model contour is taken from the profile graph where honestly possible. Context and num_gpu are preset estimates from RAM and VRAM, marked as preset until a benchmark measures them. Night qwen-night is a local model only: no public download and no build for it is included in the package.",
       'builder.gen.btn':'Generate config','builder.gen.empty':'Upload a profile first — the config will appear here.',
       'builder.mobile.t':'Mobile devices (Android / iOS)',"builder.mobile.b":"Phones and tablets are experimental future <strong>Sentinel</strong> candidates only: not admitted and not proven. Local LLM installation on mobile is not verified and is not promised here.",
       "builder.mobile.note":"Experimental mobile note. Treat mobile as a Sentinel candidate only, with admission only through proven_by. No mobile install command is offered until it is tested on real devices.",
       'readiness.eyebrow':'Phase 1 · Readiness','readiness.title':'Is your computer ready for the LLM+ contour?',
-      'readiness.lead':'Before installing LiteLLM, Ollama, Graphify and the night worker, check that the machine meets the requirements: RAM, VRAM, AVX2, Python, Ollama, Git, Node, curl, free disk space. The checklist updates automatically after you upload a profile.',
+      "readiness.lead":"Before installing LiteLLM, Ollama, Graphify and the night worker, check that the machine meets the requirements: RAM, VRAM, AVX2, Python, Ollama, Git, Node, curl.exe, free disk space. Hardware updates after you upload a profile; software updates when you paste the check command result below.",
       'readiness.hw.t':'Hardware (from profile)','readiness.sw.t':'Software (run the check command)',
       'readiness.copy':'⧉ Copy check command','readiness.gotoBuilder':'→ Go to Builder',
       'matrix.title':'Honest minimal sufficient configuration',
@@ -4509,7 +4844,7 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "arch.title":"The network starts with a proven local contour",
       "arch.lead":"Maximons does not promise a swarm before proof on one computer. First hardware measurement, then a local contour, then a home network, a trusted circle, and only then an open swarm.",
       "arch.c1.t":"Local contour",
-      "arch.c1.b":"An old computer must first prove it can work on its own. Probe measures the hardware. Builder assembles the minimal sufficient configuration. Autonomy Test checks speed, memory, quality, and fallback. Without this, there is no network role.",
+      "arch.c1.b":"An old computer must first prove it can work on its own. Probe measures the hardware. Builder takes the model contour from the profile where honestly possible and marks context and num_gpu as preset estimates. Autonomy Test checks speed, memory, quality, and fallback. Without this, there is no network role.",
       "arch.c2.t":"Home network",
       "arch.c2.b":"Two machines owned by the same person exchange atomic tasks over the local network. A weak node can coordinate, search, and validate. A stronger node takes generation and analysis. Every task has a contract, a deadline, and a test.",
       "arch.c3.t":"Trusted circle",
@@ -4533,7 +4868,7 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       'roadmap.eyebrow':'Roadmap',"roadmap.title":"Five phases: Measure, Prove, Connect","roadmap.lead":"Measure the hardware, prove autonomy on one node, then connect home and trusted nodes. Detailed phases 0 to 4 are below.",
       'roadmap.now':'Now','roadmap.next':'Next','roadmap.proof':'Proof','roadmap.auto':'Autonomy','roadmap.net':'Network',
       'roadmap.p0.num':'Phase 0','roadmap.p0.body':'Hardware profile, Capability Matrix and forecast validation on three computers.','roadmap.p0.cta':'→ Build graph',
-      'roadmap.p1.num':'Phase 1',"roadmap.p1.body":"Check readiness, review the experimental manual install list as a whole, then use fixed Builder presets. This is not a profile-built configuration and not auto-install of only missing tools.",'roadmap.p1.cta':'→ Check readiness',
+      'roadmap.p1.num':'Phase 1',"roadmap.p1.body":"Check readiness, install only MISS or STUB tools after confirmation, then generate a Builder config from the profile contour with preset context and num_gpu estimates.",'roadmap.p1.cta':'→ Check readiness',
       'roadmap.p2.num':'Phase 2',"roadmap.p2.body":"Planned twelve atomic tasks measuring speed, quality, fallback and offline work. Offline autonomy is not proven yet: in the stand quality run 9 of 12 tasks were done by cloud Groq.",
       'roadmap.p3.num':'Phase 3','roadmap.p3.body':'Local RAG, model registry, night branch, morning report and safe merge.',
       'roadmap.p4.num':'Phase 4','roadmap.p4.body':'Signed graphs, peer-to-peer exchange of atomic tasks and reputation from verified results.',
@@ -4564,14 +4899,14 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       'dev.dl.v1':'↓ Probe 0.1.1 easy start ZIP (original)','dev.dl.v2':'↓ probe v0.2 experimental (improved)','dev.dl.show':'Show both scripts',
       'faq.eyebrow':'FAQ','faq.title':'What to know before running',
       'faq.q1.q':'Is registration required?','faq.q1.a':'No. Probe downloads without an account, the profile is processed in the browser, and the graph is saved as a file. A Google document is only an optional public passport.',
-      'faq.q2.q':'What does probe send to the internet?','faq.q2.a':'Nothing. It creates local files hardware_profile.json and hardware_report.md. The profile contains no serial numbers, user name, MAC addresses or document paths.',
+      'faq.q2.q':'What does probe send to the internet?',"faq.q2.a":"Nothing. It creates local files hardware_profile.json and hardware_report.md. The probe 0.1.1 profile contains no personal identifiers: no serial numbers, user name, MAC addresses or document paths. It still describes your machine, so publish it only if you accept that. Do not publish a v0.2 profile or profiles from other people: they may contain machine details.",
       'faq.q3.q':'Which operating systems are verified?',"faq.q3.a":"The verified easy-start path is Windows, and probe 0.1.1 is verified on XPS 15 9570 only. macOS, Linux and mobile branches are experimental candidates until tested on real hardware. On mobile the node is a Sentinel candidate only, not admitted and not proven.",
       'faq.q4.q':'What is a Maximon?',"faq.q4.a":"A Maximon is an old computer with a measured capability graph and candidate roles. Hardware gives an estimate, not admission: Sentinel and Verifier on 3B or weak CPU are not admitted and not proven, and any role is admitted only through proven_by.",
       'faq.q5.q':'Why is the estimate preliminary?',"faq.q5.a":"Hardware shows a ceiling estimate but does not prove quality or admit a role. Benchmarks on Lenovo and a third computer are still pending. A real graph must be updated after a benchmark and Autonomy Test, with admission recorded in proven_by.",
       "faq.q6.q":"What should I do before the first run?",
       "faq.q6.a":"Plug the computer into power, close heavy programs and the browser, and free disk space for the probe and later models. Run the Windows easy-start archive by double-clicking run_probe.bat. The first profile is a measurement, not a promise of autonomy.",
       "faq.q7.q":"What happens after the profile?",
-      "faq.q7.a":"The site builds a preliminary candidate graph from the profile; that estimate is not proof. Then a clean microbenchmark measures speed and memory. Builder then offers fixed preset modes by coarse thresholds, not a configuration built individually from the profile.",
+      "faq.q7.a":"The site builds a preliminary candidate graph from the profile; that estimate is not proof. Then a clean microbenchmark measures speed and memory. Builder then takes the model contour from the profile where honestly possible and marks context and num_gpu as preset estimates.",
       "faq.q8.q":"When does my computer join the network?",
       "faq.q8.a":"Not at the first run. Stage 1 proves one local node. Stage 2 connects machines owned by the same person at home. Stage 3 is a trusted circle of known nodes. An open swarm comes later and never receives personal tasks.",
       "faq.q9.q":"What work does a node do before the open swarm?",
@@ -4579,7 +4914,7 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "faq.q10.q":"How are credits and reputation earned?",
       "faq.q10.a":"Credits are paid only for a valid result accepted by tests, sources, replication or an admitted verifier on another resource. Offline night acceptance without that goes to a manual queue. Claimed power without proven_by earns nothing.",
       "faq.q11.q":"What data can leave my computer?",
-      "faq.q11.a":"The probe profile is local and contains no serial numbers, user name, MAC addresses or document paths. Personal tasks stay local. Trusted-circle tasks go only to known signed nodes. Open-swarm tasks must be safe to show to another computer.",
+      "faq.q11.a":"The probe 0.1.1 profile is local and contains no personal identifiers: no serial numbers, user name, MAC addresses or document paths. It still describes your machine. A v0.2 profile and profiles from other people may contain machine details: do not publish them. Personal tasks stay local. Trusted-circle tasks go only to known signed nodes. Open-swarm tasks must be safe to show to another computer.",
       "faq.q12.q":"What if my computer is very weak?",
       "faq.q12.a":"A weak CPU computer may be a Sentinel, coordinator, cold-storage or small night-batch candidate, but Sentinel and Verifier on 3B or weak CPU are not admitted and not proven. Admission only through proven_by; offline night acceptance needs an admitted verifier on another resource or a manual queue.",
       'footer.lead':'Minimal sufficient configuration. Honest graph. Offline first. Windows probe verified on XPS 15 9570 only; other systems experimental.',
@@ -4683,17 +5018,52 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "role.NightBatch":"Night batch candidate. Offline acceptance only by an admitted verifier on another resource or a manual queue; a finished night run is not self-acceptance.",
       'role.Coordinator':'Coordinates other nodes and roles: dispatches atomic tasks, verifies results.',
       'role.mainDesc':'Primary profile. Contour: <strong>{contour}</strong>. Roles: <strong>{roles}</strong>.',
-      'role.unknown':'Node role.'
+      'role.unknown':'Node role.',
+      "hero.shaNote":"SHA256 catches a corrupted or mismatched download. It does not prove the site itself was not substituted, because a substituted site could publish a matching hash. A signature or attestation is the next step and is not ready yet.",
+      "profile.privacy":"Probe 0.1.1 profile contains no personal identifiers: no serial numbers, user name, MAC addresses or document paths. It still describes your machine. A v0.2 profile and profiles from other people may contain machine details: do not publish them.",
+      "metric.storage":"Storage",
+      "metric.power":"Power",
+      "metric.runtimes":"Runtimes",
+      "metric.acPower":"AC power",
+      "metric.battery":"battery",
+      "metric.free":"free",
+      "readiness.pasteLabel":"Paste the check command result",
+      "readiness.apply":"Apply result to checklist",
+      "readiness.swApplied":"Checklist updated from your pasted result: OK {ok}, MISS {miss}, STUB {stub}. Install only MISS or STUB items.",
+      "readiness.swNoLines":"No OK, MISS or STUB lines found. Paste the full check command result and press Apply again.",
+      "readiness.statusOk":"installed",
+      "readiness.statusMiss":"missing",
+      "readiness.statusStub":"STUB",
+      "agent.t":"Install with an AI agent: pinned release v0.1.1",
+      "agent.b":"Give the agent the pinned tag and this exact command list, not a floating branch. The agent must stop if the tag or hash does not match.",
+      "agent.s1":"Read README.md and the v0.1.1 release notes before changing anything.",
+      "agent.s2":"Run the check command first and report the OK, MISS and STUB lines.",
+      "agent.s3":"Install only MISS or STUB items, and only after my explicit confirmation.",
+      "agent.s4":"Do not pipe a remote script into a shell and do not use unattended confirmation flags.",
+      "agent.s5":"Verify the easy-start ZIP SHA256 against the site, knowing SHA256 catches corruption, not a substituted site. Signature or attestation is a next step, not ready yet.",
+      "agent.s6":"Stop and report if the tag, hash or command list does not match.",
+      "builder.cfg.profile":"From profile: {cpu} | platform {platform} | RAM {ram} | VRAM {vram} | AVX2 {avx2} | storage free {storage} | power {power}",
+      "builder.cfg.model":"Model contour from profile graph: {model} ({placement}), preliminary until benchmarked.",
+      "builder.cfg.preset":"Preset estimate, not measured: num_ctx={ctx} num_gpu={gpu}. Verify with ollama ps and a benchmark.",
+      "builder.cfg.ollamaPresent":"Ollama runtime in profile: present, version {version}.",
+      "builder.cfg.ollamaMissing":"Ollama runtime is missing or unknown in the profile: install only if the check says MISS.",
+      "builder.cfg.avx2Warn":"AVX2 is absent or unknown: local inference speed is unproven and may not start.",
+      "builder.cfg.storageWarn":"Free storage is below 10 GB: check model download space before pulling.",
+      "builder.cfg.powerWarn":"Machine is on battery: plug into AC power before benchmark or night work.",
+      "builder.cfg.noConfig":"RAM and VRAM are below an honest local LLM contour. No Ollama config is generated.",
+      "builder.cfg.night":"Night qwen-night is local only: no public download and no build in this package.",
+      "toast.swApplied":"Software checklist updated",
+      "toast.swNoLines":"No OK, MISS or STUB lines found"
     },
     ru: {
-      "builder.fixed":"Фиксированные режимы по факту: Fast, Powerful и Night являются готовыми вариантами, а не выбираются по профилю. Night использует только локальный qwen-night; публичной загрузки нет и сборки для него в этом пакете нет, поэтому guard останавливает Night, когда локальной модели нет.",
-      "builder.install.official":"Для Ollama на Linux не передавай удалённый скрипт в оболочку по конвейеру. Скачай официальный установщик вручную с официального сайта Ollama, проверь издателя и контрольную сумму или подпись, если они опубликованы, прочитай, что он изменит, и запускай только после собственной проверки. Команда пакетного менеджера выше ставит весь показанный список целиком, а не только недостающее.",
+      "builder.fixed":"Честные пределы: контур модели берётся из графа профиля, где возможно; контекст и num_gpu являются preset оценками, помечены как preset и не измерены на твоей машине. Night использует только локальный qwen-night; публичной загрузки нет и сборки для него в этом пакете нет, поэтому guard останавливает Night, когда локальной модели нет.",
+      "builder.install.official":"Для Ollama на Linux не передавай удалённый скрипт в оболочку по конвейеру. Скачай официальный установщик вручную с официального сайта Ollama, проверь издателя и контрольную сумму или подпись, если они опубликованы, прочитай, что он изменит, и запускай только после собственной проверки. Команда пакетного менеджера выше ставит только найденные недостающие позиции.",
       "matrix.admission":"Правило допуска для каждой строки: роли-кандидаты не допущены и не доказаны железом. Sentinel и Verifier на 3B или слабом CPU остаются кандидатами; допуск только через proven_by. Ночной приём без сети требует допущенного verifier на другом ресурсе или ручной очереди.",
       "matrix.role.sentinelCandidate":"Sentinel кандидат, не допущен",
       "detail.status":"Статус: {status}. Допуск: {admission}. Оценка по железу не доказательство; допуск требует proven_by. Ночной приём без сети требует допущенного verifier на другом ресурсе или ручной очереди.",
       "stand.repos":"Репозитории: OlDom/maximons-autoprofiler основной публичный репозиторий; ainsoosaar/maximons-autoprofiler репозиторий компаньона с рабочим ядром.",
       "docs.repos":"Репозитории: OlDom/maximons-autoprofiler основной публичный репозиторий и источник этого сайта и релиза. ainsoosaar/maximons-autoprofiler репозиторий компаньона с рабочим ядром.",
-      "docs.hostHashWarn":"Предупреждение, v0.2 experimental: host_hash использует публичную соль, поэтому это не анонимизация. Не публикуй профиль v0.2.",
+      "docs.hostHashWarn":"Предупреждение, v0.2 экспериментальный: host_hash использует публичную соль, поэтому это не анонимизация. В профиле v0.2 могут быть сведения о машине: не публикуй его и не публикуй профили других людей.",
       "docs.v02Defects":"Короткий список дефектов v0.2: заявленного Get-ComputerInfo нет; реестровое свойство VRAM и выбор GPU, первая карта nvidia-smi, эвристика AVX2, публичная соль host_hash, семантика CPU boost и проверка profile_sha256 требуют исправления и тестов. iOS не определяется, Linux VRAM не измеряется, ветки macOS и мобильных не проверены на железе.",
       "colibri.admission":"Правило допуска: Sentinel и Verifier здесь только кандидаты на 3B или слабом CPU, не допущены и не доказаны. Допуск только через proven_by. Ночной приём без сети требует допущенного verifier на другом ресурсе или ручной очереди.",
       "colibri.sentinelCard":"Retrieval, фильтрация и работа с графом знаний только как кандидат; не допущен и не доказан на 3B или слабом CPU, допуск только через proven_by.",
@@ -5090,7 +5460,7 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "readiness.candidate":"кандидат",
       "readiness.freeDisk":"Свободное место на диске",
       "readiness.empty":"Загрузи профиль, чтобы увидеть готовность железа.",
-      "readiness.swEmpty":"Скопируй команду проверки ниже и запусти её в PowerShell.",
+      "readiness.swEmpty":"Скопируй команду проверки ниже, выполни её в PowerShell, затем вставь результат сюда и нажми «Применить».",
       "readiness.cpuCores":"Ядра CPU",
       "readiness.platform":"Платформа",
       "builder.noProfile":"Профиль не загружен. Сначала загрузи hardware_profile.json.",
@@ -5192,22 +5562,22 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "packs.limits":"Честные ограничения из нашей проверки открытого стека: OpenTag не маршрутизатор задач и в паки не входит; классификацию делает наш smart-auto на малой локальной модели. OpenHands не вариант по умолчанию для карты 4 ГБ VRAM или CPU узла. Инструменты research данных online и платные, с бюджетом, а не offline-first.",
       "packs.note":"Проверенный путь сегодня это Windows probe 0.1.1 двойным щелчком; probe v0.2 и другие системы экспериментальны. Приложения паков пока экспериментальны на старом железе: мы проверяем каждое по первоисточнику, лицензии и требованиям и не обещаем скорость и автономность до собственного замера. Слабый узел честно получает лёгкие роли, а не обещание большой модели.",
       'gdoc.summary':'▸ Необязательный публичный паспорт (Google документ)',
-      'gdoc.warn':'<strong>Осторожно:</strong> доступ по ссылке означает, что документ увидит любой человек, у которого окажется адрес. Не публикуй личные данные и секреты.',
-      'gdoc.intro':'Новый Gmail не нужен. Если хочешь публичный паспорт узла, сам создай Google документ, вставь туда скопированный JSON и укажи ссылку ниже.',
+      "gdoc.warn":"<strong>Осторожно:</strong> документ по ссылке виден любому, у кого есть адрес. В probe 0.1.1 нет личных идентификаторов, но граф всё равно описывает твою машину. Не публикуй профиль v0.2, профили других людей, личные данные и секреты.",
+      "gdoc.intro":"Новый Gmail не нужен. Если нужен публичный паспорт узла, сам создай документ Google, вставь туда скопированный JSON и введи ссылку ниже. Принимаются только https ссылки на docs.google.com или drive.google.com.",
       'gdoc.add':'Добавить ссылку в граф','gdoc.open':'Открыть документ',
-      'builder.eyebrow':'Фаза 1 · Сборка',"builder.title":"Проверь систему, вручную проверь инструменты, сгенерируй конфиг фиксированного режима",
-      "builder.lead":"Builder по факту использует фиксированные режимы и грубые пороги железа, а не конфигурацию, построенную индивидуально по профилю. Шаги установки являются экспериментальной ручной проверкой: показанный список ставится целиком, а не только недостающее. Проверяй каждую команду и сам подтверждай системные изменения. Пути вне Windows экспериментальны до тестов на реальном железе.",
+      'builder.eyebrow':'Фаза 1 · Сборка',"builder.title":"Проверь систему, поставь только недостающее, сгенерируй конфиг по профилю",
+      "builder.lead":"Builder берёт контур модели из профиля там, где это честно возможно. Контекст и num_gpu являются preset оценками по RAM и VRAM, пока бенчмарк их не измерит. Установка сначала проверяет, чего не хватает, и ставит только позиции MISS или STUB после твоего подтверждения. Пути не для Windows экспериментальны до проверки на реальном железе.",
       'builder.check.t':'1. Проверь установленные инструменты','builder.check.b':'Запусти эти команды в терминале, чтобы увидеть, что уже установлено. Скопируй блок ниже и вставь в терминал.',
-      "builder.check.note":"Ты увидишь OK или MISS для каждого инструмента. Сравни вручную: следующий шаг показывает список установки целиком, а не только позиции MISS.",
-      "builder.install.t":"2. Экспериментальная ручная проверка установки: список целиком","builder.install.b":"Экспериментально. Это не автоустановка и не только недостающие инструменты: команда ставит весь показанный список целиком. Сверь каждую позицию с результатом шага 1, убери ненужное и сам подтверждай каждое системное изменение.",
+      "builder.check.note":"Ты увидишь OK, MISS или STUB для каждого инструмента. Вставь результат в чек-лист готовности. Следующий шаг ставит только позиции MISS или STUB.",
+      "builder.install.t":"2. Поставь только недостающие инструменты","builder.install.b":"Сначала выполни проверку в шаге 1. Этот шаг ставит только позиции MISS или STUB и спрашивает подтверждение там, где пакетный менеджер это позволяет. Проверяй каждую команду и подтверждай системные изменения сам.",
       "builder.install.note":"После установки закрой и снова открой терминал, чтобы PATH обновился. Если нужен установщик, скачай его вручную с официального сайта и перед запуском проверь издателя и контрольную сумму или подпись, если они опубликованы.",
       "builder.install.macos.note":"Если Homebrew не установлен, не передавай удалённый скрипт в оболочку по конвейеру. Скачай официальный установщик вручную, прочитай его, проверь источник и контрольную сумму или подпись, если они опубликованы, и запускай только после собственной проверки.",
-      "builder.gen.t":"3. Сгенерируй конфиг Ollama фиксированного режима","builder.gen.b":"По факту здесь выбирается один фиксированный режим по грубым порогам RAM и VRAM; он не строится индивидуально по профилю и не доказывает режим на твоей машине. Ночной qwen-night является только локальной моделью: публичной загрузки нет, сборки для неё в пакете нет.",
+      "builder.gen.t":"3. Сгенерируй конфиг Ollama по профилю","builder.gen.b":"Контур модели берётся из графа профиля там, где это честно возможно. Контекст и num_gpu являются preset оценками по RAM и VRAM, помечены как preset, пока бенчмарк их не измерит. Night qwen-night только локальная модель: публичной загрузки нет и сборки для неё в пакете нет.",
       'builder.gen.btn':'Сгенерировать конфиг','builder.gen.empty':'Сначала загрузи профиль — конфиг появится здесь.',
       'builder.mobile.t':'Мобильные устройства (Android / iOS)',"builder.mobile.b":"Телефоны и планшеты являются только экспериментальными будущими кандидатами <strong>Sentinel</strong>: не допущены и не доказаны. Установка локальной LLM на мобильном устройстве не проверена и здесь не обещается.",
       "builder.mobile.note":"Экспериментальная мобильная заметка. Считай мобильное устройство только кандидатом Sentinel, допуск только через proven_by. Команда установки для мобильных не предлагается, пока она не проверена на реальных устройствах.",
       'readiness.eyebrow':'Фаза 1 · Готовность','readiness.title':'Готов ли твой компьютер к LLM+ контуру?',
-      'readiness.lead':'Перед установкой LiteLLM, Ollama, Graphify и ночного воркера проверь, что машина соответствует требованиям: RAM, VRAM, AVX2, Python, Ollama, Git, Node, curl, свободное место на диске. Чек-лист обновляется автоматически после загрузки профиля.',
+      "readiness.lead":"Перед установкой LiteLLM, Ollama, Graphify и ночного worker проверь, что машина отвечает требованиям: RAM, VRAM, AVX2, Python, Ollama, Git, Node, curl.exe, свободное место на диске. Железо обновляется после загрузки профиля; софт обновляется, когда вставишь результат команды проверки ниже.",
       'readiness.hw.t':'Железо (из профиля)','readiness.sw.t':'Софт (запусти команду проверки)',
       'readiness.copy':'⧉ Копировать команду проверки','readiness.gotoBuilder':'→ Перейти в Builder',
       'matrix.title':'Честная минимальная достаточная конфигурация',
@@ -5232,7 +5602,7 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "arch.title":"Сеть начинается с доказанного локального контура",
       "arch.lead":"Maximons не обещает рой до доказательства на одном компьютере. Сначала измерение железа, затем локальный контур, затем домашняя сеть, доверенный круг и только потом открытый рой.",
       "arch.c1.t":"Локальный контур",
-      "arch.c1.b":"Старый компьютер сначала должен доказать, что он может работать сам. Probe измеряет железо. Builder собирает минимальную достаточную конфигурацию. Autonomy Test проверяет скорость, память, качество и fallback. Без этого нет роли в сети.",
+      "arch.c1.b":"Старый компьютер сначала должен доказать, что может работать сам. Probe измеряет железо. Builder берёт контур модели из профиля там, где это честно возможно, и помечает контекст и num_gpu как preset оценки. Autonomy Test проверяет скорость, память, качество и fallback. Без этого сетевой роли нет.",
       "arch.c2.t":"Домашняя сеть",
       "arch.c2.b":"Две машины владельца обмениваются атомарными задачами по локальной сети. Слабый узел может быть координатором, поиском и проверкой. Сильный узел берёт генерацию и анализ. Задача имеет контракт, срок и тест.",
       "arch.c3.t":"Доверенный круг",
@@ -5256,7 +5626,7 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       'roadmap.eyebrow':'Дорожная карта',"roadmap.title":"Пять фаз: Measure, Prove, Connect","roadmap.lead":"Измерить железо, доказать автономность одного узла, затем соединять домашние и доверенные узлы. Подробные фазы от 0 до 4 ниже.",
       'roadmap.now':'Сейчас','roadmap.next':'Следующая','roadmap.proof':'Доказательство','roadmap.auto':'Автономность','roadmap.net':'Сеть',
       'roadmap.p0.num':'Фаза 0','roadmap.p0.body':'Профиль железа, Capability Matrix и проверка прогноза на трёх компьютерах.','roadmap.p0.cta':'→ Построить граф',
-      'roadmap.p1.num':'Фаза 1',"roadmap.p1.body":"Проверка готовности, ручной просмотр экспериментального списка установки целиком, затем фиксированные режимы Builder. Это не конфигурация по профилю и не автоустановка только недостающего.",'roadmap.p1.cta':'→ Проверить готовность',
+      'roadmap.p1.num':'Фаза 1',"roadmap.p1.body":"Проверь готовность, поставь только инструменты MISS или STUB после подтверждения, затем сгенерируй конфиг Builder по контуру профиля с preset оценками контекста и num_gpu.",'roadmap.p1.cta':'→ Проверить готовность',
       'roadmap.p2.num':'Фаза 2',"roadmap.p2.body":"Планируются двенадцать атомарных задач с измерением скорости, качества, fallback и офлайн работы. Офлайн автономность ещё не доказана: в quality прогоне стенда 9 из 12 задач сделал облачный Groq.",
       'roadmap.p3.num':'Фаза 3','roadmap.p3.body':'Локальный RAG, реестр моделей, ночная ветка, утренний отчёт и безопасный merge.',
       'roadmap.p4.num':'Фаза 4','roadmap.p4.body':'Подписанные графы, peer to peer обмен атомарными задачами и репутация по проверенным результатам.',
@@ -5287,14 +5657,14 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       'dev.dl.v1':'↓ Probe 0.1.1 easy start ZIP (оригинал)','dev.dl.v2':'↓ probe v0.2 experimental (улучшенный)','dev.dl.show':'Показать оба скрипта',
       'faq.eyebrow':'Частые вопросы','faq.title':'Что нужно знать перед запуском',
       'faq.q1.q':'Нужна ли регистрация?','faq.q1.a':'Нет. Probe скачивается без аккаунта, профиль обрабатывается в браузере, а граф сохраняется файлом. Google документ является только необязательным публичным паспортом.',
-      'faq.q2.q':'Что probe отправляет в интернет?','faq.q2.a':'Ничего. Он создаёт локальные файлы hardware_profile.json и hardware_report.md. В профиль не попадают серийные номера, имя пользователя, MAC адреса и пути документов.',
+      'faq.q2.q':'Что probe отправляет в интернет?',"faq.q2.a":"Ничего. Он создаёт локальные файлы hardware_profile.json и hardware_report.md. В профиле probe 0.1.1 нет личных идентификаторов: нет серийных номеров, имени пользователя, MAC адресов и путей документов. Он всё равно описывает твою машину, поэтому публикуй его только если согласен с этим. Не публикуй профиль v0.2 и профили других людей: в них могут быть сведения о машине.",
       'faq.q3.q':'Какие ОС поддерживаются?',"faq.q3.a":"Проверенный путь с запуском двойным щелчком это Windows, а probe 0.1.1 проверен только на XPS 15 9570. Ветки macOS, Linux и мобильных устройств экспериментальные кандидаты до тестов на реальном железе. На мобильном устройстве узел только кандидат Sentinel, не допущен и не доказан.",
       'faq.q4.q':'Что такое Maximon?',"faq.q4.a":"Maximon — это старый компьютер с измеренным графом возможностей и ролями-кандидатами. Железо даёт оценку, а не допуск: Sentinel и Verifier на 3B или слабом CPU не допущены и не доказаны, а любая роль допускается только через proven_by.",
       'faq.q5.q':'Почему оценка предварительная?',"faq.q5.a":"Железо показывает оценку потолка, но не доказывает качество и не допускает роль. Бенчмарки на Lenovo и третьем компьютере ещё pending. Настоящий граф должен обновляться после benchmark и Autonomy Test, с допуском, записанным в proven_by.",
       "faq.q6.q":"Что сделать перед первым запуском?",
       "faq.q6.a":"Подключи компьютер к питанию, закрой тяжёлые программы и браузер, освободи место на диске для probe и будущих моделей. Запусти Windows архив с лёгким стартом двойным щелчком по run_probe.bat. Первый профиль это измерение, а не обещание автономности.",
       "faq.q7.q":"Что происходит после профиля?",
-      "faq.q7.a":"Сайт строит по профилю предварительный граф кандидатов; эта оценка не доказательство. Затем чистый microbenchmark измеряет скорость и память. Builder затем предлагает фиксированные режимы по грубым порогам, а не конфигурацию, построенную индивидуально по профилю.",
+      "faq.q7.a":"Сайт строит по профилю предварительный граф кандидатов; эта оценка не доказательство. Затем чистый микробенчмарк измеряет скорость и память. Builder затем берёт контур модели из профиля там, где это честно возможно, и помечает контекст и num_gpu как preset оценки.",
       "faq.q8.q":"Когда мой компьютер присоединяется к сети?",
       "faq.q8.a":"Не при первом запуске. Этап 1 доказывает один локальный узел. Этап 2 соединяет машины одного владельца дома. Этап 3 это доверенный круг знакомых узлов. Открытый рой появляется позже и никогда не получает личные задачи.",
       "faq.q9.q":"Какую работу узел делает до открытого роя?",
@@ -5302,7 +5672,7 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "faq.q10.q":"Как зарабатываются кредиты и репутация?",
       "faq.q10.a":"Кредиты платятся только за валидный результат, принятый тестами, источниками, повторением или допущенным verifier на другом ресурсе. Ночной приём без сети без этого уходит в ручную очередь. Заявленная мощность без proven_by ничего не зарабатывает.",
       "faq.q11.q":"Какие данные могут покинуть мой компьютер?",
-      "faq.q11.a":"Профиль probe локальный и не содержит серийных номеров, имени пользователя, MAC адресов и путей документов. Личные задачи остаются локальными. Задачи доверенного круга уходят только знакомым подписанным узлам. Задачи открытого роя должны быть безопасны для показа чужому компьютеру.",
+      "faq.q11.a":"Профиль probe 0.1.1 локальный и не содержит личных идентификаторов: нет серийных номеров, имени пользователя, MAC адресов и путей документов. Он всё равно описывает твою машину. В профиле v0.2 и профилях других людей могут быть сведения о машине: не публикуй их. Личные задачи остаются локально. Задачи доверенного круга идут только известным подписанным узлам. Задачи открытого роя должны быть безопасны для показа другому компьютеру.",
       "faq.q12.q":"Что если мой компьютер очень слабый?",
       "faq.q12.a":"Слабый CPU компьютер может быть кандидатом Sentinel, координатора, холодного хранилища или маленького ночного batch, но Sentinel и Verifier на 3B или слабом CPU не допущены и не доказаны. Допуск только через proven_by; ночной приём без сети требует допущенного verifier на другом ресурсе или ручной очереди.",
       'footer.lead':'Минимальная достаточная конфигурация. Честный граф. Офлайн прежде всего. Проверенный путь Windows, остальные системы экспериментальные.',
@@ -5406,17 +5776,52 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "role.NightBatch":"Ночной batch является кандидатом. Приём без сети только допущенным verifier на другом ресурсе или через ручную очередь; завершённый ночной прогон не является самоприёмом.",
       'role.Coordinator':'Координация других узлов и ролей: раздача атомарных задач, проверка результатов.',
       'role.mainDesc':'Основной профиль. Контур: <strong>{contour}</strong>. Роли: <strong>{roles}</strong>.',
-      'role.unknown':'Роль узла.'
+      'role.unknown':'Роль узла.',
+      "hero.shaNote":"SHA256 ловит повреждённую загрузку и несовпадение с опубликованным хешем. Он не доказывает, что сам сайт не подменили, потому что подменённый сайт может опубликовать совпадающий хеш. Подпись или attestation следующий шаг и пока не готовы.",
+      "profile.privacy":"В профиле probe 0.1.1 нет личных идентификаторов: нет серийных номеров, имени пользователя, MAC адресов и путей документов. Он всё равно описывает твою машину. В профиле v0.2 и профилях других людей могут быть сведения о машине: не публикуй их.",
+      "metric.storage":"Накопитель",
+      "metric.power":"Питание",
+      "metric.runtimes":"Runtimes",
+      "metric.acPower":"сеть AC",
+      "metric.battery":"батарея",
+      "metric.free":"свободно",
+      "readiness.pasteLabel":"Вставь результат команды проверки",
+      "readiness.apply":"Применить результат к чек-листу",
+      "readiness.swApplied":"Чек-лист обновлён по вставленному результату: OK {ok}, MISS {miss}, STUB {stub}. Ставь только позиции MISS или STUB.",
+      "readiness.swNoLines":"Строк OK, MISS или STUB не найдено. Вставь полный результат команды проверки и нажми «Применить» ещё раз.",
+      "readiness.statusOk":"установлено",
+      "readiness.statusMiss":"нет",
+      "readiness.statusStub":"STUB",
+      "agent.t":"Установка через ИИ агента: привязанный релиз v0.1.1",
+      "agent.b":"Дай агенту привязанный тег и этот точный список команд, а не плавающую ветку. Агент должен остановиться, если тег или хеш не совпадает.",
+      "agent.s1":"Прочитай README.md и заметки релиза v0.1.1 до любых изменений.",
+      "agent.s2":"Сначала выполни команду проверки и покажи строки OK, MISS и STUB.",
+      "agent.s3":"Ставь только позиции MISS или STUB и только после моего явного подтверждения.",
+      "agent.s4":"Не передавай удалённый скрипт в оболочку по конвейеру и не используй флаги подтверждения без участия человека.",
+      "agent.s5":"Проверь SHA256 easy-start ZIP по сайту, зная, что SHA256 ловит повреждение, а не подмену сайта. Подпись или attestation следующий шаг и пока не готовы.",
+      "agent.s6":"Остановись и сообщи, если тег, хеш или список команд не совпадает.",
+      "builder.cfg.profile":"Из профиля: {cpu} | платформа {platform} | RAM {ram} | VRAM {vram} | AVX2 {avx2} | свободно на накопителе {storage} | питание {power}",
+      "builder.cfg.model":"Контур модели из графа профиля: {model} ({placement}), предварительно до бенчмарка.",
+      "builder.cfg.preset":"Preset оценка, не измерено: num_ctx={ctx} num_gpu={gpu}. Проверь через ollama ps и бенчмарк.",
+      "builder.cfg.ollamaPresent":"Runtime Ollama в профиле: есть, версия {version}.",
+      "builder.cfg.ollamaMissing":"Runtime Ollama в профиле отсутствует или неизвестен: ставь только если проверка говорит MISS.",
+      "builder.cfg.avx2Warn":"AVX2 отсутствует или неизвестен: скорость локального вывода не доказана и может не запуститься.",
+      "builder.cfg.storageWarn":"Свободного места меньше 10 ГБ: проверь место для загрузки модели перед pull.",
+      "builder.cfg.powerWarn":"Машина на батарее: подключи питание AC перед бенчмарком или ночной работой.",
+      "builder.cfg.noConfig":"RAM и VRAM ниже честного локального контура LLM. Конфиг Ollama не генерируется.",
+      "builder.cfg.night":"Night qwen-night только локальная модель: публичной загрузки нет и сборки в этом пакете нет.",
+      "toast.swApplied":"Чек-лист софта обновлён",
+      "toast.swNoLines":"Строк OK, MISS или STUB не найдено"
     },
     es: {
-      "builder.fixed":"Modos fijos en realidad: Fast, Powerful y Night son opciones predefinidas, no se eligen desde tu perfil. Night usa solo qwen-night local; no hay descarga pública ni compilación suya en este paquete, así que la protección detiene Night cuando falta ese modelo local.",
-      "builder.install.official":"Para Ollama en Linux, no pases un script remoto a una shell por tubería. Descarga el instalador oficial manualmente desde el sitio oficial de Ollama, verifica el editor y la suma de control o firma cuando se publiquen, lee qué cambiará y ejecútalo solo tras tu propia revisión. El comando del gestor de paquetes anterior instala toda la lista mostrada, no solo lo que falta.",
+      "builder.fixed":"Límites honestos: el contorno del modelo viene del grafo del perfil donde es posible; el contexto y num_gpu son estimaciones preset, marcadas como preset, no medidas en tu máquina. Night usa solo qwen-night local; no hay descarga pública ni compilación suya en este paquete, así que la protección detiene Night cuando falta ese modelo local.",
+      "builder.install.official":"Para Ollama en Linux, no pases un script remoto a una shell por tubería. Descarga el instalador oficial manualmente desde el sitio oficial de Ollama, verifica el editor y la suma de control o firma cuando se publiquen, lee qué cambiará y ejecútalo solo tras tu propia revisión. El comando del gestor de paquetes anterior instala solo los elementos que faltan que encontró.",
       "matrix.admission":"Regla de admisión para cada fila: los roles candidatos no están admitidos ni probados por el hardware. Sentinel y Verifier en 3B o CPU débil siguen candidatos; admisión solo mediante proven_by. La aceptación nocturna sin red necesita un verifier admitido en otro recurso o una cola manual.",
       "matrix.role.sentinelCandidate":"Sentinel candidato, no admitido",
       "detail.status":"Estado: {status}. Admisión: {admission}. La estimación por hardware no es prueba; la admisión requiere proven_by. La aceptación nocturna sin red necesita un verifier admitido en otro recurso o una cola manual.",
       "stand.repos":"Repositorios: OlDom/maximons-autoprofiler es el repositorio público principal; ainsoosaar/maximons-autoprofiler es el repositorio compañero con el núcleo de trabajo.",
       "docs.repos":"Repositorios: OlDom/maximons-autoprofiler es el repositorio público principal y la fuente de este sitio y la versión. ainsoosaar/maximons-autoprofiler es el repositorio compañero con el núcleo de trabajo.",
-      "docs.hostHashWarn":"Advertencia, v0.2 experimental: host_hash usa una sal pública, así que no es anonimización. No publiques un perfil v0.2.",
+      "docs.hostHashWarn":"Advertencia, v0.2 experimental: host_hash usa una sal pública, así que no es anonimización. Un perfil v0.2 puede contener datos de la máquina: no lo publiques, y no publiques perfiles de otras personas.",
       "docs.v02Defects":"Lista corta de defectos v0.2: falta el Get-ComputerInfo anunciado; la propiedad de registro VRAM y elección de GPU, primera tarjeta nvidia-smi, heurística AVX2, sal pública de host_hash, semántica de CPU boost y verificación profile_sha256 necesitan correcciones y pruebas. iOS no se detecta, la VRAM de Linux no se mide y las ramas macOS y móvil no están probadas en hardware.",
       "colibri.admission":"Regla de admisión: Sentinel y Verifier aquí son solo candidatos en 3B o CPU débil, no admitidos ni probados. Admisión solo mediante proven_by. La aceptación nocturna sin red necesita un verifier admitido en otro recurso o una cola manual.",
       "colibri.sentinelCard":"Retrieval, filtrado y grafo de conocimiento solo como candidato; no admitido ni probado en 3B o CPU débil, admisión solo mediante proven_by.",
@@ -5813,7 +6218,7 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "readiness.candidate":"candidato",
       "readiness.freeDisk":"Espacio libre en disco",
       "readiness.empty":"Sube un perfil para ver la preparación del hardware.",
-      "readiness.swEmpty":"Copia el comando de verificación siguiente y ejecútalo en PowerShell.",
+      "readiness.swEmpty":"Copia el comando de revisión de abajo, ejecútalo en PowerShell, luego pega el resultado aquí y pulsa Aplicar.",
       "readiness.cpuCores":"Núcleos de CPU",
       "readiness.platform":"Plataforma",
       "builder.noProfile":"No hay perfil cargado. Sube primero hardware_profile.json.",
@@ -5915,22 +6320,22 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "packs.limits":"Límites honestos de nuestra comprobación del stack abierto: OpenTag no es un enrutador de tareas y no está en los paquetes; la clasificación la hace nuestro smart-auto en un modelo local pequeño. OpenHands no es opción por defecto para una tarjeta de 4 GB VRAM o un nodo solo CPU. Las herramientas de datos research son en línea y pagadas, con presupuesto, no offline-first.",
       "packs.note":"La ruta verificada hoy es la sonda de Windows 0.1.1 con inicio de doble clic; la sonda v0.2 y otros sistemas son experimentales. Las aplicaciones de los paquetes aún son experimentales en hardware antiguo: comprobamos cada una en su fuente primaria, su licencia y sus requisitos, y no prometemos velocidad ni autonomía antes de nuestra propia medición. Un nodo débil recibe con honestidad roles ligeros, no la promesa de un modelo grande.",
       'gdoc.summary':'▸ Pasaporte público opcional (documento de Google)',
-      'gdoc.warn':'<strong>Precaución:</strong> un documento compartido por enlace es visible para cualquiera que tenga la dirección. No publiques datos personales ni secretos.',
-      'gdoc.intro':'No necesitas un Gmail nuevo. Si quieres un pasaporte público del nodo, crea tú mismo un documento de Google, pega allí el JSON copiado e indica el enlace abajo.',
+      "gdoc.warn":"<strong>Cuidado:</strong> un documento compartido por enlace es visible para cualquiera que tenga la dirección. Probe 0.1.1 no tiene identificadores personales, pero el grafo aun así describe tu máquina. No publiques un perfil v0.2, perfiles de otras personas, datos personales ni secretos.",
+      "gdoc.intro":"No hace falta un Gmail nuevo. Si quieres un pasaporte público del nodo, crea tú un documento de Google, pega allí el JSON copiado e introduce el enlace abajo. Solo se aceptan enlaces https en docs.google.com o drive.google.com.",
       'gdoc.add':'Añadir enlace al grafo','gdoc.open':'Abrir documento',
-      'builder.eyebrow':'Fase 1 · Constructor',"builder.title":"Verifica tu sistema, revisa herramientas manualmente, genera una configuración de modo fijo",
-      "builder.lead":"Builder en realidad usa modos fijos predefinidos y umbrales gruesos de hardware, no una configuración construida individualmente desde tu perfil. Los pasos de instalación son una revisión manual experimental: la lista mostrada se instala completa, no solo lo que falta. Revisa cada comando y confirma tú mismo los cambios del sistema. Las rutas fuera de Windows son experimentales hasta probarse en hardware real.",
+      'builder.eyebrow':'Fase 1 · Constructor',"builder.title":"Revisa tu sistema, instala solo lo que falta, genera una configuración desde el perfil",
+      "builder.lead":"Builder toma el contorno del modelo de tu perfil donde eso es honestamente posible. El contexto y num_gpu son estimaciones preset desde RAM y VRAM hasta que un benchmark los mida. La instalación primero revisa qué falta e instala solo elementos MISS o STUB, tras tu confirmación. Las rutas no Windows son experimentales hasta probarse en hardware real.",
       'builder.check.t':'1. Verifica las herramientas instaladas','builder.check.b':'Ejecuta estos comandos en tu terminal para ver qué ya está instalado. Copia el bloque de abajo y pégalo en tu terminal.',
-      "builder.check.note":"Verás OK o MISS para cada herramienta. Compara manualmente: el paso siguiente muestra la lista completa de instalación, no solo los elementos MISS.",
-      "builder.install.t":"2. Revisión manual experimental de instalación: lista completa","builder.install.b":"Experimental. No es instalación automática ni solo las herramientas faltantes: el comando instala toda la lista mostrada. Compara cada elemento con el resultado del paso 1, quita lo que no necesites y confirma tú mismo cada cambio del sistema.",
+      "builder.check.note":"Verás OK, MISS o STUB para cada herramienta. Pega el resultado en la lista de preparación. El paso siguiente instala solo elementos MISS o STUB.",
+      "builder.install.t":"2. Instala solo las herramientas que faltan","builder.install.b":"Primero ejecuta la revisión del paso 1. Este paso instala solo elementos MISS o STUB y pide confirmación donde el gestor de paquetes lo permite. Revisa cada comando y confirma tú los cambios del sistema.",
       "builder.install.note":"Después de instalar, cierra y vuelve a abrir tu terminal para que PATH se actualice. Si hace falta un instalador, descárgalo manualmente desde el sitio oficial y verifica el editor y la suma de control o firma cuando se publiquen antes de ejecutarlo.",
       "builder.install.macos.note":"Si Homebrew no está instalado, no pases un script remoto a una shell por tubería. Descarga el instalador oficial manualmente, léelo, verifica su fuente y suma de control o firma cuando se publiquen, y ejecútalo solo tras tu propia revisión.",
-      "builder.gen.t":"3. Genera una configuración Ollama de modo fijo","builder.gen.b":"En realidad esto elige un modo fijo por umbrales gruesos de RAM y VRAM; no se construye individualmente desde tu perfil ni prueba el modo en tu máquina. El nocturno qwen-night es solo un modelo local: no hay descarga pública ni compilación suya en el paquete.",
+      "builder.gen.t":"3. Genera una configuración de Ollama desde el perfil","builder.gen.b":"El contorno del modelo se toma del grafo del perfil donde es honestamente posible. El contexto y num_gpu son estimaciones preset desde RAM y VRAM, marcadas como preset hasta que un benchmark los mida. Night qwen-night es solo un modelo local: no hay descarga pública ni compilación suya en el paquete.",
       'builder.gen.btn':'Generar configuración','builder.gen.empty':'Sube un perfil primero — la configuración aparecerá aquí.',
       'builder.mobile.t':'Dispositivos móviles (Android / iOS)',"builder.mobile.b":"Teléfonos y tabletas son solo futuros candidatos experimentales <strong>Sentinel</strong>: no admitidos ni probados. La instalación de LLM local en móvil no está verificada ni se promete aquí.",
       "builder.mobile.note":"Nota móvil experimental. Trata el móvil solo como candidato Sentinel, con admisión solo mediante proven_by. No se ofrece comando de instalación móvil hasta probarlo en dispositivos reales.",
       'readiness.eyebrow':'Fase 1 · Preparación','readiness.title':'¿Está tu computadora lista para el contorno LLM+?',
-      'readiness.lead':'Antes de instalar LiteLLM, Ollama, Graphify y el worker nocturno, verifica que la máquina cumpla los requisitos: RAM, VRAM, AVX2, Python, Ollama, Git, Node, curl, espacio libre en disco. La lista se actualiza automáticamente al subir un perfil.',
+      "readiness.lead":"Antes de instalar LiteLLM, Ollama, Graphify y el worker nocturno, revisa que la máquina cumple los requisitos: RAM, VRAM, AVX2, Python, Ollama, Git, Node, curl.exe, espacio libre en disco. El hardware se actualiza al subir un perfil; el software se actualiza cuando pegas abajo el resultado del comando de revisión.",
       'readiness.hw.t':'Hardware (del perfil)','readiness.sw.t':'Software (ejecuta el comando de verificación)',
       'readiness.copy':'⧉ Copiar comando de verificación','readiness.gotoBuilder':'→ Ir al Builder',
       'matrix.title':'Configuración mínima suficiente honesta',
@@ -5955,7 +6360,7 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "arch.title":"La red empieza con un contorno local probado",
       "arch.lead":"Maximons no promete un enjambre antes de probarlo en un ordenador. Primero medición del hardware, luego contorno local, luego red doméstica, círculo de confianza y solo después enjambre abierto.",
       "arch.c1.t":"Contorno local",
-      "arch.c1.b":"Un ordenador viejo primero debe probar que puede trabajar solo. Probe mide el hardware. Builder monta la configuración mínima suficiente. Autonomy Test comprueba velocidad, memoria, calidad y fallback. Sin eso no hay rol en la red.",
+      "arch.c1.b":"Un ordenador viejo primero debe probar que puede trabajar solo. Probe mide el hardware. Builder toma el contorno del modelo del perfil donde es honestamente posible y marca el contexto y num_gpu como estimaciones preset. Autonomy Test revisa velocidad, memoria, calidad y fallback. Sin eso no hay rol en la red.",
       "arch.c2.t":"Red doméstica",
       "arch.c2.b":"Dos máquinas del mismo dueño intercambian tareas atómicas por la red local. Un nodo débil puede coordinar, buscar y validar. Un nodo más fuerte toma generación y análisis. Cada tarea tiene contrato, plazo y prueba.",
       "arch.c3.t":"Círculo de confianza",
@@ -5979,7 +6384,7 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       'roadmap.eyebrow':'Hoja de ruta',"roadmap.title":"Cinco fases: Measure, Prove, Connect","roadmap.lead":"Medir el hardware, probar la autonomía en un nodo y luego conectar nodos domésticos y de confianza. Las fases detalladas 0 a 4 están abajo.",
       'roadmap.now':'Ahora','roadmap.next':'Siguiente','roadmap.proof':'Prueba','roadmap.auto':'Autonomía','roadmap.net':'Red',
       'roadmap.p0.num':'Fase 0','roadmap.p0.body':'Perfil de hardware, Capability Matrix y validación del pronóstico en tres computadoras.','roadmap.p0.cta':'→ Construir grafo',
-      'roadmap.p1.num':'Fase 1',"roadmap.p1.body":"Verificar preparación, revisar manualmente la lista experimental completa de instalación y usar modos fijos de Builder. No es una configuración construida desde el perfil ni instalación automática solo de lo que falta.",'roadmap.p1.cta':'→ Verificar preparación',
+      'roadmap.p1.num':'Fase 1',"roadmap.p1.body":"Revisa la preparación, instala solo herramientas MISS o STUB tras confirmación, luego genera una configuración de Builder desde el contorno del perfil con estimaciones preset de contexto y num_gpu.",'roadmap.p1.cta':'→ Verificar preparación',
       'roadmap.p2.num':'Fase 2',"roadmap.p2.body":"Doce tareas atómicas planificadas midiendo velocidad, calidad, fallback y trabajo sin red. La autonomía sin red aún no está probada: en la ejecución quality del stand, 9 de 12 tareas las hizo Groq en la nube.",
       'roadmap.p3.num':'Fase 3','roadmap.p3.body':'RAG local, registro de modelos, rama nocturna, informe matutino y merge seguro.',
       'roadmap.p4.num':'Fase 4','roadmap.p4.body':'Grafos firmados, intercambio peer-to-peer de tareas atómicas y reputación por resultados verificados.',
@@ -6010,14 +6415,14 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       'dev.dl.v1':'↓ Probe 0.1.1 easy start ZIP (original)','dev.dl.v2':'↓ probe v0.2 experimental (mejorado)','dev.dl.show':'Mostrar ambos scripts',
       'faq.eyebrow':'FAQ','faq.title':'Qué saber antes de ejecutar',
       'faq.q1.q':'¿Se requiere registro?','faq.q1.a':'No. Probe se descarga sin cuenta, el perfil se procesa en el navegador y el grafo se guarda como archivo. Un documento de Google es solo un pasaporte público opcional.',
-      'faq.q2.q':'¿Qué envía probe a internet?','faq.q2.a':'Nada. Crea archivos locales hardware_profile.json y hardware_report.md. El perfil no contiene números de serie, nombre de usuario, direcciones MAC ni rutas de documentos.',
+      'faq.q2.q':'¿Qué envía probe a internet?',"faq.q2.a":"Nada. Crea archivos locales hardware_profile.json y hardware_report.md. El perfil de probe 0.1.1 no contiene identificadores personales: sin números de serie, nombre de usuario, direcciones MAC ni rutas de documentos. Aun así describe tu máquina, así que publícalo solo si lo aceptas. No publiques un perfil v0.2 ni perfiles de otras personas: pueden contener datos de la máquina.",
       'faq.q3.q':'¿Qué sistemas operativos son compatibles?',"faq.q3.a":"La ruta verificada con inicio por doble clic es Windows, y probe 0.1.1 está verificado solo en XPS 15 9570. Las ramas de macOS, Linux y móvil son candidatas experimentales hasta probarse en hardware real. En móvil el nodo es solo candidato Sentinel, no admitido ni probado.",
       'faq.q4.q':'¿Qué es un Maximon?',"faq.q4.a":"Un Maximon es una computadora antigua con un grafo de capacidades medido y roles candidatos. El hardware da una estimación, no admisión: Sentinel y Verifier en 3B o CPU débil no están admitidos ni probados, y cualquier rol se admite solo mediante proven_by.",
       'faq.q5.q':'¿Por qué la estimación es preliminar?',"faq.q5.a":"El hardware muestra una estimación del techo pero no prueba calidad ni admite un rol. Los benchmarks en Lenovo y un tercer ordenador siguen pendientes. Un grafo real debe actualizarse tras un benchmark y una prueba de autonomía, con la admisión registrada en proven_by.",
       "faq.q6.q":"¿Qué debo hacer antes de la primera ejecución?",
       "faq.q6.a":"Conecta el ordenador a la corriente, cierra programas pesados y el navegador, y libera espacio en disco para el probe y los modelos futuros. Ejecuta el archivo Windows de inicio fácil con doble clic en run_probe.bat. El primer perfil es una medición, no una promesa de autonomía.",
       "faq.q7.q":"¿Qué pasa después del perfil?",
-      "faq.q7.a":"El sitio construye desde el perfil un grafo preliminar de candidatos; esa estimación no es prueba. Luego un microbenchmark limpio mide velocidad y memoria. Builder ofrece después modos fijos por umbrales gruesos, no una configuración construida individualmente desde el perfil.",
+      "faq.q7.a":"El sitio construye desde el perfil un grafo preliminar de candidatos; esa estimación no es prueba. Luego un microbenchmark limpio mide velocidad y memoria. Builder toma después el contorno del modelo del perfil donde es honestamente posible y marca el contexto y num_gpu como estimaciones preset.",
       "faq.q8.q":"¿Cuándo se une mi ordenador a la red?",
       "faq.q8.a":"No en la primera ejecución. La etapa 1 prueba un nodo local. La etapa 2 conecta máquinas del mismo dueño en casa. La etapa 3 es un círculo de confianza de nodos conocidos. Un enjambre abierto llega después y nunca recibe tareas personales.",
       "faq.q9.q":"¿Qué trabajo hace un nodo antes del enjambre abierto?",
@@ -6025,7 +6430,7 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "faq.q10.q":"¿Cómo se ganan créditos y reputación?",
       "faq.q10.a":"Los créditos se pagan solo por un resultado válido aceptado por pruebas, fuentes, replicación o un verifier admitido en otro recurso. La aceptación nocturna sin red sin eso va a una cola manual. La potencia declarada sin proven_by no gana nada.",
       "faq.q11.q":"¿Qué datos pueden salir de mi ordenador?",
-      "faq.q11.a":"El perfil del probe es local y no contiene números de serie, nombre de usuario, direcciones MAC ni rutas de documentos. Las tareas personales quedan locales. Las tareas del círculo de confianza van solo a nodos conocidos firmados. Las tareas del enjambre abierto deben ser seguras para mostrarlas a otro ordenador.",
+      "faq.q11.a":"El perfil de probe 0.1.1 es local y no contiene identificadores personales: sin números de serie, nombre de usuario, direcciones MAC ni rutas de documentos. Aun así describe tu máquina. Un perfil v0.2 y los perfiles de otras personas pueden contener datos de la máquina: no los publiques. Las tareas personales quedan locales. Las tareas del círculo de confianza van solo a nodos firmados conocidos. Las tareas del enjambre abierto deben ser seguras para mostrar a otro ordenador.",
       "faq.q12.q":"¿Y si mi ordenador es muy débil?",
       "faq.q12.a":"Un ordenador CPU débil puede ser candidato Sentinel, coordinador, almacenamiento frío o lote nocturno pequeño, pero Sentinel y Verifier en 3B o CPU débil no están admitidos ni probados. Admisión solo mediante proven_by; la aceptación nocturna sin red necesita un verifier admitido en otro recurso o una cola manual.",
       'footer.lead':'Configuración mínima suficiente. Grafo honesto. Offline primero. Ruta Windows verificada, otros sistemas experimentales.',
@@ -6129,7 +6534,42 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "role.NightBatch":"El lote nocturno es candidato. Aceptación sin red solo por un verifier admitido en otro recurso o mediante cola manual; una ejecución nocturna terminada no se acepta a sí misma.",
       'role.Coordinator':'Coordina otros nodos y roles: despacha tareas atómicas, verifica resultados.',
       'role.mainDesc':'Perfil principal. Contorno: <strong>{contour}</strong>. Roles: <strong>{roles}</strong>.',
-      'role.unknown':'Rol del nodo.'
+      'role.unknown':'Rol del nodo.',
+      "hero.shaNote":"SHA256 detecta una descarga dañada o que no coincide. No prueba que el sitio mismo no fue sustituido, porque un sitio sustituido podría publicar un hash coincidente. Una firma o attestation es el paso siguiente y aún no está lista.",
+      "profile.privacy":"El perfil de probe 0.1.1 no contiene identificadores personales: sin números de serie, nombre de usuario, direcciones MAC ni rutas de documentos. Aun así describe tu máquina. Un perfil v0.2 y los perfiles de otras personas pueden contener datos de la máquina: no los publiques.",
+      "metric.storage":"Almacenamiento",
+      "metric.power":"Energía",
+      "metric.runtimes":"Runtimes",
+      "metric.acPower":"corriente AC",
+      "metric.battery":"batería",
+      "metric.free":"libre",
+      "readiness.pasteLabel":"Pega el resultado del comando de revisión",
+      "readiness.apply":"Aplicar resultado a la lista",
+      "readiness.swApplied":"Lista actualizada desde tu resultado pegado: OK {ok}, MISS {miss}, STUB {stub}. Instala solo elementos MISS o STUB.",
+      "readiness.swNoLines":"No se encontraron líneas OK, MISS o STUB. Pega el resultado completo del comando de revisión y pulsa Aplicar otra vez.",
+      "readiness.statusOk":"instalado",
+      "readiness.statusMiss":"falta",
+      "readiness.statusStub":"STUB",
+      "agent.t":"Instalación con un agente de IA: versión fijada v0.1.1",
+      "agent.b":"Dale al agente la etiqueta fijada y esta lista exacta de comandos, no una rama flotante. El agente debe detenerse si la etiqueta o el hash no coincide.",
+      "agent.s1":"Lee README.md y las notas de la versión v0.1.1 antes de cambiar nada.",
+      "agent.s2":"Ejecuta primero el comando de revisión y muestra las líneas OK, MISS y STUB.",
+      "agent.s3":"Instala solo elementos MISS o STUB, y solo tras mi confirmación explícita.",
+      "agent.s4":"No pases un script remoto a una shell por tubería y no uses banderas de confirmación sin supervisión.",
+      "agent.s5":"Verifica el SHA256 del ZIP easy-start contra el sitio, sabiendo que SHA256 detecta daño, no un sitio sustituido. La firma o attestation es un paso siguiente, aún no lista.",
+      "agent.s6":"Detente e informa si la etiqueta, el hash o la lista de comandos no coincide.",
+      "builder.cfg.profile":"Desde el perfil: {cpu} | plataforma {platform} | RAM {ram} | VRAM {vram} | AVX2 {avx2} | almacenamiento libre {storage} | energía {power}",
+      "builder.cfg.model":"Contorno del modelo desde el grafo del perfil: {model} ({placement}), preliminar hasta el benchmark.",
+      "builder.cfg.preset":"Estimación preset, no medida: num_ctx={ctx} num_gpu={gpu}. Verifica con ollama ps y un benchmark.",
+      "builder.cfg.ollamaPresent":"Runtime Ollama en el perfil: presente, versión {version}.",
+      "builder.cfg.ollamaMissing":"El runtime Ollama falta o es desconocido en el perfil: instala solo si la revisión dice MISS.",
+      "builder.cfg.avx2Warn":"AVX2 está ausente o es desconocido: la velocidad de inferencia local no está probada y puede no arrancar.",
+      "builder.cfg.storageWarn":"El almacenamiento libre es menor de 10 GB: revisa el espacio para descargar el modelo antes del pull.",
+      "builder.cfg.powerWarn":"La máquina está con batería: conecta corriente AC antes del benchmark o el trabajo nocturno.",
+      "builder.cfg.noConfig":"RAM y VRAM están por debajo de un contorno LLM local honesto. No se genera configuración de Ollama.",
+      "builder.cfg.night":"Night qwen-night es solo local: no hay descarga pública ni compilación en este paquete.",
+      "toast.swApplied":"Lista de software actualizada",
+      "toast.swNoLines":"No se encontraron líneas OK, MISS o STUB"
     }
   };
 
@@ -6150,7 +6590,8 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
     savResult: null,
     selectedNode: null,
     selectedOs: 'windows',
-    builderResults: {}
+    builderResults: {},
+    softwareCheck: {}
   };
 
   /* ============================================================
@@ -6218,7 +6659,7 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
 
   function handleDownloadV1(ev) {
     if (ev) ev.preventDefault();
-    window.open('https://github.com/OlDom/maximons-autoprofiler/raw/main/probe/llmplus-autoprofiler-probe-easy-start.zip', '_blank', 'noopener');
+    window.open('https://github.com/OlDom/maximons-autoprofiler/raw/v0.1.1/probe/llmplus-autoprofiler-probe-easy-start.zip', '_blank', 'noopener');
     showToast('Probe 0.1.1 easy start ZIP');
   }
   function handleDownloadV2(ev) {
@@ -6452,16 +6893,16 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
     parts.push('<g class="graph-node selected" data-node="node" tabindex="0">');
     parts.push('<circle cx="' + cx + '" cy="' + cy + '" r="46"/>');
     parts.push('<text class="graph-main-label" x="' + cx + '" y="' + (cy-4) + '" font-size="12">NODE</text>');
-    parts.push('<text x="' + cx + '" y="' + (cy+12) + '" font-size="10">' + ((graph.autonomy && graph.autonomy.level) || 'talk_only') + '</text>');
+    parts.push('<text x="' + cx + '" y="' + (cy+12) + '" font-size="10">' + escapeHtml((graph.autonomy && graph.autonomy.level) || 'talk_only') + '</text>');
     parts.push('</g>');
 
     for (var k = 0; k < n; k++) {
       var ang2 = (Math.PI*2*k/n) - Math.PI/2;
       var x2 = cx + Math.cos(ang2)*R;
       var y2 = cy + Math.sin(ang2)*R;
-      parts.push('<g class="graph-node" data-node="' + roles[k] + '" tabindex="0">');
+      parts.push('<g class="graph-node" data-node="' + escapeHtml(roles[k]) + '" tabindex="0">');
       parts.push('<circle cx="' + x2 + '" cy="' + y2 + '" r="30"/>');
-      parts.push('<text x="' + x2 + '" y="' + (y2+3) + '" font-size="10">' + (roles[k] === 'NightBatch' ? 'Night Batch' : roles[k]) + '</text>');
+      parts.push('<text x="' + x2 + '" y="' + (y2+3) + '" font-size="10">' + escapeHtml(roles[k] === 'NightBatch' ? 'Night Batch' : roles[k]) + '</text>');
       parts.push('</g>');
     }
 
@@ -6491,18 +6932,18 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       var roleNames = (state.graph.roles || []).map(function (r) { return typeof r === 'string' ? r : r.role; });
       var contour = (state.graph.models || []).map(function (m) { return m.model_class + ' ' + m.placement; }).join(', ');
       var desc = t('role.mainDesc')
-        .replace('{contour}', contour)
-        .replace('{roles}', roleNames.join(', '));
-      detail.innerHTML = '<div class="nd-title">' + t('detail.title') + '</div>' +
+        .replace('{contour}', escapeHtml(contour))
+        .replace('{roles}', escapeHtml(roleNames.join(', ')));
+      detail.innerHTML = '<div class="nd-title">' + escapeHtml(t('detail.title')) + '</div>' +
         '<div class="nd-body">' + desc + '</div>' +
-        '<div class="nd-limit">' + t('validator.honest') + '</div>';
+        '<div class="nd-limit">' + escapeHtml(t('validator.honest')) + '</div>';
     } else {
       var entry = ((state.graph && state.graph.roles) || []).filter(function (r) { return r && r.role === nodeName; })[0] || {};
       var statusText = t('detail.status')
-        .replace('{status}', entry.status || 'candidate_unverified')
-        .replace('{admission}', entry.admission || 'not_admitted');
-      detail.innerHTML = '<div class="nd-title">' + nodeName + '</div>' +
-        '<div class="nd-body">' + roleText + '</div>' +
+        .replace('{status}', escapeHtml(entry.status || 'candidate_unverified'))
+        .replace('{admission}', escapeHtml(entry.admission || 'not_admitted'));
+      detail.innerHTML = '<div class="nd-title">' + escapeHtml(nodeName) + '</div>' +
+        '<div class="nd-body">' + escapeHtml(roleText) + '</div>' +
         '<div class="nd-limit">' + statusText + '</div>';
     }
 
@@ -6510,7 +6951,7 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
     var backdrop = $('sheetBackdrop');
     if (sheet && backdrop && window.innerWidth <= 900) {
       $('sheetRole').textContent = nodeName;
-      $('sheetBody').innerHTML = nodeName === 'node' ? t('validator.honest') : roleText;
+      $('sheetBody').innerHTML = escapeHtml(nodeName === 'node' ? t('validator.honest') : roleText);
       var lim = $('sheetLimit');
       if (nodeName === 'node' && state.graph) {
         lim.style.display = 'block';
@@ -6541,7 +6982,17 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
     avx2: true,
     ram_channels: 2,
     vram_source: 'nvidia_nvml',
-    platform: 'windows'
+    platform: 'windows',
+    os: { family: 'windows', on_ac_power: true },
+    storage: [{ volume_label: 'system', media_type: 'sata_ssd', free_bytes: 102725222400, total_bytes: 494617489408 }],
+    installed_runtimes: [
+      { name: 'ollama', present: true, version: '0.40.22' },
+      { name: 'python', present: true, version: '3.13.3' },
+      { name: 'git', present: true, version: '2.53.0' },
+      { name: 'node', present: true, version: '24.14.0' },
+      { name: 'docker', present: true, version: '29.2.0' },
+      { name: 'wsl2', present: true, version: '2.6.3.0' }
+    ]
   };
   var DEMO_LENOVO_PROFILE = {
     cpu: { name: 'Lenovo CPU' },
@@ -6561,17 +7012,73 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
     var el = document.querySelector('[data-metric="' + name + '"]');
     if (!el) return;
     el.textContent = value;
-    el.classList.toggle('empty', value === '—');
+    el.title = value;
+    el.classList.toggle('empty', value === '—' || value === t('metric.unknown'));
+  }
+
+  function profileStorage(profile) {
+    if (!profile) return null;
+    if (typeof profile.storage_free_gb === 'number' || profile.storage_media_type) {
+      return { free_gb: profile.storage_free_gb, total_gb: profile.storage_total_gb, media_type: profile.storage_media_type };
+    }
+    if (Array.isArray(profile.storage) && profile.storage.length) {
+      var chosen = null;
+      profile.storage.forEach(function (item) {
+        if (item && item.volume_label === 'system' && !chosen) chosen = item;
+      });
+      chosen = chosen || profile.storage[0] || {};
+      return {
+        free_gb: typeof chosen.free_bytes === 'number' ? Math.round(chosen.free_bytes / 107374182.4) / 10 : chosen.free_gb,
+        total_gb: typeof chosen.total_bytes === 'number' ? Math.round(chosen.total_bytes / 107374182.4) / 10 : chosen.total_gb,
+        media_type: chosen.media_type || null
+      };
+    }
+    return null;
+  }
+
+  function profilePower(profile) {
+    if (!profile) return null;
+    if (typeof profile.on_ac_power === 'boolean') return profile.on_ac_power;
+    if (profile.os && typeof profile.os.on_ac_power === 'boolean') return profile.os.on_ac_power;
+    if (profile.power && typeof profile.power.on_ac_power === 'boolean') return profile.power.on_ac_power;
+    return null;
+  }
+
+  function profileRuntimes(profile) {
+    if (!profile || !Array.isArray(profile.installed_runtimes) || !profile.installed_runtimes.length) return null;
+    return profile.installed_runtimes;
   }
 
   function fillMetrics(profile) {
-    var platform = detectPlatform(profile);
-    setMetric('cpu', (profile.cpu && (profile.cpu.name || profile.cpu.model)) || '—');
-    setMetric('ram', profile.ram_gb ? profile.ram_gb + (state.lang === 'ru' ? ' ГБ' : ' GB') : '—');
-    setMetric('gpu', (profile.gpu && (profile.gpu.name || profile.gpu.model)) || '—');
-    setMetric('vram', profile.vram_gb ? profile.vram_gb + (state.lang === 'ru' ? ' ГБ' : ' GB') : '—');
-    setMetric('avx2', profile.avx2 === true ? t('metric.yes') : (profile.avx2 === false ? t('metric.no') : t('metric.unknown')));
+    var unit = state.lang === 'ru' ? ' ГБ' : ' GB';
+    var unknown = t('metric.unknown');
+    var platform = profile.platform || (profile.os && profile.os.family) || unknown;
+    setMetric('cpu', (profile.cpu && (profile.cpu.name || profile.cpu.model)) || unknown);
+    setMetric('ram', profile.ram_gb ? profile.ram_gb + unit : unknown);
+    setMetric('gpu', (profile.gpu && (profile.gpu.name || profile.gpu.model)) || unknown);
+    setMetric('vram', profile.vram_gb ? profile.vram_gb + unit : unknown);
+    setMetric('avx2', profile.avx2 === true ? t('metric.yes') : (profile.avx2 === false ? t('metric.no') : unknown));
     setMetric('platform', platform);
+    var storage = profileStorage(profile);
+    if (storage && (typeof storage.free_gb === 'number' || storage.media_type)) {
+      var storageText = [];
+      if (storage.media_type) storageText.push(String(storage.media_type));
+      if (typeof storage.free_gb === 'number') storageText.push(storage.free_gb + unit + ' ' + t('metric.free'));
+      if (typeof storage.total_gb === 'number') storageText.push('/ ' + storage.total_gb + unit);
+      setMetric('storage', storageText.join(' '));
+    } else {
+      setMetric('storage', unknown);
+    }
+    var onAc = profilePower(profile);
+    setMetric('power', onAc === true ? t('metric.acPower') : (onAc === false ? t('metric.battery') : unknown));
+    var runtimes = profileRuntimes(profile);
+    if (runtimes) {
+      var present = runtimes.filter(function (r) { return r && r.present === true && r.name; })
+        .map(function (r) { return r.name + (r.version ? ' ' + r.version : ''); });
+      setMetric('runtimes', present.length ? present.join(', ') : unknown);
+    } else {
+      setMetric('runtimes', unknown);
+    }
   }
 
   function setBadge(kind, text) {
@@ -6622,6 +7129,44 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
     });
   }
+
+  function isAllowedGoogleUrl(value) {
+    try {
+      var url = new URL(String(value || '').trim());
+      return url.protocol === 'https:' && !url.username && !url.password &&
+        (url.hostname === 'docs.google.com' || url.hostname === 'drive.google.com');
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function parseSoftwareCheckOutput(text) {
+    var out = {};
+    String(text || '').split(/\r?\n/).forEach(function (line) {
+      var m = line.match(/^\s*(OK|MISS|STUB)\s+([A-Za-z0-9_.-]+)\s*(.*)$/);
+      if (m) {
+        var tool = m[2].toLowerCase();
+        if (tool === 'node.js') tool = 'node';
+        if (tool === 'curl') tool = 'curl.exe';
+        out[tool] = { status: m[1].toLowerCase(), value: (m[3] || '').trim() };
+        return;
+      }
+      var ps = line.match(/^\s*PowerShell\s+(\d[^\s]*)/);
+      if (ps) { out.powershell = { status: 'ok', value: ps[1] }; return; }
+      var disk = line.match(/^\s*Disk C free:\s*([0-9]+(?:\.[0-9]+)?)\s*GB/);
+      if (disk) {
+        var freeGb = parseFloat(disk[1]);
+        out.disk = { status: freeGb >= 10 ? 'ok' : 'warn', value: disk[1] + ' GB' };
+      }
+    });
+    return out;
+  }
+
+  window.__MAXIMONS_TEST_HOOKS__ = {
+    escapeHtml: escapeHtml,
+    isAllowedGoogleUrl: isAllowedGoogleUrl,
+    parseSoftwareCheckOutput: parseSoftwareCheckOutput
+  };
 
   function validatorMessage(item) {
     var path = String((item && item.path) || '');
@@ -6676,7 +7221,7 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
     state.profile = null;
     state.graph = null;
     state.selectedNode = null;
-    ['cpu','ram','gpu','vram','avx2','platform'].forEach(function (name) { setMetric(name, '—'); });
+    ['cpu','ram','gpu','vram','avx2','platform','storage','power','runtimes'].forEach(function (name) { setMetric(name, '—'); });
     var svg = $('graphSvg'); if (svg) { svg.innerHTML = ''; svg.style.display = 'none'; }
     var empty = $('graphEmpty'); if (empty) empty.style.display = '';
     resetNodeDetail();
@@ -6716,8 +7261,14 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
     profile.gpu = hardware.gpu_model ? { name: hardware.gpu_model } : null;
     profile.vram_gb = hardware.vram_gb;
     profile.vram_source = hardware.vram_source;
+    profile.storage_free_gb = hardware.storage_free_gb;
+    profile.storage_total_gb = hardware.storage_total_gb;
+    profile.storage_media_type = hardware.storage_media_type;
+    profile.on_ac_power = hardware.on_ac_power;
+    profile.battery_present = hardware.battery_present;
+    if (hardware.installed_runtimes) profile.installed_runtimes = hardware.installed_runtimes;
     state.profile = profile;
-    if (rawProfile && typeof rawProfile.public_passport === 'string' && /^https:\/\/docs\.google\.com\//i.test(rawProfile.public_passport)) {
+    if (rawProfile && typeof rawProfile.public_passport === 'string' && isAllowedGoogleUrl(rawProfile.public_passport)) {
       state.publicPassport = rawProfile.public_passport;
       var gdocInput = $('gdocUrl');
       if (gdocInput) gdocInput.value = rawProfile.public_passport;
@@ -6845,7 +7396,7 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
     if (addBtn) addBtn.addEventListener('click', function () {
       var v = (input && input.value || '').trim();
       if (!v) { showToast(t('toast.noLink')); return; }
-      if (!/^https:\/\/docs\.google\.com\//i.test(v)) { showToast(t('toast.linkBad')); return; }
+      if (!isAllowedGoogleUrl(v)) { showToast(t('toast.linkBad')); return; }
       if (!state.graph) { showToast(t('toast.noLink')); return; }
       state.publicPassport = v;
       showToast(t('toast.linkAdded'));
@@ -6853,7 +7404,7 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
     if (openBtn) openBtn.addEventListener('click', function () {
       var v = (input && input.value || '').trim();
       if (!v) { showToast(t('toast.noLink')); return; }
-      if (!/^https:\/\/docs\.google\.com\//i.test(v)) { showToast(t('toast.linkBad')); return; }
+      if (!isAllowedGoogleUrl(v)) { showToast(t('toast.linkBad')); return; }
       window.open(v, '_blank', 'noopener');
     });
   }
@@ -6931,13 +7482,35 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
     }
     var ram = profile.ram_gb || 0;
     var vram = profile.vram_gb || 0;
-    var avx2 = !!profile.avx2;
-    var platform = detectPlatform(profile);
+    var avx2 = profile.avx2;
+    var platform = profile.platform || (profile.os && profile.os.family) || detectPlatform(profile);
+    var storage = profileStorage(profile);
+    var onAc = profilePower(profile);
+    var runtimes = profileRuntimes(profile);
+    var ollamaRuntime = null;
+    if (runtimes) {
+      runtimes.forEach(function (r) { if (r && r.name === 'ollama') ollamaRuntime = r; });
+    }
+    var graphModels = (state.graph && Array.isArray(state.graph.models)) ? state.graph.models : [];
     var lines = [];
 
     lines.push('# LLM+ AutoProfiler — Ollama config');
-    lines.push('# Generated for: ' + (profile.cpu && profile.cpu.name ? profile.cpu.name : 'unknown CPU'));
-    lines.push('# Platform: ' + platform + ' | RAM: ' + ram + ' GB | VRAM: ' + vram + ' GB | AVX2: ' + avx2);
+    lines.push('# ' + t('builder.cfg.profile')
+      .replace('{cpu}', (profile.cpu && profile.cpu.name) ? profile.cpu.name : t('metric.unknown'))
+      .replace('{platform}', platform)
+      .replace('{ram}', ram ? ram + ' GB' : t('metric.unknown'))
+      .replace('{vram}', vram ? vram + ' GB' : t('metric.unknown'))
+      .replace('{avx2}', avx2 === true ? t('metric.yes') : (avx2 === false ? t('metric.no') : t('metric.unknown')))
+      .replace('{storage}', storage && typeof storage.free_gb === 'number' ? storage.free_gb + ' GB' : t('metric.unknown'))
+      .replace('{power}', onAc === true ? t('metric.acPower') : (onAc === false ? t('metric.battery') : t('metric.unknown'))));
+    if (ollamaRuntime && ollamaRuntime.present === true) {
+      lines.push('# ' + t('builder.cfg.ollamaPresent').replace('{version}', ollamaRuntime.version || t('metric.unknown')));
+    } else if (runtimes) {
+      lines.push('# ' + t('builder.cfg.ollamaMissing'));
+    }
+    if (avx2 !== true) lines.push('# ' + t('builder.cfg.avx2Warn'));
+    if (storage && typeof storage.free_gb === 'number' && storage.free_gb < 10) lines.push('# ' + t('builder.cfg.storageWarn'));
+    if (onAc === false) lines.push('# ' + t('builder.cfg.powerWarn'));
     lines.push('');
 
     if (platform === 'android' || platform === 'ios' || platform === 'mobile') {
@@ -6946,53 +7519,47 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       lines.push('# No Ollama config is generated for mobile.');
       return lines.join('\n');
     }
-
-    if (vram >= 8 && ram >= 15) {
-      lines.push('# Contour: 3B, 7B, 8B and night batch');
-      lines.push('ollama pull qwen2.5:3b');
-      lines.push('ollama pull qwen2.5:7b');
-      lines.push('ollama pull qwen2.5:14b');
-      lines.push('');
-      lines.push('OLLAMA_NUM_GPU=99 OLLAMA_NUM_CTX=8192 ollama run qwen2.5:3b');
-      lines.push('OLLAMA_NUM_GPU=99 OLLAMA_NUM_CTX=8192 ollama run qwen2.5:7b');
-    } else if (vram >= 6 && ram >= 15) {
-      lines.push('# Contour: 3B, 7B and 8B verification');
-      lines.push('ollama pull qwen2.5:3b');
-      lines.push('ollama pull qwen2.5:7b');
-      lines.push('');
-      lines.push('OLLAMA_NUM_GPU=99 OLLAMA_NUM_CTX=8192 ollama run qwen2.5:3b');
-      lines.push('OLLAMA_NUM_GPU=28 OLLAMA_NUM_CTX=4096 ollama run qwen2.5:7b');
-    } else if (vram >= 4 && ram >= 15) {
-      lines.push('# Contour: 3B fast layer, 7B partial offload');
-      lines.push('ollama pull qwen2.5:3b');
-      lines.push('ollama pull qwen2.5:7b');
-      lines.push('');
-      lines.push('OLLAMA_NUM_GPU=99 OLLAMA_NUM_CTX=8192 ollama run qwen2.5:3b');
-      lines.push('OLLAMA_NUM_GPU=20 OLLAMA_NUM_CTX=4096 ollama run qwen2.5:7b');
-      lines.push('');
-      lines.push('# Night batch: 7B with smaller context, longer runs:');
-      lines.push('OLLAMA_NUM_GPU=20 OLLAMA_NUM_CTX=2048 OLLAMA_KEEP_ALIVE=30m ollama run qwen2.5:7b');
-    } else if (ram >= 12) {
-      lines.push('# Contour: 1.5B and 3B locally');
-      lines.push('ollama pull qwen2.5:1.5b');
-      lines.push('ollama pull qwen2.5:3b');
-      lines.push('');
-      lines.push('OLLAMA_NUM_GPU=0 OLLAMA_NUM_CTX=4096 ollama run qwen2.5:1.5b');
-      lines.push('OLLAMA_NUM_GPU=0 OLLAMA_NUM_CTX=4096 ollama run qwen2.5:3b');
-    } else {
-      lines.push('# Insufficient RAM for local LLM. Sentinel candidate only: not admitted, not proven.');
-      lines.push('# No Ollama config is generated.');
+    if (ram < 12 && vram < 4) {
+      lines.push('# ' + t('builder.cfg.noConfig'));
+      lines.push('# Sentinel candidate only: not admitted, not proven; admission only through proven_by.');
+      return lines.join('\n');
     }
 
+    // Model contour from the profile graph where honestly possible.
+    var primary = graphModels[0] || null;
+    var secondary = graphModels[1] || null;
+    var primaryModel = (primary && primary.example_model) || 'qwen2.5-coder:3b';
+    var secondaryModel = (secondary && secondary.example_model) || (ram >= 15 ? 'qwen2.5:7b' : null);
+    // Context and num_gpu are not in the profile: preset estimates from RAM/VRAM.
+    var primaryCtx = vram >= 4 ? 8192 : 4096;
+    var primaryGpu = vram >= 4 ? 99 : 0;
+    var secondaryCtx = 4096;
+    var secondaryGpu = vram >= 6 ? 28 : (vram >= 4 ? 20 : 0);
+
+    lines.push('# ' + t('builder.cfg.model')
+      .replace('{model}', primaryModel)
+      .replace('{placement}', (primary && primary.placement) || (vram >= 4 ? 'resident_interactive' : 'cpu_slow')));
+    lines.push('# ' + t('builder.cfg.preset')
+      .replace('{ctx}', primaryCtx).replace('{gpu}', primaryGpu));
+    lines.push('ollama pull ' + primaryModel);
+    if (secondaryModel && secondaryModel !== primaryModel) lines.push('ollama pull ' + secondaryModel);
     lines.push('');
-    lines.push('# Fixed preset chosen by coarse RAM/VRAM thresholds, not built individually from the profile.');
-    lines.push('# Night qwen-night is local only: no public download and no build in this package.');
+    lines.push('OLLAMA_NUM_GPU=' + primaryGpu + ' OLLAMA_NUM_CTX=' + primaryCtx + ' ollama run ' + primaryModel);
+    if (secondaryModel && secondaryModel !== primaryModel) {
+      lines.push('# ' + t('builder.cfg.preset')
+        .replace('{ctx}', secondaryCtx).replace('{gpu}', secondaryGpu));
+      lines.push('OLLAMA_NUM_GPU=' + secondaryGpu + ' OLLAMA_NUM_CTX=' + secondaryCtx + ' ollama run ' + secondaryModel);
+      lines.push('');
+      lines.push('# Night batch, preset estimate: num_ctx=2048 num_gpu=' + secondaryGpu);
+      lines.push('OLLAMA_NUM_GPU=' + secondaryGpu + ' OLLAMA_NUM_CTX=2048 OLLAMA_KEEP_ALIVE=30m ollama run ' + secondaryModel);
+    }
+    lines.push('');
+    lines.push('# ' + t('builder.cfg.night'));
     lines.push('# Notes:');
-    lines.push('# - OLLAMA_NUM_GPU=99 means "all layers on GPU".');
-    lines.push('# - OLLAMA_NUM_CTX is the context window in tokens.');
-    lines.push('# - On 4 GB VRAM, 7B needs partial offload: ~20 layers on GPU, rest in RAM.');
-    lines.push('# - After loading a profile, the graph axes Endurance/Decision are preliminary.');
-    lines.push('#   Real values come after Phase 2 Autonomy Test.');
+    lines.push('# - num_gpu=99 means "all layers on GPU" as a preset request, not a measured layer count.');
+    lines.push('# - num_ctx is the context window in tokens; the values above are preset estimates.');
+    lines.push('# - Verify with ollama ps and a benchmark on this machine before calling the contour proven.');
+    lines.push('# - Sentinel and Verifier on 3B or weak CPU stay candidate, not admitted and not proven.');
     return lines.join('\n');
   }
 
@@ -7065,13 +7632,64 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
     if (valEl) valEl.textContent = value;
     if (stEl) {
       stEl.className = 'rstatus ' + status;
-      stEl.innerHTML = '<span class="rdot"></span>' + (status === 'ok' ? t('readiness.candidate') : status === 'warn' ? t('readiness.caveat') : status === 'unknown' ? '—' : t('readiness.notYet'));
+      stEl.innerHTML = '<span class="rdot"></span>' + escapeHtml(status === 'ok' ? t('readiness.candidate') : status === 'warn' ? t('readiness.caveat') : status === 'stub' ? t('readiness.statusStub') : status === 'unknown' ? '—' : t('readiness.notYet'));
     }
   }
 
-  function renderReadiness(profile) {
+  function renderSoftwareCheck() {
+    var container = $('readinessSw');
+    if (!container) return;
+    container.querySelectorAll('.readiness-item[data-tool]').forEach(function (it) {
+      var tool = it.getAttribute('data-tool');
+      var entry = state.softwareCheck[tool];
+      var valEl = it.querySelector('.rval');
+      var stEl = it.querySelector('.rstatus');
+      if (!entry) {
+        if (valEl) valEl.textContent = '—';
+        if (stEl) { stEl.className = 'rstatus unknown'; stEl.innerHTML = '<span class="rdot"></span>—'; }
+        return;
+      }
+      if (valEl) valEl.textContent = entry.value || '—';
+      if (stEl) {
+        stEl.className = 'rstatus ' + entry.status;
+        var label = entry.status === 'ok' ? t('readiness.statusOk')
+          : entry.status === 'stub' ? t('readiness.statusStub')
+          : entry.status === 'warn' ? t('readiness.caveat')
+          : t('readiness.statusMiss');
+        stEl.innerHTML = '<span class="rdot"></span>' + escapeHtml(label);
+      }
+    });
     var swSum = $('readinessSwSummary');
-    if (swSum) swSum.textContent = t('readiness.swEmpty');
+    if (!swSum) return;
+    var tools = Object.keys(state.softwareCheck);
+    if (!tools.length) {
+      swSum.textContent = t('readiness.swEmpty');
+      swSum.className = 'readiness-summary';
+      return;
+    }
+    var counts = { ok: 0, miss: 0, stub: 0, warn: 0 };
+    tools.forEach(function (tool) { counts[state.softwareCheck[tool].status] = (counts[state.softwareCheck[tool].status] || 0) + 1; });
+    swSum.textContent = t('readiness.swApplied')
+      .replace('{ok}', counts.ok).replace('{miss}', counts.miss).replace('{stub}', counts.stub);
+    swSum.className = 'readiness-summary ' + ((counts.miss || counts.stub) ? 'warn' : 'ok');
+  }
+
+  function applySoftwareCheck() {
+    var input = $('readinessSwInput');
+    var parsed = parseSoftwareCheckOutput(input ? input.value : '');
+    if (!Object.keys(parsed).length) {
+      showToast(t('toast.swNoLines'));
+      var swSum = $('readinessSwSummary');
+      if (swSum) { swSum.textContent = t('readiness.swNoLines'); swSum.className = 'readiness-summary warn'; }
+      return;
+    }
+    state.softwareCheck = parsed;
+    renderSoftwareCheck();
+    showToast(t('toast.swApplied'));
+  }
+
+  function renderReadiness(profile) {
+    renderSoftwareCheck();
     if (!profile) {
       ['RAM', 'VRAM', 'AVX2', t('readiness.cpuCores'), t('readiness.platform')].forEach(function (name, index) {
         setReadinessItem('readinessHw', index, name, '—', 'unknown');
@@ -7127,6 +7745,9 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
         } catch (e) { showToast(t('toast.copyFail')); }
       }
     });
+
+    var applyBtn = $('applyReadinessSw');
+    if (applyBtn) applyBtn.addEventListener('click', applySoftwareCheck);
 
     var gotoBtn = $('openBuilderFromReadiness');
     if (gotoBtn) gotoBtn.addEventListener('click', function () {
@@ -7231,15 +7852,15 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
     var r = state.savResult;
     var html = '';
     if (!r.errors.length) {
-      html += '<div class="validator-msg ok"><b>' + t('sav.result.okTitle') + '</b>' + t('sav.result.okBody') + '</div>';
+      html += '<div class="validator-msg ok"><b>' + escapeHtml(t('sav.result.okTitle')) + '</b>' + escapeHtml(t('sav.result.okBody')) + '</div>';
     } else {
-      html += '<div class="validator-msg error"><b>' + t('sav.result.errTitle') + '</b>' + t('sav.result.errBody') + '</div>';
+      html += '<div class="validator-msg error"><b>' + escapeHtml(t('sav.result.errTitle')) + '</b>' + escapeHtml(t('sav.result.errBody')) + '</div>';
       r.errors.forEach(function (e) {
-        html += '<div class="validator-msg error"><b><code>' + e.code + '</code></b>' + savCodeText(e.code) + '</div>';
+        html += '<div class="validator-msg error"><b><code>' + escapeHtml(e.code) + '</code></b>' + escapeHtml(savCodeText(e.code)) + '</div>';
       });
     }
     r.warnings.forEach(function (w) {
-      html += '<div class="validator-msg warning"><b>' + t('sav.result.warnLabel') + ': <code>' + w.code + '</code></b>' + savCodeText(w.code) + '</div>';
+      html += '<div class="validator-msg warning"><b>' + escapeHtml(t('sav.result.warnLabel')) + ': <code>' + escapeHtml(w.code) + '</code></b>' + escapeHtml(savCodeText(w.code)) + '</div>';
     });
     box.innerHTML = html;
   }
