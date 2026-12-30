@@ -877,9 +877,9 @@
       </div>
 
       <div class="orch sav" id="smartauto-stand">
-        <div class="eyebrow" data-i18n="stand.eyebrow">Smart-auto stand · 29 December 2026</div>
-        <h3 data-i18n="stand.title">Three layers, checked before the network</h3>
-        <p data-i18n="stand.lead">On 29 December 2026 a three-layer stand was assembled and checked: a LiteLLM gateway with 11 role models, a router with contract checks before any network call, and an Autonomy Test in two levels. In total 119 checks passed: validator 76, quality 12, contract simulation 6 and router integration 25.</p>
+        <div class="eyebrow" data-i18n="stand.eyebrow">Smart-auto stand · 29–30 December 2026</div>
+        <h3 data-i18n="stand.title">Real measurements replace simulations</h3>
+        <p data-i18n="stand.lead">On 29 December 2026 a three-layer stand passed 119 checks: validator 76, quality 12, contract simulation 6 and router integration 25. On 30 December real measurements replaced simulations: access revoke 4 of 4, privilege perimeter 7 of 7, health gate 6 of 6, and 60 long-task resume runs in Ollama.</p>
         <div class="orch-file">
           <div data-i18n="stand.c1">Gateway: 10 of 11 role models answered. One role is unavailable until its configuration is fixed. No keys are published here, and the gateway stays on 127.0.0.1 only.</div>
           <div data-i18n="stand.c2">Router contract guard: policies, health gate, access grants, ready expiry, privilege allowlist, gateway mode, verifier independence, quota state and switch plan are checked before the network. A contract block is not bypassed by fallback.</div>
@@ -887,11 +887,11 @@
         </div>
         <div class="orch-roles">
           <div class="orch-role"><b data-i18n="stand.p1.t">Roles by measurement</b><span data-i18n="stand.p1.b">Verifier and Sentinel on a 3B model are candidates only, not admitted and not proven: verifier caught 2 of 4 seeded defects with one false done, sentinel failed classification. Admission only through proven_by. Offline night acceptance needs an admitted verifier on another resource or a manual queue.</span></div>
-          <div class="orch-role"><b data-i18n="stand.p2.t">Contract layers</b><span data-i18n="stand.p2.b">Contract simulation passed 6 of 6 classes and router integration passed 25 of 25 on a mock gateway with no external network. In every blocking case the network call counter did not grow.</span></div>
-          <div class="orch-role"><b data-i18n="stand.p3.t">Honest limits</b><span data-i18n="stand.p3.b">Egress off and long-task resume are still simulations, local and offline autonomy are not verified, and the 12-task quality run had 9 of 12 done by cloud Groq. Probe is verified on XPS 15 9570 only; Lenovo and third-computer benchmarks are pending. Night qwen-night is local only, with no public download and no build in the package.</span></div>
+          <div class="orch-role"><b data-i18n="stand.p2.t">Contract layers</b><span data-i18n="stand.p2.b">Coordinator moved to qwen2.5:7b quality 3: with harness_state it passed 10 of 10 strict long-task resume runs, semantic score 1. Without state at 70 percent it failed. Coder 3B and 7B wrapped JSON in markdown in 40 of 40 runs, so strict admission is zero without strip or format. The guard now blocks long_task_resume without harness_state before the network.</span></div>
+          <div class="orch-role"><b data-i18n="stand.p3.t">Honest limits</b><span data-i18n="stand.p3.b">Egress off with real OS network counters is still pending, local and offline autonomy are not verified, and the 12-task quality run had 9 of 12 done by cloud Groq. Sentinel and verifier on 3B stay not admitted, worker stays admitted. Probe is verified on XPS 15 9570 only; Lenovo and third-computer benchmarks are pending.</span></div>
         </div>
         <p class="validator-honest" style="margin-top:10px" data-i18n="stand.repos">Repositories: OlDom/maximons-autoprofiler is the main public repository; ainsoosaar/maximons-autoprofiler is the companion repository with the working core.</p>
-        <p class="validator-honest" style="margin-top:10px" data-i18n="stand.honest">Next step: real measurements instead of simulations and the physical Lenovo profile, then benchmarks on Lenovo and a third computer. Until then the graph is a hardware estimate and candidate roles stay not admitted without proven_by.</p>
+        <p class="validator-honest" style="margin-top:10px" data-i18n="stand.honest">Next step: egress off measured by OS counters, the physical Lenovo profile, then benchmarks on Lenovo and a third computer. Until then the graph is a hardware estimate and candidate roles stay not admitted without proven_by.</p>
       </div>
 
       </details>
@@ -4962,19 +4962,19 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "sav.code.reputation_seq_gap":"Node reputation history has a sequence gap, so append-only history cannot be trusted.",
       "sav.code.reputation_deleted_record":"A reputation record is marked deleted, which breaks append-only history.",
       "sav.honest":"The fixture is an example only. Its resources are candidate_unverified, and no real provider quota is promised or measured here.",
-      "stand.eyebrow":"Smart-auto stand · 29 December 2026",
-      "stand.title":"Three layers, checked before the network",
-      "stand.lead":"On 29 December 2026 a three-layer stand was assembled and checked: a LiteLLM gateway with 11 role models, a router with contract checks before any network call, and an Autonomy Test in two levels. In total 119 checks passed: validator 76, quality 12, contract simulation 6 and router integration 25.",
+      "stand.eyebrow":"Smart-auto stand · 29–30 December 2026",
+      "stand.title":"Real measurements replace simulations",
+      "stand.lead":"On 29 December 2026 a three-layer stand passed 119 checks: validator 76, quality 12, contract simulation 6 and router integration 25. On 30 December real measurements replaced simulations: access revoke 4 of 4, privilege perimeter 7 of 7, health gate 6 of 6, and 60 long-task resume runs in Ollama.",
       "stand.c1":"Gateway: 10 of 11 role models answered. One role is unavailable until its configuration is fixed. No keys are published here, and the gateway stays on 127.0.0.1 only.",
       "stand.c2":"Router contract guard: policies, health gate, access grants, ready expiry, privilege allowlist, gateway mode, verifier independence, quota state and switch plan are checked before the network. A contract block is not bypassed by fallback.",
       "stand.c3":"Quality run: 12 of 12 tasks, seeded defects caught 4 of 4, false done zero. Honestly, 9 of the 12 tasks were done by cloud Groq, so offline autonomy for the 12 is not proven; this is cloud-assisted routing, not proven local autonomy.",
       "stand.p1.t":"Roles by measurement",
       "stand.p1.b":"Verifier and Sentinel on a 3B model are candidates only, not admitted and not proven: verifier caught 2 of 4 seeded defects with one false done, sentinel failed classification. Admission only through proven_by. Offline night acceptance needs an admitted verifier on another resource or a manual queue.",
       "stand.p2.t":"Contract layers",
-      "stand.p2.b":"Contract simulation passed 6 of 6 classes and router integration passed 25 of 25 on a mock gateway with no external network. In every blocking case the network call counter did not grow.",
+      "stand.p2.b":"Coordinator moved to qwen2.5:7b quality 3: with harness_state it passed 10 of 10 strict long-task resume runs, semantic score 1. Without state at 70 percent it failed. Coder 3B and 7B wrapped JSON in markdown in 40 of 40 runs, so strict admission is zero without strip or format. The guard now blocks long_task_resume without harness_state before the network.",
       "stand.p3.t":"Honest limits",
-      "stand.p3.b":"Egress off and long-task resume are still simulations, local and offline autonomy are not verified, and the 12-task quality run had 9 of 12 done by cloud Groq. Probe is verified on XPS 15 9570 only; Lenovo and third-computer benchmarks are pending. Night qwen-night is local only, with no public download and no build in the package.",
-      "stand.honest":"Next step: real measurements instead of simulations and the physical Lenovo profile, then benchmarks on Lenovo and a third computer. Until then the graph is a hardware estimate and candidate roles stay not admitted without proven_by.",
+      "stand.p3.b":"Egress off with real OS network counters is still pending, local and offline autonomy are not verified, and the 12-task quality run had 9 of 12 done by cloud Groq. Sentinel and verifier on 3B stay not admitted, worker stays admitted. Probe is verified on XPS 15 9570 only; Lenovo and third-computer benchmarks are pending.",
+      "stand.honest":"Next step: egress off measured by OS counters, the physical Lenovo profile, then benchmarks on Lenovo and a third computer. Until then the graph is a hardware estimate and candidate roles stay not admitted without proven_by.",
       "sav.result.okTitle":"Switch allowed",
       "sav.result.okBody":"The clean switch and WorkUnit fixture passed with no errors and no warnings.",
       "sav.result.errTitle":"Switch cancelled",
@@ -5720,19 +5720,19 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "sav.code.reputation_seq_gap":"В истории репутации узла разрыв последовательности, поэтому append-only истории нельзя доверять.",
       "sav.code.reputation_deleted_record":"Запись репутации помечена удалённой, что ломает append-only историю.",
       "sav.honest":"Фикстура это только пример. Её ресурсы candidate_unverified, реальные квоты провайдеров здесь не обещаются и не измеряются.",
-      "stand.eyebrow":"Стенд smart-auto · 29 декабря 2026",
-      "stand.title":"Три слоя, проверка до сети",
-      "stand.lead":"29 декабря 2026 собран и проверен трёхслойный стенд: шлюз LiteLLM с 11 моделями ролями, роутер с контрактными проверками до любого сетевого вызова и Autonomy Test двух уровней. Всего прошли 119 проверок: валидатор 76, quality 12, contract simulation 6 и router integration 25.",
+      "stand.eyebrow":"Стенд smart-auto · 29–30 декабря 2026",
+      "stand.title":"Реальные измерения вместо симуляций",
+      "stand.lead":"29 декабря 2026 трёхслойный стенд прошёл 119 проверок: валидатор 76, quality 12, contract simulation 6 и router integration 25. 30 декабря реальные измерения заменили симуляции: отзыв доступа 4 из 4, периметр привилегий 7 из 7, health gate 6 из 6 и 60 прогонов возобновления длинной задачи в Ollama.",
       "stand.c1":"Шлюз: ответили 10 из 11 моделей ролей. Одна роль недоступна до исправления её конфигурации. Ключи здесь не публикуются, шлюз держится только на 127.0.0.1.",
       "stand.c2":"Router contract guard: политики, health gate, access grants, срок ready, privilege allowlist, режим шлюза, независимость verifier, quota state и switch plan проверяются до сети. Контрактный блок не обходится fallback.",
       "stand.c3":"Quality прогон: 12 из 12 задач, заложенные дефекты пойманы 4 из 4, false done ноль. Честно: 9 из 12 задач сделал облачный Groq, поэтому офлайн автономность для этих 12 не доказана; это маршрутизация с облаком, а не доказанная локальная автономность.",
       "stand.p1.t":"Роли по измерению",
       "stand.p1.b":"Verifier и Sentinel на модели 3B только кандидаты, не допущены и не доказаны: verifier поймал 2 из 4 заложенных дефектов с одним false done, sentinel не справился с классификацией. Допуск только через proven_by. Ночной приём без сети требует допущенного verifier на другом ресурсе или ручной очереди.",
       "stand.p2.t":"Контрактные слои",
-      "stand.p2.b":"Contract simulation прошла 6 из 6 классов, router integration 25 из 25 на mock шлюзе без внешней сети. В каждом блокирующем случае счётчик сетевых вызовов не рос.",
+      "stand.p2.b":"Coordinator переведён на qwen2.5:7b quality 3: с harness_state прошёл 10 из 10 строгих прогонов возобновления, semantic score 1. Без state на 70 процентах провалился. Coder 3B и 7B в 40 из 40 оборачивали JSON в markdown, строгий допуск ноль без strip или format. Guard теперь блокирует long_task_resume без harness_state до сети.",
       "stand.p3.t":"Честные границы",
-      "stand.p3.b":"Egress off и возобновление длинной задачи пока симуляции, локальная и офлайн автономность не verified, а в quality прогоне из 12 задач 9 сделал облачный Groq. Probe проверен только на XPS 15 9570; бенчмарки Lenovo и третьего компьютера pending. Ночной qwen-night только локальный, без публичной загрузки и без сборки в пакете.",
-      "stand.honest":"Следующий шаг: реальные измерения вместо симуляций и физический профиль Lenovo, затем бенчмарки на Lenovo и третьем компьютере. До этого граф является оценкой по железу, а роли-кандидаты остаются без допуска без proven_by.",
+      "stand.p3.b":"Egress off реальными счётчиками сети ОС ещё pending, локальная и офлайн автономность не verified, а в quality прогоне из 12 задач 9 сделал облачный Groq. Sentinel и verifier на 3B остаются не допущены, worker допущен. Probe проверен только на XPS 15 9570; бенчмарки Lenovo и третьего компьютера pending.",
+      "stand.honest":"Следующий шаг: egress off счётчиками ОС, физический профиль Lenovo, затем бенчмарки на Lenovo и третьем компьютере. До этого граф является оценкой по железу, а роли-кандидаты остаются без допуска без proven_by.",
       "sav.result.okTitle":"Переключение разрешено",
       "sav.result.okBody":"Чистая фикстура переключения и WorkUnit прошла без ошибок и предупреждений.",
       "sav.result.errTitle":"Переключение отменено",
@@ -6478,19 +6478,19 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "sav.code.reputation_seq_gap":"El historial de reputación del nodo tiene un hueco de secuencia, así que no se puede confiar en el historial append-only.",
       "sav.code.reputation_deleted_record":"Un registro de reputación está marcado como borrado, lo que rompe el historial append-only.",
       "sav.honest":"La fixture es solo un ejemplo. Sus recursos son candidate_unverified y aquí no se promete ni se mide ninguna cuota real de proveedor.",
-      "stand.eyebrow":"Banco smart-auto · 29 de diciembre de 2026",
-      "stand.title":"Tres capas, comprobación antes de la red",
-      "stand.lead":"El 29 de diciembre de 2026 se montó y comprobó un banco de tres capas: una puerta LiteLLM con 11 modelos por rol, un router con comprobaciones de contrato antes de cualquier llamada de red y un Autonomy Test en dos niveles. En total pasaron 119 comprobaciones: validador 76, quality 12, simulación de contrato 6 e integración del router 25.",
+      "stand.eyebrow":"Banco smart-auto · 29–30 de diciembre de 2026",
+      "stand.title":"Mediciones reales en lugar de simulaciones",
+      "stand.lead":"El 29 de diciembre de 2026 el banco de tres capas pasó 119 comprobaciones: validador 76, quality 12, simulación de contrato 6 e integración del router 25. El 30 de diciembre las mediciones reales sustituyeron las simulaciones: revocación de acceso 4 de 4, perímetro de privilegios 7 de 7, health gate 6 de 6 y 60 ejecuciones de reanudación de tarea larga en Ollama.",
       "stand.c1":"Puerta: respondieron 10 de 11 modelos por rol. Un rol no está disponible hasta corregir su configuración. Aquí no se publica ninguna clave y la puerta se mantiene solo en 127.0.0.1.",
       "stand.c2":"Router contract guard: políticas, health gate, access grants, caducidad de ready, privilege allowlist, modo de puerta, independencia del verifier, quota state y switch plan se comprueban antes de la red. Un bloqueo de contrato no se salta con fallback.",
       "stand.c3":"Quality: 12 de 12 tareas, defectos sembrados detectados 4 de 4, false done cero. Con honestidad: 9 de las 12 tareas las hizo Groq en la nube, así que la autonomía sin red de esas 12 no está probada; es enrutamiento asistido por la nube, no autonomía local probada.",
       "stand.p1.t":"Roles por medición",
       "stand.p1.b":"Verifier y Sentinel en un modelo 3B son solo candidatos, no admitidos ni probados: verifier detectó 2 de 4 defectos sembrados con un false done y sentinel falló la clasificación. Admisión solo mediante proven_by. La aceptación nocturna sin red necesita un verifier admitido en otro recurso o una cola manual.",
       "stand.p2.t":"Capas de contrato",
-      "stand.p2.b":"La simulación de contrato pasó 6 de 6 clases y la integración del router 25 de 25 con una puerta mock sin red externa. En cada caso de bloqueo el contador de llamadas de red no creció.",
+      "stand.p2.b":"Coordinator pasó a qwen2.5:7b quality 3: con harness_state pasó 10 de 10 ejecuciones estrictas de reanudación, semantic score 1. Sin state al 70 por ciento falló. Coder 3B y 7B envolvieron JSON en markdown en 40 de 40, admisión estricta cero sin strip o format. El guard ahora bloquea long_task_resume sin harness_state antes de la red.",
       "stand.p3.t":"Límites honestos",
-      "stand.p3.b":"Egress off y la reanudación de tarea larga siguen siendo simulaciones, la autonomía local y sin red no están verificadas, y en la ejecución quality de 12 tareas, 9 las hizo Groq en la nube. Probe está verificado solo en XPS 15 9570; los benchmarks de Lenovo y un tercer ordenador están pendientes. El nocturno qwen-night es solo local, sin descarga pública ni compilación en el paquete.",
-      "stand.honest":"Siguiente paso: mediciones reales en lugar de simulaciones y el perfil físico del Lenovo, luego benchmarks en Lenovo y un tercer ordenador. Hasta entonces el grafo es una estimación por hardware y los roles candidatos siguen sin admisión sin proven_by.",
+      "stand.p3.b":"Egress off con contadores reales de red del sistema sigue pendiente, la autonomía local y sin red no están verificadas, y en quality 9 de 12 tareas las hizo Groq en la nube. Sentinel y verifier en 3B siguen no admitidos, worker admitido. Probe está verificado solo en XPS 15 9570; los benchmarks de Lenovo y un tercer ordenador están pendientes.",
+      "stand.honest":"Siguiente paso: egress off medido por contadores del sistema, el perfil físico del Lenovo y benchmarks en Lenovo y un tercer ordenador. Hasta entonces el grafo es una estimación por hardware y los roles candidatos siguen sin admisión sin proven_by.",
       "sav.result.okTitle":"Cambio permitido",
       "sav.result.okBody":"La fixture limpia de cambio y WorkUnit pasó sin errores ni advertencias.",
       "sav.result.errTitle":"Cambio cancelado",
