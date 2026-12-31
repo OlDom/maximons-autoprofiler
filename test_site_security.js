@@ -1,0 +1,184 @@
+#!/usr/bin/env node
+'use strict';
+/*
+ * Local checks for site/index.html after the second critique (30 Dec 2026).
+ * Run: node test_site_security.js [path/to/index.html]
+ * No network, no DOM: pure helpers are extracted from the page and executed,
+ * the rest is static verification of the shipped markup and scripts.
+ */
+const fs = require('fs');
+const path = require('path');
+
+const file = process.argv[2] || path.join(__dirname, 'site', 'index.html');
+const html = fs.readFileSync(file, 'utf8');
+
+let passed = 0;
+let failed = 0;
+function check(name, cond, detail) {
+  if (cond) { passed += 1; console.log('ok   ' + name); }
+  else { failed += 1; console.log('FAIL ' + name + (detail ? ' — ' + detail : '')); }
+}
+function decodeEntities(text) {
+  return text
+    .replace(/&#x27;/g, "'").replace(/&#39;/g, "'")
+    .replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&');
+}
+// Extract a top-level function declaration by name (brace matching).
+function extractFunction(name) {
+  const start = html.indexOf('function ' + name + '(');
+  if (start === -1) throw new Error('function not found: ' + name);
+  let depth = 0;
+  for (let i = html.indexOf('{', start); i < html.length; i += 1) {
+    if (html[i] === '{') depth += 1;
+    else if (html[i] === '}') { depth -= 1; if (depth === 0) return html.slice(start, i + 1); }
+  }
+  throw new Error('unbalanced function: ' + name);
+}
+
+/* ---------- XSS: profile payload must not become HTML ---------- */
+const escapeHtml = eval('(' + extractFunction('escapeHtml') + ')');
+const payload = '<img src=x onerror="alert(1)">';
+const escaped = escapeHtml(payload);
+check('CPU payload <img onerror> is escaped, not HTML',
+  escaped.indexOf('<img') === -1 && escaped.indexOf('&lt;img') !== -1 && escaped.indexOf('&quot;') !== -1,
+  escaped);
+check('escapeHtml covers & < > " \'',
+  escapeHtml('&<>"\'') === '&amp;&lt;&gt;&quot;&#39;');
+// Every innerHTML assignment that interpolates profile/graph/node data escapes it.
+const innerHtmlLines = html.split('\n').filter((l) => l.indexOf('innerHTML') !== -1 && l.indexOf('+=') === -1);
+const risky = innerHtmlLines.filter((l) =>
+  /(nodeName|contour|roleNames|entry\.|e\.code|w\.code|roles\[|autonomy)/.test(l) &&
+  l.indexOf('escapeHtml') === -1);
+check('innerHTML with profile/graph data goes through escapeHtml', risky.length === 0, risky.join(' | '));
+check('builder result lines are escaped',
+  /res\.innerHTML = buildOllamaConfig[\s\S]{0,200}escapeHtml\(line\)/.test(html));
+check('metrics use textContent, not innerHTML',
+  html.indexOf('el.textContent = value;') !== -1);
+check('pasted checklist values use textContent',
+  html.indexOf("valEl.textContent = entry.value") !== -1);
+
+/* ---------- Google link allowlist ---------- */
+const isAllowedGoogleUrl = eval('(' + extractFunction('isAllowedGoogleUrl') + ')');
+check('https docs.google.com allowed', isAllowedGoogleUrl('https://docs.google.com/document/d/abc'));
+check('https drive.google.com allowed', isAllowedGoogleUrl('https://drive.google.com/file/d/abc'));
+check('javascript: rejected', !isAllowedGoogleUrl('javascript:alert(1)'));
+check('data: rejected', !isAllowedGoogleUrl('data:text/html,<script>alert(1)</script>'));
+check('http docs.google.com rejected', !isAllowedGoogleUrl('http://docs.google.com/document/d/abc'));
+check('lookalike host rejected', !isAllowedGoogleUrl('https://docs.google.com.evil.example/doc'));
+check('userinfo trick rejected', !isAllowedGoogleUrl('https://docs.google.com@evil.example/doc'));
+check('empty rejected', !isAllowedGoogleUrl(''));
+check('allowlist used for add/open/imported passport',
+  (html.match(/isAllowedGoogleUrl\(/g) || []).length >= 4);
+
+/* ---------- Software checklist parser ---------- */
+const parseSoftwareCheckOutput = eval('(' + extractFunction('parseSoftwareCheckOutput') + ')');
+const parsed = parseSoftwareCheckOutput([
+  'PowerShell 7.4.1',
+  'Disk C free: 95.7 GB',
+  'OK   python       Python 3.13.3',
+  'MISS ollama',
+  'STUB pip          Microsoft Store stub',
+  'OK   curl.exe     curl 8.9.1',
+  'garbage line'
+].join('\n'));
+check('parser reads OK python with version',
+  parsed.python && parsed.python.status === 'ok' && parsed.python.value === 'Python 3.13.3');
+check('parser reads MISS ollama', parsed.ollama && parsed.ollama.status === 'miss');
+check('parser reads STUB pip', parsed.pip && parsed.pip.status === 'stub');
+check('parser reads OK curl.exe', parsed['curl.exe'] && parsed['curl.exe'].status === 'ok');
+check('parser reads PowerShell and disk', parsed.powershell.status === 'ok' && parsed.disk.status === 'ok');
+check('checklist textarea + apply button exist',
+  html.indexOf('id="readinessSwInput"') !== -1 && html.indexOf('id="applyReadinessSw"') !== -1 &&
+  html.indexOf('applySoftwareCheck') !== -1 && html.indexOf('renderSoftwareCheck') !== -1);
+
+/* ---------- Windows check command ---------- */
+check('Windows tools list uses curl.exe, not bare curl',
+  html.indexOf("'winget','curl.exe','nvidia-smi'") !== -1 &&
+  html.indexOf("'winget','curl','nvidia-smi'") === -1);
+check('Microsoft Store python stub is STUB without invoking it',
+  html.indexOf("Microsoft\\WindowsApps\\python.exe") !== -1 &&
+  html.indexOf('Microsoft Store stub') !== -1);
+check('python OK only with a real version number',
+  html.indexOf("'^Python \\d+\\.\\d+(\\.\\d+)?'") !== -1);
+// Visible block, data-copy and readiness copy must be the same command.
+const cmdlineRe = /<div class="cmdline"(?: style="[^"]*")?>\s*<code>((?:(?!<\/code>).)*)<\/code>\s*<button type="button" class="copy-btn" data-copy="((?:(?!<\/button>).)*)" data-i18n="copy">Copy<\/button>\s*<\/div>/gs;
+const cmdlines = [...html.matchAll(cmdlineRe)];
+check('all cmdline blocks found', cmdlines.length >= 11, String(cmdlines.length));
+const misaligned = cmdlines.filter((m) => decodeEntities(m[1]) !== decodeEntities(m[2]));
+check('every visible cmdline equals its data-copy', misaligned.length === 0,
+  misaligned.length + ' misaligned');
+const readinessSection = html.slice(html.indexOf('<section id="readiness"'), html.indexOf('<section id="matrix"'));
+check('readiness command contains curl.exe + STUB logic',
+  readinessSection.indexOf('curl.exe') !== -1 && readinessSection.indexOf('STUB') !== -1);
+check('readiness copy button copies the visible block',
+  html.indexOf("document.querySelector('#readiness .cmdline code')") !== -1 &&
+  html.indexOf('cmd.textContent') !== -1);
+
+/* ---------- Profile panel, privacy, SHA, agent, builder, install ---------- */
+for (const metric of ['cpu', 'ram', 'gpu', 'vram', 'avx2', 'platform', 'storage', 'power', 'runtimes']) {
+  check('profile metric present: ' + metric, html.indexOf('data-metric="' + metric + '"') !== -1);
+}
+check('storage/power/runtimes read from nested probe profile, unknown when absent',
+  html.indexOf('profileStorage') !== -1 && html.indexOf('installed_runtimes') !== -1 &&
+  html.indexOf('on_ac_power') !== -1 && html.indexOf("t('metric.unknown')") !== -1);
+check('privacy: probe 0.1.1 no personal identifiers, v0.2/other profiles do not publish',
+  html.indexOf('no personal identifiers') !== -1 &&
+  html.indexOf('profiles from other people may contain machine details: do not publish') !== -1);
+check('SHA256 honesty: corruption yes, substituted site no, attestation next step',
+  html.indexOf('SHA256 catches file damage, not site substitution') !== -1 &&
+  html.indexOf('attestation is the next step') !== -1 &&
+  html.indexOf('2886b06f…d73') !== -1 &&
+  html.indexOf('data-copy="2886b06f90027d1e50190eb5edd991659f360d2c266f12835b05cead3d5cfd73"') !== -1);
+check('AI agent install pinned to tag v0.1.1 with command list',
+  html.indexOf('git clone --branch v0.1.1 --depth 1') !== -1 &&
+  html.indexOf('git describe --tags --exact-match') !== -1 &&
+  html.indexOf('not a floating branch') !== -1);
+check('probe download pinned to v0.1.1, not main',
+  html.indexOf('raw/v0.1.1/probe/llmplus-autoprofiler-probe-easy-start.zip') !== -1 &&
+  html.indexOf('raw/main/probe/llmplus-autoprofiler-probe-easy-start.zip') === -1);
+check('install only missing: winget/brew/apt/dnf/pacman check first',
+  html.indexOf("Missing only:") !== -1 && html.indexOf('$missing') !== -1 &&
+  (html.match(/missing="\$missing/g) || []).length >= 8);
+check('no unattended confirmation flag, no remote script piping command',
+  html.indexOf('noconfirm') === -1 && !/curl[^\n<]{0,80}\|\s*(sh|bash)/.test(html));
+check('builder: model from profile graph, context/num_gpu marked preset',
+  html.indexOf('graphModels') !== -1 && html.indexOf("t('builder.cfg.preset')") !== -1 &&
+  html.indexOf('num_ctx=') !== -1 && html.indexOf('num_gpu=') !== -1);
+check('Sentinel/Verifier not admitted preserved',
+  html.indexOf('Sentinel and Verifier on 3B or weak CPU are candidate, not admitted and not proven') !== -1);
+check('main page keeps three steps', html.indexOf('From computer to graph in three steps') !== -1);
+for (const layer of ['colibri-research', 'roadmap-layer', 'docs-audit']) {
+  check('second layer details: ' + layer,
+    new RegExp('<details class="layer[^"]*" id="' + layer + '"').test(html));
+}
+
+/* ---------- Dictionaries, syntax, secrets ---------- */
+const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+let syntaxOk = true;
+for (const src of scripts) { try { new Function(src); } catch (e) { syntaxOk = false; console.log(e.message); } }
+check('all inline JS parses', syntaxOk);
+const i18nStart = html.indexOf('var I18N = ') + 'var I18N = '.length;
+const i18nEnd = html.indexOf('\n  };\n\n  window.__MAXIMONS_I18N__', i18nStart);
+const I18N = eval('(' + html.slice(i18nStart, i18nEnd + 4) + ')');
+const counts = ['en', 'ru', 'es', 'et'].map((l) => Object.keys(I18N[l]).length);
+check('RU/EN/ES/ET dictionaries equal size', counts.every((c) => c === counts[0]), counts.join('/'));
+const allKeys = new Set([...Object.keys(I18N.en), ...Object.keys(I18N.ru), ...Object.keys(I18N.es), ...Object.keys(I18N.et)]);
+const missingKeys = ['en', 'ru', 'es', 'et'].flatMap((l) => [...allKeys].filter((k) => !(k in I18N[l])));
+check('no missing dictionary keys', missingKeys.length === 0, missingKeys.join(','));
+const usedKeys = [...new Set([...html.matchAll(/data-i18n="([^"]+)"/g)].map((m) => m[1]))];
+check('every data-i18n key exists in dictionaries',
+  usedKeys.every((k) => k in I18N.en && k in I18N.ru && k in I18N.es && k in I18N.et),
+  usedKeys.filter((k) => !(k in I18N.en)).join(','));
+check('ET in language menu', html.includes('data-lang="et"') && html.includes('Eesti'));
+check('auto language detection with EN fallback', html.includes("navigator.languages") && html.includes("SUPPORTED_LANGS = ['en', 'ru', 'es', 'et']") && html.includes("? code : 'en'"));
+check('manual language choice saved', html.includes("localStorage.setItem('maximons-lang'") && html.includes("localStorage.getItem('maximons-lang')"));
+const secretPatterns = [
+  /sk-[A-Za-z0-9]{20,}/, /ghp_[A-Za-z0-9]{20,}/, /github_pat_[A-Za-z0-9_]{20,}/,
+  /AKIA[0-9A-Z]{16}/, /-----BEGIN [A-Z ]*PRIVATE KEY-----/,
+  /xox[baprs]-[A-Za-z0-9-]{10,}/, /AIza[0-9A-Za-z_-]{30,}/
+];
+check('no secrets in page', secretPatterns.every((re) => !re.test(html)));
+
+console.log('\n' + passed + ' passed, ' + failed + ' failed');
+process.exit(failed ? 1 : 0);
