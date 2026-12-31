@@ -525,7 +525,7 @@
   .cx-roadmap{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}.cx-phase{background:var(--bg-panel);border:1px solid var(--line);border-top:4px solid var(--text-lo);border-radius:13px;padding:17px}
   .cx-phase.now{border-top-color:var(--accent)}.cx-phase.next{border-top-color:var(--warn)}.cx-phase.future{border-top-color:var(--axis-decision)}
   .cx-phase .when{font-family:var(--mono);font-size:11px;text-transform:uppercase;color:var(--text-lo)}.cx-phase h3{font-size:17px;margin-top:8px}.cx-phase p{font-size:13px}
-  dialog.cx-dialog{width:min(760px,calc(100vw - 28px));max-height:calc(100dvh - 36px);overflow:auto;border:1px solid var(--line-hi);border-radius:20px;background:var(--bg-panel);color:var(--text-mid);padding:0;box-shadow:0 30px 90px rgba(0,0,0,.65)}
+  .measured-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}.measured-strip div{background:var(--bg-panel);border:1px solid var(--line);border-radius:12px;padding:12px}.measured-strip b{display:block;color:var(--text-hi);font-size:20px}.measured-strip span{color:var(--text-lo);font-size:12px}.measured-note{border-left:3px solid var(--warn);padding:8px 12px;color:var(--text-mid);margin:12px 0}@media(max-width:700px){.measured-strip{grid-template-columns:1fr}}dialog.cx-dialog[open]{display:block}dialog.cx-dialog{width:min(760px,calc(100vw - 28px));max-height:calc(100dvh - 36px);overflow:auto;border:1px solid var(--line-hi);border-radius:20px;background:var(--bg-panel);color:var(--text-mid);padding:0;box-shadow:0 30px 90px rgba(0,0,0,.65)}
   dialog.cx-dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(5px)}
   .cx-modal-head{position:sticky;top:0;background:var(--bg-panel);border-bottom:1px solid var(--line);padding:20px 24px;display:flex;justify-content:space-between;gap:18px;align-items:flex-start}
   .cx-modal-head h3{font-size:28px;margin:4px 0}.cx-close{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--bg-raised);color:var(--text-hi);cursor:pointer;font-size:22px;flex:0 0 auto}
@@ -732,6 +732,7 @@
     </div>
   </section>
 
+  <section><div class="wrap"><div class="measured-strip" aria-label="Measured contours 31 December 2026"><div><b>Fast · 22.8 tok/s</b><span data-i18n="today.fast">3B instruct, fully on GPU, pp 484</span></div><div><b>Worker · 9.2 tok/s</b><span data-i18n="today.worker">8B, ngl 30/36, cliff at 31, pp 197 peak / 140 hot</span></div><div><b>Thinker MoE · 8.31 tok/s</b><span data-i18n="today.thinker">30B-A3B, ncmoe 38/48, sustained 7.68</span></div></div><p class="measured-note" data-i18n="today.note">Measured 31 Dec 2026 daytime with browser open. Endurance: GPU 62 to 72 C, free RAM fell to 0.74 GB, health gate before Thinker. Speed is measured, quality and autonomy are not proven.</p></div></section>
   <section aria-labelledby="axes-title">
     <div class="wrap">
       <div class="section-head">
@@ -829,7 +830,7 @@
       </div>
 
 
-      <details class="layer" id="architecture">
+<div class="measured-strip" aria-label="Measured contours 31 December 2026"><div><b>Fast · 22.8 tok/s</b><span data-i18n="today.fast">3B instruct, fully on GPU, pp 484</span></div><div><b>Worker · 9.2 tok/s</b><span data-i18n="today.worker">8B, ngl 30/36, cliff at 31, pp 197 peak / 140 hot</span></div><div><b>Thinker MoE · 8.31 tok/s</b><span data-i18n="today.thinker">30B-A3B, ncmoe 38/48, sustained 7.68</span></div></div><p class="measured-note" data-i18n="today.note">Measured 31 Dec 2026 daytime with browser open. Endurance: GPU 62 to 72 C, free RAM fell to 0.74 GB, health gate before Thinker. Speed is measured, quality and autonomy are not proven.</p>      <details class="layer" id="architecture">
         <summary data-i18n="layer.architecture">Architecture: Orchestrator and smart-auto validator</summary>
       <div class="orch" id="orchestrator">
         <div class="eyebrow" data-i18n="orch.eyebrow">LLM+ Orchestrator</div>
@@ -938,7 +939,7 @@
   </section>
 
   <!-- PHASE 1: BUILDER -->
-  <section id="builder" aria-labelledby="builder-title">
+  <section id="builder" aria-labelledby="builder-title"><div class="wrap"><div class="measured-strip" aria-label="Measured contours 31 December 2026"><div><b>Fast · 22.8 tok/s</b><span data-i18n="today.fast">3B instruct, fully on GPU, pp 484</span></div><div><b>Worker · 9.2 tok/s</b><span data-i18n="today.worker">8B, ngl 30/36, cliff at 31, pp 197 peak / 140 hot</span></div><div><b>Thinker MoE · 8.31 tok/s</b><span data-i18n="today.thinker">30B-A3B, ncmoe 38/48, sustained 7.68</span></div></div><p class="measured-note" data-i18n="today.note">Measured 31 Dec 2026 daytime with browser open. Endurance: GPU 62 to 72 C, free RAM fell to 0.74 GB, health gate before Thinker. Speed is measured, quality and autonomy are not proven.</p></div>
     <div class="wrap">
       <div class="section-head">
         <div class="eyebrow" data-i18n="builder.eyebrow">Phase 1 · Builder</div>
@@ -1852,7 +1853,7 @@ foreach ($c in $tools) {
     </div>
   </section>
 
-  <section id="matrix" aria-labelledby="matrix-title">
+  <section id="matrix" aria-labelledby="matrix-title"><div class="wrap"><div class="measured-strip" aria-label="Measured contours 31 December 2026"><div><b>Fast · 22.8 tok/s</b><span data-i18n="today.fast">3B instruct, fully on GPU, pp 484</span></div><div><b>Worker · 9.2 tok/s</b><span data-i18n="today.worker">8B, ngl 30/36, cliff at 31, pp 197 peak / 140 hot</span></div><div><b>Thinker MoE · 8.31 tok/s</b><span data-i18n="today.thinker">30B-A3B, ncmoe 38/48, sustained 7.68</span></div></div><p class="measured-note" data-i18n="today.note">Measured 31 Dec 2026 daytime with browser open. Endurance: GPU 62 to 72 C, free RAM fell to 0.74 GB, health gate before Thinker. Speed is measured, quality and autonomy are not proven.</p></div>
     <div class="wrap">
       <div class="section-head">
         <div class="eyebrow">Capability Matrix</div>
@@ -1921,7 +1922,7 @@ foreach ($c in $tools) {
     </nav>
   </div></section>
   <details class="layer wrap" id="architecture-network"><summary data-i18n="layer.networkSummary">Architecture: network, packs and open research</summary>
-  <section id="network" aria-labelledby="network-title">
+  <section id="network" aria-labelledby="network-title"><div class="wrap"><div class="measured-strip" aria-label="Measured contours 31 December 2026"><div><b>Fast · 22.8 tok/s</b><span data-i18n="today.fast">3B instruct, fully on GPU, pp 484</span></div><div><b>Worker · 9.2 tok/s</b><span data-i18n="today.worker">8B, ngl 30/36, cliff at 31, pp 197 peak / 140 hot</span></div><div><b>Thinker MoE · 8.31 tok/s</b><span data-i18n="today.thinker">30B-A3B, ncmoe 38/48, sustained 7.68</span></div></div><p class="measured-note" data-i18n="today.note">Measured 31 Dec 2026 daytime with browser open. Endurance: GPU 62 to 72 C, free RAM fell to 0.74 GB, health gate before Thinker. Speed is measured, quality and autonomy are not proven.</p></div>
     <div class="wrap">
       <div class="section-head">
         <div class="eyebrow" data-i18n="network.eyebrow">Maximons network</div>
@@ -2209,7 +2210,7 @@ foreach ($c in $tools) {
   </section>
 
   </details>
-  <section id="faq" aria-labelledby="faq-title">
+  <section id="faq" aria-labelledby="faq-title"><div class="wrap"><div class="measured-strip" aria-label="Measured contours 31 December 2026"><div><b>Fast · 22.8 tok/s</b><span data-i18n="today.fast">3B instruct, fully on GPU, pp 484</span></div><div><b>Worker · 9.2 tok/s</b><span data-i18n="today.worker">8B, ngl 30/36, cliff at 31, pp 197 peak / 140 hot</span></div><div><b>Thinker MoE · 8.31 tok/s</b><span data-i18n="today.thinker">30B-A3B, ncmoe 38/48, sustained 7.68</span></div></div><p class="measured-note" data-i18n="today.note">Measured 31 Dec 2026 daytime with browser open. Endurance: GPU 62 to 72 C, free RAM fell to 0.74 GB, health gate before Thinker. Speed is measured, quality and autonomy are not proven.</p></div>
     <div class="wrap">
       <div class="section-head">
         <div class="eyebrow" data-i18n="faq.eyebrow">FAQ</div>
@@ -5098,7 +5099,16 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "builder.cfg.noConfig":"RAM and VRAM are below an honest local LLM contour. No Ollama config is generated.",
       "builder.cfg.night":"Night qwen-night is local only: no public download and no build in this package.",
       "toast.swApplied":"Software checklist updated",
-      "toast.swNoLines":"No OK, MISS or STUB lines found"
+      "toast.swNoLines":"No OK, MISS or STUB lines found",
+      "today.fast":"3B instruct, fully on GPU, pp 484",
+      "today.worker":"8B, ngl 30/36, cliff at 31, pp 197 peak / 140 hot",
+      "today.thinker":"30B-A3B, ncmoe 38/48, sustained 7.68",
+      "today.note":"Measured 31 Dec 2026 daytime with browser open. Endurance: GPU 62 to 72 C, free RAM fell to 0.74 GB, health gate before Thinker. Speed is measured, quality and autonomy are not proven.",
+      "scripts.title":"Scripts: read before running",
+      "scripts.body":"Probe and measurement scripts live in the repository, not embedded in this page. Nothing downloads or runs from here.",
+      "scripts.probe":"Probe 0.1.1 easy start and source",
+      "scripts.measure":"Measurement scripts: contours, endurance, proven_by summary",
+      "scripts.warn":"v0.2 is experimental. Read the script, check the hash, run only what you understand."
     },
     ru: {
       "builder.fixed":"Честные пределы: контур модели берётся из графа профиля, где возможно; контекст и num_gpu являются preset оценками, помечены как preset и не измерены на твоей машине. Night использует только локальный qwen-night; публичной загрузки нет и сборки для него в этом пакете нет, поэтому guard останавливает Night, когда локальной модели нет. Preset Builder num_gpu=20 для 7B остаётся оценкой до замера на твоей машине; для 8B измеренный оптимум ngl 30, а measure/ и есть тот замер. Измеренный preset XPS, днём при открытом Chrome: Fast 3B instruct полностью GPU, Worker 8B ngl30/36 с обрывом на 31, Thinker MoE ncmoe38/48 с обрывом pp на 36 и health gate по свободной RAM перед запуском. Повторить на чистом snapshot, прежде чем доверять на другой машине.",
@@ -5874,7 +5884,16 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "builder.cfg.noConfig":"RAM и VRAM ниже честного локального контура LLM. Конфиг Ollama не генерируется.",
       "builder.cfg.night":"Night qwen-night только локальная модель: публичной загрузки нет и сборки в этом пакете нет.",
       "toast.swApplied":"Чек-лист софта обновлён",
-      "toast.swNoLines":"Строк OK, MISS или STUB не найдено"
+      "toast.swNoLines":"Строк OK, MISS или STUB не найдено",
+      "today.fast":"3B instruct, полностью на GPU, pp 484",
+      "today.worker":"8B, ngl 30/36, обрыв на 31, pp 197 пик / 140 горячий",
+      "today.thinker":"30B-A3B, ncmoe 38/48, устойчиво 7.68",
+      "today.note":"Измерено 31 декабря 2026 днём при открытом браузере. Выносливость: GPU 62 до 72 C, свободная RAM падала до 0.74 ГБ, health gate перед Thinker. Скорость измерена, качество и автономность не доказаны.",
+      "scripts.title":"Скрипты: прочитать перед запуском",
+      "scripts.body":"Скрипты probe и измерений лежат в репозитории, а не встроены в эту страницу. Отсюда ничего не скачивается и не запускается само.",
+      "scripts.probe":"Probe 0.1.1 easy start и исходник",
+      "scripts.measure":"Скрипты измерения: контуры, выносливость, сводка proven_by",
+      "scripts.warn":"v0.2 экспериментальный. Прочитайте скрипт, проверьте хэш, запускайте только понятное."
     },
     es: {
       "builder.fixed":"Límites honestos: el contorno del modelo viene del grafo del perfil donde es posible; el contexto y num_gpu son estimaciones preset, marcadas como preset, no medidas en tu máquina. Night usa solo qwen-night local; no hay descarga pública ni compilación suya en este paquete, así que la protección detiene Night cuando falta ese modelo local. El preset de Builder num_gpu=20 para 7B sigue siendo estimación hasta medirlo en tu máquina; para 8B el óptimo medido fue ngl 30, y measure/ es esa medición. Preset XPS medido, de día con Chrome abierto: Fast 3B instruct GPU completa, Worker 8B ngl30/36 con acantilado en 31, Thinker MoE ncmoe38/48 con acantilado pp en 36 y health gate de RAM libre antes de iniciar. Repetir en snapshot limpio antes de confiar en otra máquina.",
@@ -6650,7 +6669,16 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "builder.cfg.noConfig":"RAM y VRAM están por debajo de un contorno LLM local honesto. No se genera configuración de Ollama.",
       "builder.cfg.night":"Night qwen-night es solo local: no hay descarga pública ni compilación en este paquete.",
       "toast.swApplied":"Lista de software actualizada",
-      "toast.swNoLines":"No se encontraron líneas OK, MISS o STUB"
+      "toast.swNoLines":"No se encontraron líneas OK, MISS o STUB",
+      "today.fast":"3B instruct, todo en GPU, pp 484",
+      "today.worker":"8B, ngl 30/36, caída en 31, pp 197 pico / 140 caliente",
+      "today.thinker":"30B-A3B, ncmoe 38/48, sostenido 7.68",
+      "today.note":"Medido el 31 de diciembre de 2026 de día con el navegador abierto. Resistencia: GPU de 62 a 72 C, RAM libre hasta 0.74 GB, health gate antes de Thinker. La velocidad está medida, la calidad y la autonomía no están probadas.",
+      "scripts.title":"Scripts: leer antes de ejecutar",
+      "scripts.body":"Los scripts de probe y medición viven en el repositorio, no incrustados en esta página. Desde aquí nada se descarga ni se ejecuta solo.",
+      "scripts.probe":"Probe 0.1.1 easy start y código",
+      "scripts.measure":"Scripts de medición: contornos, resistencia, resumen proven_by",
+      "scripts.warn":"v0.2 es experimental. Lee el script, comprueba el hash, ejecuta solo lo que entiendes."
     }
   };
 
@@ -8213,5 +8241,45 @@ document.querySelectorAll('#langMenu button').forEach(function(button){button.ad
 })();
 </script>
 
+
+<script>
+/* Interaction repair layer: delegated clicks, safe popups. No embedded scripts. */
+(function(){
+  function lang(){var l=document.documentElement.getAttribute('lang');return ['ru','es'].indexOf(l)>=0?l:'en';}
+  function dict(){return (window.__MAXIMONS_I18N__||{})[lang()]||{};}
+  function t(k){var d=dict();return d[k]||((window.__MAXIMONS_I18N__||{}).en||{})[k]||k;}
+  function openDialog(title,html){
+    var dlg=document.getElementById('cxDialog'); if(!dlg) return;
+    var eb=document.getElementById('cxDialogEyebrow'), ti=document.getElementById('cxDialogTitle'), bo=document.getElementById('cxDialogBody');
+    if(eb)eb.textContent='Maximons'; if(ti)ti.textContent=title; if(bo)bo.innerHTML=html;
+    try{ if(!dlg.open){ if(typeof dlg.showModal==='function') dlg.showModal(); else dlg.setAttribute('open',''); } }
+    catch(e){ try{dlg.setAttribute('open','');}catch(_){} }
+  }
+  function closeDialog(){var dlg=document.getElementById('cxDialog'); if(!dlg)return; try{if(dlg.open&&dlg.close)dlg.close();}catch(e){} dlg.removeAttribute('open');}
+  window.__openMaximonsDialog=openDialog;
+  document.addEventListener('click',function(e){
+    var el=e.target.closest?e.target.closest('#showProbeBtn,#cxDialogClose,#sheetClose,#sheetBackdrop'):null;
+    if(!el)return;
+    if(el.id==='showProbeBtn'){
+      e.preventDefault();
+      openDialog(t('scripts.title'),
+        '<p>'+t('scripts.body')+'</p>'+
+        '<div class="cx-modal-grid">'+
+        '<div><span>Probe</span><b><a href="https://github.com/OlDom/maximons-autoprofiler/tree/v0.1.1/probe" target="_blank" rel="noopener">'+t('scripts.probe')+'</a></b></div>'+
+        '<div><span>Measure</span><b><a href="https://github.com/OlDom/maximons-autoprofiler/tree/main/measure" target="_blank" rel="noopener">'+t('scripts.measure')+'</a></b></div></div>'+
+        '<div class="cx-callout">'+t('scripts.warn')+'</div>'+
+        '<p>Fast 22.8 · Worker 9.2 · Thinker MoE 8.31 / 7.68 tok/s · 31 Dec 2026</p>');
+    }
+    if(el.id==='cxDialogClose') closeDialog();
+    if(el.id==='sheetClose'||el.id==='sheetBackdrop'){
+      var sh=document.getElementById('bottomSheet'),bd=document.getElementById('sheetBackdrop');
+      if(sh)sh.classList.remove('show'); if(bd)bd.classList.remove('show');
+    }
+  },true);
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'){closeDialog(); var m=document.getElementById('langMenu'); if(m)m.classList.remove('show');} });
+  var dlg=document.getElementById('cxDialog');
+  if(dlg) dlg.addEventListener('click',function(e){ if(e.target===dlg) closeDialog(); });
+})();
+</script>
 </body>
 </html>
