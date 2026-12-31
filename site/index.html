@@ -632,7 +632,7 @@
       <span class="brand-full">LLM<span>+</span> AutoProfiler</span>
       <span class="brand-short">LLM<span>+</span></span>
     </div>
-    <nav class="nav-links" aria-label="Primary">
+    <nav class="nav-links" aria-label="Primary navigation" data-i18n-aria-label="ui.primaryNav">
       <a href="#steps" data-i18n="nav.probe">Probe</a>
       <a href="#graph" data-i18n="nav.graph">Graph</a>
       <a href="#architecture" data-i18n="nav.architecture">Architecture</a>
@@ -690,13 +690,13 @@
               <code title="2886b06f90027d1e50190eb5edd991659f360d2c266f12835b05cead3d5cfd73">2886b06f…d73</code>
               <button type="button" class="copy-btn sha-copy" data-copy="2886b06f90027d1e50190eb5edd991659f360d2c266f12835b05cead3d5cfd73" data-i18n="hero.copySha">Copy</button>
               <a href="https://github.com/OlDom/maximons-autoprofiler" target="_blank" rel="noopener">GitHub</a>
-              <a href="https://github.com/OlDom/maximons-autoprofiler/releases/tag/v0.1.1" target="_blank" rel="noopener">Release v0.1.1</a>
+              <a href="https://github.com/OlDom/maximons-autoprofiler/releases/tag/v0.1.1" target="_blank" rel="noopener"><span data-i18n="ui.release">Release v0.1.1</span></a>
             </div>
             <p class="sha-note" data-i18n="hero.shaNote">SHA256 catches file damage, not site substitution. Signature or attestation is the next step.</p>
           </div>
         </div>
 
-        <div class="terminal" role="img" aria-label="PowerShell example">
+        <div class="terminal" role="img" aria-label="PowerShell example" data-i18n-aria-label="ui.terminalAria">
           <div class="terminal-bar">
             <span class="dot"></span><span class="dot"></span><span class="dot"></span>
             <span class="terminal-title" data-i18n="hero.terminalTitle">Windows easy start</span>
@@ -752,7 +752,7 @@
     </div>
   </section>
 
-  <section><div class="wrap"><div class="measured-strip" aria-label="Measured contours 31 December 2026"><div><b>Fast · 22.8 tok/s</b><span data-i18n="today.fast">3B instruct, fully on GPU, pp 484</span></div><div><b>Worker · 9.2 tok/s</b><span data-i18n="today.worker">8B, ngl 30/36, cliff at 31, pp 197 peak / 140 hot</span></div><div><b>Thinker MoE · 8.31 tok/s</b><span data-i18n="today.thinker">30B-A3B, ncmoe 38/48, sustained 7.68</span></div></div><p class="measured-note" data-i18n="today.note">Measured 31 Dec 2026 daytime with browser open. Endurance: GPU 62 to 72 C, free RAM fell to 0.74 GB, health gate before Thinker. Speed is measured, quality and autonomy are not proven.</p></div></section>
+  <section><div class="wrap"><div class="measured-strip" aria-label="Measured contours 31 December 2026" data-i18n-aria-label="ui.measuredAria"><div><b>Fast · 22.8 tok/s</b><span data-i18n="today.fast">3B instruct, fully on GPU, pp 484</span></div><div><b>Worker · 9.2 tok/s</b><span data-i18n="today.worker">8B, ngl 30/36, cliff at 31, pp 197 peak / 140 hot</span></div><div><b>Thinker MoE · 8.31 tok/s</b><span data-i18n="today.thinker">30B-A3B, ncmoe 38/48, sustained 7.68</span></div></div><p class="measured-note" data-i18n="today.note">Measured 31 Dec 2026 daytime with browser open. Endurance: GPU 62 to 72 C, free RAM fell to 0.74 GB, health gate before Thinker. Speed is measured, quality and autonomy are not proven.</p></div></section>
   <section aria-labelledby="axes-title">
     <div class="wrap">
       <div class="section-head">
@@ -762,12 +762,12 @@
       </div>
       <div class="axes-grid">
         <article class="axis-card endurance">
-          <div class="axis-label">Endurance</div>
+          <div class="axis-label" data-i18n="ui.axisEndurance">Endurance</div>
           <div class="axis-bar"><span></span></div>
           <p data-i18n="axes.endurance">Ability to run an autonomous task for a long time without running out of memory, overheating, or needing constant human intervention.</p>
         </article>
         <article class="axis-card decision">
-          <div class="axis-label">Decision</div>
+          <div class="axis-label" data-i18n="ui.axisDecision">Decision</div>
           <div class="axis-bar"><span></span></div>
           <p data-i18n="axes.decision">Ability to solve complex tasks, work with context, and make quality decisions with low fallback.</p>
         </article>
@@ -786,12 +786,12 @@
       <div class="workspace">
         <div class="workspace-head">
           <h3 data-i18n="graph.nodeTitle">Node graph</h3>
-          <span class="badge" id="graphBadge"><span class="dot"></span><span id="badgeText">not built</span></span>
+          <span class="badge" id="graphBadge"><span class="dot"></span><span id="badgeText" data-i18n="badge.empty">not built</span></span>
         </div>
 
         <div class="workspace-body">
           <div class="dropzone-col">
-            <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload hardware_profile.json">
+            <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload hardware_profile.json" data-i18n-aria-label="ui.uploadProfile">
               <span class="arrow">⬆</span>
               <div class="dz-text">
                 <div class="fname">hardware_profile.json</div>
@@ -850,7 +850,7 @@
       </div>
 
 
-<div class="measured-strip" aria-label="Measured contours 31 December 2026"><div><b>Fast · 22.8 tok/s</b><span data-i18n="today.fast">3B instruct, fully on GPU, pp 484</span></div><div><b>Worker · 9.2 tok/s</b><span data-i18n="today.worker">8B, ngl 30/36, cliff at 31, pp 197 peak / 140 hot</span></div><div><b>Thinker MoE · 8.31 tok/s</b><span data-i18n="today.thinker">30B-A3B, ncmoe 38/48, sustained 7.68</span></div></div><p class="measured-note" data-i18n="today.note">Measured 31 Dec 2026 daytime with browser open. Endurance: GPU 62 to 72 C, free RAM fell to 0.74 GB, health gate before Thinker. Speed is measured, quality and autonomy are not proven.</p>      <details class="layer" id="architecture">
+<div class="measured-strip" aria-label="Measured contours 31 December 2026" data-i18n-aria-label="ui.measuredAria"><div><b>Fast · 22.8 tok/s</b><span data-i18n="today.fast">3B instruct, fully on GPU, pp 484</span></div><div><b>Worker · 9.2 tok/s</b><span data-i18n="today.worker">8B, ngl 30/36, cliff at 31, pp 197 peak / 140 hot</span></div><div><b>Thinker MoE · 8.31 tok/s</b><span data-i18n="today.thinker">30B-A3B, ncmoe 38/48, sustained 7.68</span></div></div><p class="measured-note" data-i18n="today.note">Measured 31 Dec 2026 daytime with browser open. Endurance: GPU 62 to 72 C, free RAM fell to 0.74 GB, health gate before Thinker. Speed is measured, quality and autonomy are not proven.</p>      <details class="layer" id="architecture">
         <summary data-i18n="layer.architecture">Architecture: Orchestrator and smart-auto validator</summary>
       <div class="orch" id="orchestrator">
         <div class="eyebrow" data-i18n="orch.eyebrow">LLM+ Orchestrator</div>
@@ -959,7 +959,7 @@
   </section>
 
   <!-- PHASE 1: BUILDER -->
-  <section id="builder" aria-labelledby="builder-title"><div class="wrap"><div class="measured-strip" aria-label="Measured contours 31 December 2026"><div><b>Fast · 22.8 tok/s</b><span data-i18n="today.fast">3B instruct, fully on GPU, pp 484</span></div><div><b>Worker · 9.2 tok/s</b><span data-i18n="today.worker">8B, ngl 30/36, cliff at 31, pp 197 peak / 140 hot</span></div><div><b>Thinker MoE · 8.31 tok/s</b><span data-i18n="today.thinker">30B-A3B, ncmoe 38/48, sustained 7.68</span></div></div><p class="measured-note" data-i18n="today.note">Measured 31 Dec 2026 daytime with browser open. Endurance: GPU 62 to 72 C, free RAM fell to 0.74 GB, health gate before Thinker. Speed is measured, quality and autonomy are not proven.</p></div>
+  <section id="builder" aria-labelledby="builder-title"><div class="wrap"><div class="measured-strip" aria-label="Measured contours 31 December 2026" data-i18n-aria-label="ui.measuredAria"><div><b>Fast · 22.8 tok/s</b><span data-i18n="today.fast">3B instruct, fully on GPU, pp 484</span></div><div><b>Worker · 9.2 tok/s</b><span data-i18n="today.worker">8B, ngl 30/36, cliff at 31, pp 197 peak / 140 hot</span></div><div><b>Thinker MoE · 8.31 tok/s</b><span data-i18n="today.thinker">30B-A3B, ncmoe 38/48, sustained 7.68</span></div></div><p class="measured-note" data-i18n="today.note">Measured 31 Dec 2026 daytime with browser open. Endurance: GPU 62 to 72 C, free RAM fell to 0.74 GB, health gate before Thinker. Speed is measured, quality and autonomy are not proven.</p></div>
     <div class="wrap">
       <div class="section-head">
         <div class="eyebrow" data-i18n="builder.eyebrow">Phase 1 · Builder</div>
@@ -968,12 +968,12 @@
         <p class="validator-honest" data-i18n="builder.fixed">Honest limits: the model contour comes from the profile graph where possible; context and num_gpu are preset estimates, marked as preset, not measured on your machine. Night uses local qwen-night only; there is no public download and no build for it in this package, so the guard stops Night when that local model is absent. Builder preset num_gpu=20 for 7B stays an estimate until measured on your machine; for 8B the measured optimum was ngl 30, and measure/ is that measurement. Builder preset num_gpu=20 for 7B stays an estimate until measured on your machine; for 8B the measured optimum was ngl 30, and measure/ is that measurement. Measured XPS preset, daytime with Chrome open: Fast 3B instruct full GPU, Worker 8B ngl30/36 with cliff at 31, Thinker MoE ncmoe38/48 with pp cliff at 36 and a free-RAM health gate before start. Repeat on a clean snapshot before trusting it on another machine.</p>
       </div>
 
-      <div class="os-tabs" role="tablist" aria-label="Operating system">
+      <div class="os-tabs" role="tablist" aria-label="Operating system" data-i18n-aria-label="ui.os">
         <button type="button" class="os-tab active" data-os="windows" role="tab" aria-selected="true">Windows</button>
         <button type="button" class="os-tab" data-os="macos" role="tab" aria-selected="false">macOS</button>
         <button type="button" class="os-tab" data-os="ubuntu" role="tab" aria-selected="false">Ubuntu / Debian</button>
         <button type="button" class="os-tab" data-os="fedora" role="tab" aria-selected="false">Fedora / Arch</button>
-        <button type="button" class="os-tab" data-os="mobile" role="tab" aria-selected="false">Mobile</button>
+        <button type="button" class="os-tab" data-os="mobile" role="tab" aria-selected="false"><span data-i18n="ui.mobile">Mobile</span></button>
       </div>
 
       <!-- Windows -->
@@ -1873,10 +1873,10 @@ foreach ($c in $tools) {
     </div>
   </section>
 
-  <section id="matrix" aria-labelledby="matrix-title"><div class="wrap"><div class="measured-strip" aria-label="Measured contours 31 December 2026"><div><b>Fast · 22.8 tok/s</b><span data-i18n="today.fast">3B instruct, fully on GPU, pp 484</span></div><div><b>Worker · 9.2 tok/s</b><span data-i18n="today.worker">8B, ngl 30/36, cliff at 31, pp 197 peak / 140 hot</span></div><div><b>Thinker MoE · 8.31 tok/s</b><span data-i18n="today.thinker">30B-A3B, ncmoe 38/48, sustained 7.68</span></div></div><p class="measured-note" data-i18n="today.note">Measured 31 Dec 2026 daytime with browser open. Endurance: GPU 62 to 72 C, free RAM fell to 0.74 GB, health gate before Thinker. Speed is measured, quality and autonomy are not proven.</p></div>
+  <section id="matrix" aria-labelledby="matrix-title"><div class="wrap"><div class="measured-strip" aria-label="Measured contours 31 December 2026" data-i18n-aria-label="ui.measuredAria"><div><b>Fast · 22.8 tok/s</b><span data-i18n="today.fast">3B instruct, fully on GPU, pp 484</span></div><div><b>Worker · 9.2 tok/s</b><span data-i18n="today.worker">8B, ngl 30/36, cliff at 31, pp 197 peak / 140 hot</span></div><div><b>Thinker MoE · 8.31 tok/s</b><span data-i18n="today.thinker">30B-A3B, ncmoe 38/48, sustained 7.68</span></div></div><p class="measured-note" data-i18n="today.note">Measured 31 Dec 2026 daytime with browser open. Endurance: GPU 62 to 72 C, free RAM fell to 0.74 GB, health gate before Thinker. Speed is measured, quality and autonomy are not proven.</p></div>
     <div class="wrap">
       <div class="section-head">
-        <div class="eyebrow">Capability Matrix</div>
+        <div class="eyebrow" data-i18n="ui.matrixEyebrow">Capability Matrix</div>
         <h2 id="matrix-title" data-i18n="matrix.title">Honest minimal sufficient configuration</h2>
         <p data-i18n="matrix.lead">The matrix is a hardware estimate, not proof. Roles shown are candidates until a measured test records admission in proven_by; Sentinel and Verifier on 3B or weak CPU are not admitted and not proven.</p>
       </div>
@@ -1937,12 +1937,12 @@ foreach ($c in $tools) {
 
   <section aria-labelledby="layer-title"><div class="wrap">
     <div class="section-head"><div class="eyebrow" data-i18n="layer.eyebrow">Second layer</div><h2 id="layer-title" data-i18n="layer.title">Depth, without blocking the first run</h2><p data-i18n="layer.lead">Architecture, roadmap, Colibri research and audit notes are preserved below. Open only what you need.</p></div>
-    <nav class="layer-nav" aria-label="Second layer">
+    <nav class="layer-nav" aria-label="Second layer" data-i18n-aria-label="ui.secondLayerNav">
       <a href="#architecture" data-i18n="nav.architecture">Architecture</a><a href="#network-architecture" data-i18n="layer.network">Network architecture</a><a href="#capability-packs" data-i18n="layer.packs">Capability Packs</a><a href="#roadmap" data-i18n="nav.roadmap">Roadmap</a><a href="#colibri" data-i18n="nav.colibri">Colibri Research</a><a href="#docs-audit" data-i18n="nav.docs">Docs / Audit</a>
     </nav>
   </div></section>
   <details class="layer wrap" id="architecture-network"><summary data-i18n="layer.networkSummary">Architecture: network, packs and open research</summary>
-  <section id="network" aria-labelledby="network-title"><div class="wrap"><div class="measured-strip" aria-label="Measured contours 31 December 2026"><div><b>Fast · 22.8 tok/s</b><span data-i18n="today.fast">3B instruct, fully on GPU, pp 484</span></div><div><b>Worker · 9.2 tok/s</b><span data-i18n="today.worker">8B, ngl 30/36, cliff at 31, pp 197 peak / 140 hot</span></div><div><b>Thinker MoE · 8.31 tok/s</b><span data-i18n="today.thinker">30B-A3B, ncmoe 38/48, sustained 7.68</span></div></div><p class="measured-note" data-i18n="today.note">Measured 31 Dec 2026 daytime with browser open. Endurance: GPU 62 to 72 C, free RAM fell to 0.74 GB, health gate before Thinker. Speed is measured, quality and autonomy are not proven.</p></div>
+  <section id="network" aria-labelledby="network-title"><div class="wrap"><div class="measured-strip" aria-label="Measured contours 31 December 2026" data-i18n-aria-label="ui.measuredAria"><div><b>Fast · 22.8 tok/s</b><span data-i18n="today.fast">3B instruct, fully on GPU, pp 484</span></div><div><b>Worker · 9.2 tok/s</b><span data-i18n="today.worker">8B, ngl 30/36, cliff at 31, pp 197 peak / 140 hot</span></div><div><b>Thinker MoE · 8.31 tok/s</b><span data-i18n="today.thinker">30B-A3B, ncmoe 38/48, sustained 7.68</span></div></div><p class="measured-note" data-i18n="today.note">Measured 31 Dec 2026 daytime with browser open. Endurance: GPU 62 to 72 C, free RAM fell to 0.74 GB, health gate before Thinker. Speed is measured, quality and autonomy are not proven.</p></div>
     <div class="wrap">
       <div class="section-head">
         <div class="eyebrow" data-i18n="network.eyebrow">Maximons network</div>
@@ -2017,7 +2017,7 @@ foreach ($c in $tools) {
   <section id="colibri" aria-labelledby="colibri-title">
     <div class="wrap">
       <div class="section-head">
-        <div class="eyebrow">Maximons expansion · Colibri algorithm</div>
+        <div class="eyebrow" data-i18n="ui.colibriEyebrow">Maximons expansion · Colibri algorithm</div>
         <h2 id="colibri-title"><span data-i18n="cx.012">An old computer does not have to keep the whole model in memory</span></h2>
         <p><span data-i18n="cx.013">Hot experts in VRAM, warm experts in RAM, cold experts on NVMe. One Maximon Start entry measures the machine, shows a plan, downloads only what is needed, and proves the result with a test. Below are tabs, charts, popups, all 13 engines, and task selection.</span></p>
         <p data-i18n="colibri.related">Research status: Colibri is an external project. Related work includes PowerInfer, KTransformers, llama.cpp mmap and MoE offloading. Large-model figures are the Colibri author’s, not Maximons measurements, and do not prove a 744B chat on an old laptop.</p>
@@ -2038,7 +2038,7 @@ foreach ($c in $tools) {
           <article class="cx-card blue"><div class="cx-tag"><span data-i18n="cx.024">02 · Memory</span></div><h3><span data-i18n="cx.025">The disk becomes part of the contour</span></h3><p><span data-i18n="cx.026">NVMe speed, random reads, and free space affect the result as strongly as RAM. Probe Plus must measure them.</span></p></article>
           <article class="cx-card purple"><div class="cx-tag"><span data-i18n="cx.027">03 · Graph</span></div><h3><span data-i18n="cx.028">Experts become graph nodes</span></h3><p><span data-i18n="cx.029">The graph will show the model, experts, memory tiers, hot cache, and links to tasks. This helps choose a node and warm the needed part before work.</span></p></article>
           <article class="cx-card amber"><div class="cx-tag"><span data-i18n="cx.030">04 · Honesty</span></div><h3><span data-i18n="cx.031">Size is not speed</span></h3><p><span data-i18n="cx.032">GLM 5.2 at 744B requires about a 429 GB download. On a weak laptop this is a slow night mode, not ordinary chat.</span></p></article>
-          <article class="cx-card cyan"><div class="cx-tag">05 · Runtime</div><h3><span data-i18n="cx.033">Not one engine forever</span></h3><p><span data-i18n="cx.034">Ollama, llama.cpp, and Colibri connect through a shared contract. Maximon chooses the engine by hardware and task.</span></p></article>
+          <article class="cx-card cyan"><div class="cx-tag" data-i18n="ui.runtimeTag">05 · Runtime</div><h3><span data-i18n="cx.033">Not one engine forever</span></h3><p><span data-i18n="cx.034">Ollama, llama.cpp, and Colibri connect through a shared contract. Maximon chooses the engine by hardware and task.</span></p></article>
           <article class="cx-card red"><div class="cx-tag"><span data-i18n="cx.035">06 · Proof</span></div><h3><span data-i18n="cx.036">A test matters more than a promise</span></h3><p><span data-i18n="cx.037">Speed, memory, disk reads, fallback, and quality are measured on identical atomic tasks.</span></p></article>
         </div>
         <div class="cx-callout" style="margin-top:18px"><strong><span data-i18n="cx.038">The main principle.</span></strong> <span data-i18n="cx.039">An old computer should know its place in the memory hierarchy, keep the hot part close, keep the cold part on disk, and receive a task only when its graph, cache, and allowed time permit it.</span></div>
@@ -2118,12 +2118,12 @@ foreach ($c in $tools) {
         <div class="cx-callout" style="margin-bottom:18px" data-i18n="colibri.admission">Admission rule: Sentinel and Verifier here are candidates only on 3B or weak CPU, not admitted and not proven. Admission only through proven_by. Offline night acceptance needs an admitted verifier on another resource or a manual queue.</div>
         <div class="cx-grid four">
           <article class="cx-card cyan"><div class="cx-role-icon">◎</div><div class="cx-tag">Sentinel</div><h3><span data-i18n="cx.119">Search and classification</span></h3><p><span data-i18n="colibri.sentinelCard">Retrieval, filtering and knowledge-graph work as a candidate only; not admitted or proven on 3B or weak CPU, admission only through proven_by.</span></p></article>
-          <article class="cx-card green"><div class="cx-role-icon">⚙</div><div class="cx-tag">Fast Worker</div><h3><span data-i18n="cx.121">Fast atomic tasks</span></h3><p><span data-i18n="cx.122">A small model entirely in RAM or VRAM.</span></p></article>
-          <article class="cx-card purple"><div class="cx-role-icon">◆</div><div class="cx-tag">Deep Thinker</div><h3><span data-i18n="cx.123">Slow deep decision</span></h3><p><span data-i18n="cx.124">A large MoE model with streamed experts.</span></p></article>
+          <article class="cx-card green"><div class="cx-role-icon">⚙</div><div class="cx-tag" data-i18n="ui.fastWorker">Fast Worker</div><h3><span data-i18n="cx.121">Fast atomic tasks</span></h3><p><span data-i18n="cx.122">A small model entirely in RAM or VRAM.</span></p></article>
+          <article class="cx-card purple"><div class="cx-role-icon">◆</div><div class="cx-tag" data-i18n="ui.deepThinker">Deep Thinker</div><h3><span data-i18n="cx.123">Slow deep decision</span></h3><p><span data-i18n="cx.124">A large MoE model with streamed experts.</span></p></article>
           <article class="cx-card amber"><div class="cx-role-icon">☾</div><div class="cx-tag">Night Batch</div><h3><span data-i18n="cx.125">Night shift</span></h3><p><span data-i18n="cx.126">Long tasks, expert warm-up, and a morning report.</span></p></article>
-          <article class="cx-card blue"><div class="cx-role-icon">⬡</div><div class="cx-tag">Expert Cache</div><h3><span data-i18n="cx.127">Hot expert cache</span></h3><p><span data-i18n="cx.128">The node receives tasks where its cache is already warm.</span></p></article>
-          <article class="cx-card blue"><div class="cx-role-icon">▦</div><div class="cx-tag">Storage Node</div><h3><span data-i18n="cx.129">Cold storage</span></h3><p><span data-i18n="cx.130">A large SSD holds models and rare experts.</span></p></article>
-          <article class="cx-card cyan"><div class="cx-role-icon">↗</div><div class="cx-tag">Prefetch Node</div><h3><span data-i18n="cx.131">Prepare in advance</span></h3><p><span data-i18n="cx.132">Warms the needed experts before the night plan.</span></p></article>
+          <article class="cx-card blue"><div class="cx-role-icon">⬡</div><div class="cx-tag" data-i18n="ui.expertCache">Expert Cache</div><h3><span data-i18n="cx.127">Hot expert cache</span></h3><p><span data-i18n="cx.128">The node receives tasks where its cache is already warm.</span></p></article>
+          <article class="cx-card blue"><div class="cx-role-icon">▦</div><div class="cx-tag" data-i18n="ui.storageNode">Storage Node</div><h3><span data-i18n="cx.129">Cold storage</span></h3><p><span data-i18n="cx.130">A large SSD holds models and rare experts.</span></p></article>
+          <article class="cx-card cyan"><div class="cx-role-icon">↗</div><div class="cx-tag" data-i18n="ui.prefetchNode">Prefetch Node</div><h3><span data-i18n="cx.131">Prepare in advance</span></h3><p><span data-i18n="cx.132">Warms the needed experts before the night plan.</span></p></article>
           <article class="cx-card green"><div class="cx-role-icon">✓</div><div class="cx-tag">Verifier</div><h3><span data-i18n="cx.133">Result verification</span></h3><p><span data-i18n="colibri.verifierCard">Compilation, tests, diff and re-check as a candidate only; not admitted or proven on 3B or weak CPU. Acceptance needs an admitted verifier on another resource or a manual queue.</span></p></article>
         </div>
         <div class="cx-grid two" style="margin-top:18px">
@@ -2142,10 +2142,10 @@ foreach ($c in $tools) {
         <div class="cx-roadmap">
           <article class="cx-phase now"><div class="when"><span data-i18n="cx.153">Now</span></div><h3>1. Probe Plus</h3><p><span data-i18n="cx.154">Disk, RAM bandwidth, runtime, models, temperature, and MoE placement forecast.</span></p></article>
           <article class="cx-phase next"><div class="when"><span data-i18n="cx.155">Next</span></div><h3>2. Maximon Start</h3><p><span data-i18n="cx.156">Plan, consent, resumable download, doctor, status, stop, logs, and rollback.</span></p></article>
-          <article class="cx-phase next"><div class="when"><span data-i18n="cx.155">Next</span></div><h3>3. Runtime Adapters</h3><p><span data-i18n="cx.157">Ollama, llama.cpp, and Colibri through a shared contract and the same test.</span></p></article>
-          <article class="cx-phase future"><div class="when"><span data-i18n="cx.158">Later</span></div><h3>4. Expert Graph</h3><p><span data-i18n="cx.159">Models, experts, memory tiers, cache, and measured links to tasks.</span></p></article>
-          <article class="cx-phase future"><div class="when"><span data-i18n="cx.158">Later</span></div><h3>5. Night Prefetch</h3><p><span data-i18n="cx.160">Expert warm-up, night plan, power limits, and morning report.</span></p></article>
-          <article class="cx-phase future"><div class="when"><span data-i18n="cx.161">Network</span></div><h3>6. Cache Aware Network</h3><p><span data-i18n="cx.162">The task goes to a node with the needed model, hot cache, and proven quality.</span></p></article>
+          <article class="cx-phase next"><div class="when"><span data-i18n="cx.155">Next</span></div><h3 data-i18n="ui.phaseRuntime">3. Runtime Adapters</h3><p><span data-i18n="cx.157">Ollama, llama.cpp, and Colibri through a shared contract and the same test.</span></p></article>
+          <article class="cx-phase future"><div class="when"><span data-i18n="cx.158">Later</span></div><h3 data-i18n="ui.phaseExpertGraph">4. Expert Graph</h3><p><span data-i18n="cx.159">Models, experts, memory tiers, cache, and measured links to tasks.</span></p></article>
+          <article class="cx-phase future"><div class="when"><span data-i18n="cx.158">Later</span></div><h3 data-i18n="ui.phaseNightPrefetch">5. Night Prefetch</h3><p><span data-i18n="cx.160">Expert warm-up, night plan, power limits, and morning report.</span></p></article>
+          <article class="cx-phase future"><div class="when"><span data-i18n="cx.161">Network</span></div><h3 data-i18n="ui.phaseCacheNetwork">6. Cache Aware Network</h3><p><span data-i18n="cx.162">The task goes to a node with the needed model, hot cache, and proven quality.</span></p></article>
         </div>
         <div class="cx-grid three" style="margin-top:18px">
           <article class="cx-card green"><div class="cx-tag"><span data-i18n="cx.086">Pilot</span></div><h3><span data-i18n="cx.163">Start with a smaller MoE</span></h3><p><span data-i18n="cx.164">Compare Ollama, llama.cpp, and Colibri on identical tasks. Do not start with a 429 GB download.</span></p></article>
@@ -2176,20 +2176,20 @@ foreach ($c in $tools) {
         <li class="phase next">
           <div class="ph-num" data-i18n="roadmap.p1.num">Phase 1</div>
           <div class="ph-status"><span class="dot"></span><span data-i18n="roadmap.next">Next</span></div>
-          <h3>Readiness &amp; Builder</h3>
+          <h3 data-i18n="ui.roadmapReadiness">Readiness &amp; Builder</h3>
           <p data-i18n="roadmap.p1.body">Check readiness, install only MISS or STUB tools after confirmation, then generate a Builder config from the profile contour with preset context and num_gpu estimates.</p>
           <a href="#readiness" class="ph-cta" data-i18n="roadmap.p1.cta">→ Check readiness</a>
         </li>
         <li class="phase next">
           <div class="ph-num" data-i18n="roadmap.p2.num">Phase 2</div>
           <div class="ph-status"><span class="dot"></span><span data-i18n="roadmap.proof">Proof</span></div>
-          <h3>Autonomy Test</h3>
+          <h3 data-i18n="ui.roadmapAutonomy">Autonomy Test</h3>
           <p data-i18n="roadmap.p2.body">Planned twelve atomic tasks measuring speed, quality, fallback and offline work. Offline autonomy is not proven yet: in the stand quality run 9 of 12 tasks were done by cloud Groq.</p>
         </li>
         <li class="phase future">
           <div class="ph-num" data-i18n="roadmap.p3.num">Phase 3</div>
           <div class="ph-status"><span class="dot"></span><span data-i18n="roadmap.auto">Autonomy</span></div>
-          <h3>Offline Night</h3>
+          <h3 data-i18n="ui.roadmapOffline">Offline Night</h3>
           <p data-i18n="roadmap.p3.body">Local RAG, model registry, night branch, morning report and safe merge.</p>
         </li>
         <li class="phase future">
@@ -2221,7 +2221,7 @@ foreach ($c in $tools) {
           <div class="dev-block"><h4><span data-i18n="cx.183">What still needs fixing and testing</span></h4><p data-i18n="docs.v02Defects">Short v0.2 defect list: claimed Get-ComputerInfo is absent; VRAM registry property and GPU choice, first nvidia-smi card, AVX2 heuristic, public host_hash salt, CPU boost semantics and profile_sha256 verification need fixes and tests. iOS is not detected, Linux VRAM is not measured, and macOS and mobile branches are not hardware-tested.</p></div>
           <div class="dev-block"><h4><span data-i18n="cx.187">Decision for the user</span></h4><p><span data-i18n="cx.188">The main button downloads the verified easy-start probe 0.1.1 archive. The v0.2 candidate is kept only for developers with a clear experimental label. The site now accepts both the real probe 0.1.1 profile and the simplified candidate profile.</span></p>
             <div class="dev-actions">
-              <button type="button" class="btn btn-sm v1" id="dlV2Dev">↓ v0.2 experimental candidate</button>
+              <button type="button" class="btn btn-sm v1" id="dlV2Dev" data-i18n="steps.s1.dl2">↓ v0.2 experimental candidate</button>
             </div>
           </div>
         </div>
@@ -2230,7 +2230,7 @@ foreach ($c in $tools) {
   </section>
 
   </details>
-  <section id="faq" aria-labelledby="faq-title"><div class="wrap"><div class="measured-strip" aria-label="Measured contours 31 December 2026"><div><b>Fast · 22.8 tok/s</b><span data-i18n="today.fast">3B instruct, fully on GPU, pp 484</span></div><div><b>Worker · 9.2 tok/s</b><span data-i18n="today.worker">8B, ngl 30/36, cliff at 31, pp 197 peak / 140 hot</span></div><div><b>Thinker MoE · 8.31 tok/s</b><span data-i18n="today.thinker">30B-A3B, ncmoe 38/48, sustained 7.68</span></div></div><p class="measured-note" data-i18n="today.note">Measured 31 Dec 2026 daytime with browser open. Endurance: GPU 62 to 72 C, free RAM fell to 0.74 GB, health gate before Thinker. Speed is measured, quality and autonomy are not proven.</p></div>
+  <section id="faq" aria-labelledby="faq-title"><div class="wrap"><div class="measured-strip" aria-label="Measured contours 31 December 2026" data-i18n-aria-label="ui.measuredAria"><div><b>Fast · 22.8 tok/s</b><span data-i18n="today.fast">3B instruct, fully on GPU, pp 484</span></div><div><b>Worker · 9.2 tok/s</b><span data-i18n="today.worker">8B, ngl 30/36, cliff at 31, pp 197 peak / 140 hot</span></div><div><b>Thinker MoE · 8.31 tok/s</b><span data-i18n="today.thinker">30B-A3B, ncmoe 38/48, sustained 7.68</span></div></div><p class="measured-note" data-i18n="today.note">Measured 31 Dec 2026 daytime with browser open. Endurance: GPU 62 to 72 C, free RAM fell to 0.74 GB, health gate before Thinker. Speed is measured, quality and autonomy are not proven.</p></div>
     <div class="wrap">
       <div class="section-head">
         <div class="eyebrow" data-i18n="faq.eyebrow">FAQ</div>
@@ -2303,7 +2303,7 @@ foreach ($c in $tools) {
         <div class="footer-links">
           <a href="https://github.com/OlDom/maximons-autoprofiler" target="_blank" rel="noopener" data-i18n="footer.mainRepo">OlDom main public repository</a>
           <a href="https://github.com/ainsoosaar/maximons-autoprofiler" target="_blank" rel="noopener" data-i18n="footer.companion">ainsoosaar companion repository: working core</a>
-          <a href="https://github.com/OlDom/maximons-autoprofiler/releases/tag/v0.1.1" target="_blank" rel="noopener">Release v0.1.1</a>
+          <a href="https://github.com/OlDom/maximons-autoprofiler/releases/tag/v0.1.1" target="_blank" rel="noopener"><span data-i18n="ui.release">Release v0.1.1</span></a>
           <a href="https://github.com/OlDom/maximons-autoprofiler/blob/v0.1.1/LICENSE" target="_blank" rel="noopener">Apache License 2.0</a>
           <a href="https://github.com/OlDom/maximons-autoprofiler/commits/v0.1.1/" target="_blank" rel="noopener" data-i18n="dev.changelog">Repository changelog / commits</a>
           <a href="https://github.com/OlDom/maximons-autoprofiler/issues" target="_blank" rel="noopener" data-i18n="dev.issues">GitHub issues / security contact</a>
@@ -2319,13 +2319,13 @@ foreach ($c in $tools) {
 
 
 <dialog class="cx-dialog" id="cxDialog" aria-labelledby="cxDialogTitle">
-  <div class="cx-modal-head"><div><div class="eyebrow" id="cxDialogEyebrow">Details</div><h3 id="cxDialogTitle">—</h3></div><button class="cx-close" id="cxDialogClose" aria-label="Close">×</button></div>
+  <div class="cx-modal-head"><div><div class="eyebrow" id="cxDialogEyebrow" data-i18n="ui.details">Details</div><h3 id="cxDialogTitle">—</h3></div><button class="cx-close" id="cxDialogClose" aria-label="Close">×</button></div>
   <div class="cx-modal-body" id="cxDialogBody"></div>
 </dialog>
 
 <div class="toast" id="toast" data-i18n="toast.copied">Copied</div>
 
-<div class="fab-stack" aria-label="Quick actions">
+<div class="fab-stack" aria-label="Quick actions" data-i18n-aria-label="ui.quickActions">
   <button type="button" class="fab fab-fs" id="fabFs" title="Increase font size" aria-label="Increase font size">A+<span class="fab-badge" id="fabFsBadge">1</span></button>
   <button type="button" class="fab fab-top" id="fabTop" title="Back to top" aria-label="Back to top">↑</button>
 </div>
@@ -5124,6 +5124,63 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "today.worker":"8B, ngl 30/36, cliff at 31, pp 197 peak / 140 hot",
       "today.thinker":"30B-A3B, ncmoe 38/48, sustained 7.68",
       "today.note":"Measured 31 Dec 2026 daytime with browser open. Endurance: GPU 62 to 72 C, free RAM fell to 0.74 GB, health gate before Thinker. Speed is measured, quality and autonomy are not proven.",
+      "ui.primaryNav":"Primary navigation",
+      "ui.terminalAria":"PowerShell example",
+      "ui.measuredAria":"Measured contours 31 December 2026",
+      "ui.axisEndurance":"Endurance",
+      "ui.axisDecision":"Decision",
+      "ui.uploadProfile":"Upload hardware_profile.json",
+      "ui.os":"Operating system",
+      "ui.mobile":"Mobile",
+      "ui.matrixEyebrow":"Capability Matrix",
+      "ui.secondLayerNav":"Second layer",
+      "ui.colibriEyebrow":"Maximons expansion · Colibri algorithm",
+      "ui.runtimeTag":"05 · Runtime",
+      "ui.fastWorker":"Fast Worker",
+      "ui.deepThinker":"Deep Thinker",
+      "ui.expertCache":"Expert Cache",
+      "ui.storageNode":"Storage Node",
+      "ui.prefetchNode":"Prefetch Node",
+      "ui.phaseRuntime":"3. Runtime Adapters",
+      "ui.phaseExpertGraph":"4. Expert Graph",
+      "ui.phaseNightPrefetch":"5. Night Prefetch",
+      "ui.phaseCacheNetwork":"6. Cache Aware Network",
+      "ui.roadmapReadiness":"Readiness & Builder",
+      "ui.roadmapAutonomy":"Autonomy Test",
+      "ui.roadmapOffline":"Offline Night",
+      "ui.details":"Details",
+      "ui.quickActions":"Quick actions",
+      "ui.release":"Release v0.1.1",
+      "ui.probeToast":"Probe 0.1.1 easy start ZIP",
+      "ui.researchNode":"Research Node",
+      "ui.nightThinker":"Night Thinker",
+      "ui.visionThinker":"Vision Thinker",
+      "ui.balancedThinker":"Balanced Thinker",
+      "ui.imageNode":"Image Node",
+      "ui.sentinelWorker":"Sentinel Worker",
+      "ui.decisionModel":"Decision model",
+      "cx.349":"Click for explanation",
+      "cx.350":"On error.",
+      "cx.351":"pilot",
+      "cx.352":"next",
+      "cx.353":"research",
+      "cx.354":"Engine",
+      "cx.355":"of",
+      "cx.356":"Download",
+      "cx.357":"RAM minimum / measured",
+      "cx.358":"Maximons role",
+      "cx.359":"Tasks",
+      "cx.360":"No engines for this filter",
+      "cx.361":"Choose another category.",
+      "cx.362":"step",
+      "cx.363":"Runtime",
+      "cx.364":"Plan",
+      "cx.365":"Consent",
+      "cx.366":"Install",
+      "cx.367":"Verify",
+      "cx.368":"Start",
+      "cx.369":"Test",
+      "cx.370":"Report",
       "scripts.title":"Scripts: read before running",
       "scripts.body":"Probe and measurement scripts live in the repository, not embedded in this page. Nothing downloads or runs from here.",
       "scripts.probe":"Probe 0.1.1 easy start and source",
@@ -5909,6 +5966,63 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "today.worker":"8B, ngl 30/36, обрыв на 31, pp 197 пик / 140 горячий",
       "today.thinker":"30B-A3B, ncmoe 38/48, устойчиво 7.68",
       "today.note":"Измерено 31 декабря 2026 днём при открытом браузере. Выносливость: GPU 62 до 72 C, свободная RAM падала до 0.74 ГБ, health gate перед Thinker. Скорость измерена, качество и автономность не доказаны.",
+      "ui.primaryNav":"Основная навигация",
+      "ui.terminalAria":"Пример PowerShell",
+      "ui.measuredAria":"Измеренные контуры 31 декабря 2026",
+      "ui.axisEndurance":"Выносливость",
+      "ui.axisDecision":"Решения",
+      "ui.uploadProfile":"Загрузить hardware_profile.json",
+      "ui.os":"Операционная система",
+      "ui.mobile":"Мобильные",
+      "ui.matrixEyebrow":"Матрица возможностей",
+      "ui.secondLayerNav":"Второй слой",
+      "ui.colibriEyebrow":"Расширение Maximons · алгоритм Colibri",
+      "ui.runtimeTag":"05 · Среда выполнения",
+      "ui.fastWorker":"Быстрый Worker",
+      "ui.deepThinker":"Глубокий Thinker",
+      "ui.expertCache":"Кэш экспертов",
+      "ui.storageNode":"Узел хранения",
+      "ui.prefetchNode":"Узел предзагрузки",
+      "ui.phaseRuntime":"3. Адаптеры среды выполнения",
+      "ui.phaseExpertGraph":"4. Граф экспертов",
+      "ui.phaseNightPrefetch":"5. Ночная предзагрузка",
+      "ui.phaseCacheNetwork":"6. Сеть с учётом кэша",
+      "ui.roadmapReadiness":"Готовность и Builder",
+      "ui.roadmapAutonomy":"Тест автономности",
+      "ui.roadmapOffline":"Офлайн ночь",
+      "ui.details":"Подробности",
+      "ui.quickActions":"Быстрые действия",
+      "ui.release":"Релиз v0.1.1",
+      "ui.probeToast":"ZIP быстрого старта Probe 0.1.1",
+      "ui.researchNode":"Исследовательский узел",
+      "ui.nightThinker":"Ночной Thinker",
+      "ui.visionThinker":"Vision Thinker",
+      "ui.balancedThinker":"Сбалансированный Thinker",
+      "ui.imageNode":"Узел картинок",
+      "ui.sentinelWorker":"Sentinel Worker",
+      "ui.decisionModel":"Модель решений",
+      "cx.349":"Нажмите для объяснения",
+      "cx.350":"При ошибке.",
+      "cx.351":"пилот",
+      "cx.352":"следующий",
+      "cx.353":"исследование",
+      "cx.354":"Движок",
+      "cx.355":"из",
+      "cx.356":"Загрузка",
+      "cx.357":"RAM минимум / измеренная",
+      "cx.358":"Роль Maximons",
+      "cx.359":"Задачи",
+      "cx.360":"Нет движков для фильтра",
+      "cx.361":"Выберите другую категорию.",
+      "cx.362":"шаг",
+      "cx.363":"Среда выполнения",
+      "cx.364":"План",
+      "cx.365":"Согласие",
+      "cx.366":"Установка",
+      "cx.367":"Проверка",
+      "cx.368":"Запуск",
+      "cx.369":"Тест",
+      "cx.370":"Отчёт",
       "scripts.title":"Скрипты: прочитать перед запуском",
       "scripts.body":"Скрипты probe и измерений лежат в репозитории, а не встроены в эту страницу. Отсюда ничего не скачивается и не запускается само.",
       "scripts.probe":"Probe 0.1.1 easy start и исходник",
@@ -6694,6 +6808,63 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "today.worker":"8B, ngl 30/36, caída en 31, pp 197 pico / 140 caliente",
       "today.thinker":"30B-A3B, ncmoe 38/48, sostenido 7.68",
       "today.note":"Medido el 31 de diciembre de 2026 de día con el navegador abierto. Resistencia: GPU de 62 a 72 C, RAM libre hasta 0.74 GB, health gate antes de Thinker. La velocidad está medida, la calidad y la autonomía no están probadas.",
+      "ui.primaryNav":"Navegación principal",
+      "ui.terminalAria":"Ejemplo de PowerShell",
+      "ui.measuredAria":"Contornos medidos el 31 de diciembre de 2026",
+      "ui.axisEndurance":"Resistencia",
+      "ui.axisDecision":"Decisión",
+      "ui.uploadProfile":"Subir hardware_profile.json",
+      "ui.os":"Sistema operativo",
+      "ui.mobile":"Móvil",
+      "ui.matrixEyebrow":"Matriz de capacidades",
+      "ui.secondLayerNav":"Segunda capa",
+      "ui.colibriEyebrow":"Expansión Maximons · algoritmo Colibri",
+      "ui.runtimeTag":"05 · Entorno de ejecución",
+      "ui.fastWorker":"Worker rápido",
+      "ui.deepThinker":"Thinker profundo",
+      "ui.expertCache":"Caché de expertos",
+      "ui.storageNode":"Nodo de almacenamiento",
+      "ui.prefetchNode":"Nodo de precarga",
+      "ui.phaseRuntime":"3. Adaptadores de ejecución",
+      "ui.phaseExpertGraph":"4. Grafo de expertos",
+      "ui.phaseNightPrefetch":"5. Precarga nocturna",
+      "ui.phaseCacheNetwork":"6. Red consciente de la caché",
+      "ui.roadmapReadiness":"Preparación y Builder",
+      "ui.roadmapAutonomy":"Prueba de autonomía",
+      "ui.roadmapOffline":"Noche sin conexión",
+      "ui.details":"Detalles",
+      "ui.quickActions":"Acciones rápidas",
+      "ui.release":"Versión v0.1.1",
+      "ui.probeToast":"ZIP de inicio fácil de Probe 0.1.1",
+      "ui.researchNode":"Nodo de investigación",
+      "ui.nightThinker":"Thinker nocturno",
+      "ui.visionThinker":"Vision Thinker",
+      "ui.balancedThinker":"Thinker equilibrado",
+      "ui.imageNode":"Nodo de imágenes",
+      "ui.sentinelWorker":"Sentinel Worker",
+      "ui.decisionModel":"Modelo de decisión",
+      "cx.349":"Pulse para ver la explicación",
+      "cx.350":"Si hay un error.",
+      "cx.351":"piloto",
+      "cx.352":"siguiente",
+      "cx.353":"investigación",
+      "cx.354":"Motor",
+      "cx.355":"de",
+      "cx.356":"Descarga",
+      "cx.357":"RAM mínima / medida",
+      "cx.358":"Rol en Maximons",
+      "cx.359":"Tareas",
+      "cx.360":"No hay motores para este filtro",
+      "cx.361":"Elija otra categoría.",
+      "cx.362":"paso",
+      "cx.363":"Entorno de ejecución",
+      "cx.364":"Plan",
+      "cx.365":"Consentimiento",
+      "cx.366":"Instalación",
+      "cx.367":"Verificación",
+      "cx.368":"Inicio",
+      "cx.369":"Prueba",
+      "cx.370":"Informe",
       "scripts.title":"Scripts: leer antes de ejecutar",
       "scripts.body":"Los scripts de probe y medición viven en el repositorio, no incrustados en esta página. Desde aquí nada se descarga ni se ejecuta solo.",
       "scripts.probe":"Probe 0.1.1 easy start y código",
@@ -7590,6 +7761,63 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "today.worker":"8B, ngl 30/36, kalju 31 juures, pp 197 tipp / 140 kuum",
       "today.thinker":"30B-A3B, ncmoe 38/48, püsiv 7.68",
       "today.note":"Mõõdetud 31. dets 2026 päeval brauser avatud. Vastupidavus: GPU 62–72 C, vaba RAM langes 0.74 GB-ni, tervisekontroll enne Thinker'it. Kiirus on mõõdetud, kvaliteet ja autonoomia pole tõestatud.",
+      "ui.primaryNav":"Põhinavigatsioon",
+      "ui.terminalAria":"PowerShelli näide",
+      "ui.measuredAria":"Mõõdetud kontuurid 31. detsembril 2026",
+      "ui.axisEndurance":"Vastupidavus",
+      "ui.axisDecision":"Otsustamine",
+      "ui.uploadProfile":"Laadi üles hardware_profile.json",
+      "ui.os":"Operatsioonisüsteem",
+      "ui.mobile":"Mobiil",
+      "ui.matrixEyebrow":"Võimekuse maatriks",
+      "ui.secondLayerNav":"Teine kiht",
+      "ui.colibriEyebrow":"Maximonsi laiendus · Colibri algoritm",
+      "ui.runtimeTag":"05 · Käituskeskkond",
+      "ui.fastWorker":"Kiire Worker",
+      "ui.deepThinker":"Sügav Thinker",
+      "ui.expertCache":"Ekspertide vahemälu",
+      "ui.storageNode":"Salvestussõlm",
+      "ui.prefetchNode":"Eellaadimissõlm",
+      "ui.phaseRuntime":"3. Käituskeskkonna adapterid",
+      "ui.phaseExpertGraph":"4. Ekspertide graaf",
+      "ui.phaseNightPrefetch":"5. Öine eellaadimine",
+      "ui.phaseCacheNetwork":"6. Vahemälu arvestav võrk",
+      "ui.roadmapReadiness":"Valmidus ja Builder",
+      "ui.roadmapAutonomy":"Autonoomiatest",
+      "ui.roadmapOffline":"Võrguühenduseta öö",
+      "ui.details":"Üksikasjad",
+      "ui.quickActions":"Kiirtoimingud",
+      "ui.release":"Väljalase v0.1.1",
+      "ui.probeToast":"Probe 0.1.1 lihtsa käivituse ZIP",
+      "ui.researchNode":"Uurimissõlm",
+      "ui.nightThinker":"Öine Thinker",
+      "ui.visionThinker":"Vision Thinker",
+      "ui.balancedThinker":"Tasakaalustatud Thinker",
+      "ui.imageNode":"Pildisõlm",
+      "ui.sentinelWorker":"Sentinel Worker",
+      "ui.decisionModel":"Otsustusmudel",
+      "cx.349":"Klõpsake selgituseks",
+      "cx.350":"Vea korral.",
+      "cx.351":"piloot",
+      "cx.352":"järgmine",
+      "cx.353":"uuring",
+      "cx.354":"Mootor",
+      "cx.355":"/",
+      "cx.356":"Allalaadimine",
+      "cx.357":"RAM miinimum / mõõdetud",
+      "cx.358":"Roll Maximonsis",
+      "cx.359":"Ülesanded",
+      "cx.360":"Selle filtri jaoks mootoreid pole",
+      "cx.361":"Valige teine kategooria.",
+      "cx.362":"samm",
+      "cx.363":"Käituskeskkond",
+      "cx.364":"Plaan",
+      "cx.365":"Nõusolek",
+      "cx.366":"Paigaldus",
+      "cx.367":"Kontroll",
+      "cx.368":"Käivitus",
+      "cx.369":"Test",
+      "cx.370":"Aruanne",
       "scripts.title":"Skriptid: lugege enne käivitamist",
       "scripts.body":"Probe'i ja mõõtmisskriptid asuvad repositooriumis, mitte selle lehe sisse manustatuna. Siit ei laeta ega käivitata midagi.",
       "scripts.probe":"Probe 0.1.1 lihtne käivitus ja lähtekood",
@@ -7697,7 +7925,7 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
   function handleDownloadV1(ev) {
     if (ev) ev.preventDefault();
     window.open('https://github.com/OlDom/maximons-autoprofiler/raw/v0.1.1/probe/llmplus-autoprofiler-probe-easy-start.zip', '_blank', 'noopener');
-    showToast('Probe 0.1.1 easy start ZIP');
+    showToast(t('ui.probeToast'));
   }
   function handleDownloadV2(ev) {
     if (ev) ev.preventDefault();
@@ -8957,12 +9185,20 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
 <script>
 (function(){
 'use strict';
-var CX_KEY_BY_RU={"Заметки разработчика · проверка перед публикацией":"cx.001","УЗЕЛ":"cx.002","Скопировано":"cx.003","Предварительная рекомендация":"cx.004","Модель или класс":"cx.005","Роль узла":"cx.006","Следующий шаг":"cx.007","Probe Plus и Autonomy Test":"cx.008","Честный предел.":"cx.009","Как использовать в Maximons":"cx.010","и":"cx.011","Старый компьютер не обязан держать всю модель в памяти":"cx.012","Горячие эксперты в VRAM, тёплые в RAM, холодные на NVMe. Один вход Maximon Start измеряет машину, показывает план, скачивает только нужное и доказывает результат тестом. Ниже вкладки, графики, всплывающие окна, все 13 движков и подбор задачи.":"cx.013","Расширение Colibri":"cx.014","Обзор":"cx.015","Иерархия памяти":"cx.016","13 движков":"cx.017","Подбор задачи":"cx.018","Роли и сеть":"cx.019","Модернизация":"cx.020","01 · Развёртывание":"cx.021","Один вход вместо инструкции":"cx.022","Пользователь запускает Maximon Start. Система измеряет машину, предлагает варианты, спрашивает разрешение на загрузку и доводит контур до локального endpoint.":"cx.023","02 · Память":"cx.024","Диск становится частью контура":"cx.025","Скорость NVMe, случайное чтение и свободное место влияют на результат так же сильно, как RAM. Probe Plus обязан это измерять.":"cx.026","03 · Граф":"cx.027","Эксперты становятся узлами графа":"cx.028","Граф покажет модель, экспертов, уровни памяти, горячий кэш и связь с задачами. Это поможет выбрать узел и прогреть нужную часть до работы.":"cx.029","04 · Честность":"cx.030","Размер не равен скорости":"cx.031","GLM 5.2 на 744B требует около 429 ГБ загрузки. На слабом ноутбуке это медленный ночной режим, а не обычный чат.":"cx.032","Не один движок навсегда":"cx.033","Ollama, llama.cpp и Colibri подключаются через общий контракт. Maximon выбирает движок по железу и задаче.":"cx.034","06 · Доказательство":"cx.035","Тест важнее обещания":"cx.036","Скорость, память, чтение с диска, fallback и качество измеряются на одинаковых атомарных задачах.":"cx.037","Главный принцип.":"cx.038","Старый компьютер должен знать своё место в иерархии памяти, держать горячую часть близко, холодную часть на диске и получать задачу только тогда, когда его граф, кэш и допустимое время это позволяют.":"cx.039","Размер загрузки выбранных моделей":"cx.040","Данные каталога Colibri на 19 декабря 2026 года. Подписи точные, длина полос визуальная.":"cx.041","0,85 ГБ":"cx.042","14 ГБ":"cx.043","17,7 ГБ":"cx.044","23 ГБ":"cx.045","33 ГБ":"cx.046","167 ГБ":"cx.047","429 ГБ":"cx.048","1,56 ТБ":"cx.049","Скорость зависит от места экспертов":"cx.050","Примеры публичных измерений Colibri. Машины разные, это не обещание для вашего ПК.":"cx.051","GLM ноутбук 25 ГБ":"cx.052","0,05–0,1 т/с":"cx.053","GLM 128 ГБ CPU":"cx.054","1,83 т/с":"cx.055","9,0–9,2 т/с":"cx.056","6,0 т/с":"cx.057","26–28 т/с":"cx.058","Вывод.":"cx.059","Меньшая MoE модель с горячим кэшем может быть полезнее огромной модели, которая каждый токен ждёт диск.":"cx.060","Горячие эксперты и слои":"cx.061","Самая быстрая память, если GPU есть":"cx.062","горячо":"cx.063","Плотная часть и тёплый кэш":"cx.064","Постоянно доступна процессору":"cx.065","тепло":"cx.066","Холодные эксперты модели":"cx.067","Подгружаются только по выбору маршрутизатора":"cx.068","холодно":"cx.069","Архив и медленный запас":"cx.070","Не обещаем интерактивную скорость":"cx.071","медленно":"cx.072","Нажмите на любой шаг. Всплывающее окно объяснит, что делает система, где нужно согласие пользователя и что происходит при ошибке.":"cx.073","Повторяемость":"cx.074","Второй запуск быстрый":"cx.075","Если модель и движок уже установлены, Maximon Start не скачивает их заново, а проверяет состояние и запускает контур.":"cx.076","Возобновление":"cx.077","Обрыв не означает сначала":"cx.078","Большая загрузка продолжается с уже полученных байт. Хэш проверяет целостность перед запуском.":"cx.079","Согласие":"cx.080","Один щелчок не скрывает цену":"cx.081","Перед загрузкой сотен гигабайт и установкой системных пакетов пользователь видит размер, место, время и альтернативу.":"cx.082","Цвет показывает место движка в плане Maximons. Зелёный подходит для пилота, жёлтый для следующего контура, фиолетовый для исследования и сильных узлов. Нажмите карточку для подробностей.":"cx.083","Фильтр движков":"cx.084","Все 13":"cx.085","Пилот":"cx.086","Следующий контур":"cx.087","Исследование":"cx.088","Решения":"cx.089","Зрение":"cx.090","Код":"cx.091","Важно.":"cx.092","Движок и модель не одно и то же. Maximons выбирает связку движок плюс модель плюс размещение памяти, а не только известное название.":"cx.093","Предварительная логика для сайта. Настоящий Maximon Start заменит ручные значения измеренным профилем, скоростью диска и результатом Autonomy Test.":"cx.094","Главная задача":"cx.095","Обычный чат и помощь":"cx.096","Код и тесты":"cx.097","Глубокий анализ документов":"cx.098","Классификация и решения с вероятностью":"cx.099","Понимание картинок и документов":"cx.100","Генерация и редактирование картинок":"cx.101","Ночная автономная работа":"cx.102","Оперативная память":"cx.103","16 ГБ":"cx.104","Свободное место на быстром диске":"cx.105","120 ГБ":"cx.106","Видеокарта":"cx.107","Нет дискретной GPU":"cx.108","Около 4 ГБ VRAM":"cx.109","Около 8 ГБ VRAM":"cx.110","16 ГБ VRAM и больше":"cx.111","Тип диска":"cx.112","Не знаю":"cx.113","Допустимое ожидание":"cx.114","Секунды, интерактивно":"cx.115","Минуты, пакетная задача":"cx.116","Часы, ночной режим":"cx.117","Показать рекомендацию":"cx.118","Поиск и классификация":"cx.119","Retrieval, фильтрация, граф знаний и быстрые решения.":"cx.120","Быстрые атомарные задачи":"cx.121","Маленькая модель целиком в RAM или VRAM.":"cx.122","Медленное глубокое решение":"cx.123","Большая MoE модель с потоковыми экспертами.":"cx.124","Ночная смена":"cx.125","Длинные задачи, прогрев экспертов и утренний отчёт.":"cx.126","Горячий кэш экспертов":"cx.127","Узел получает задачи, где его кэш уже прогрет.":"cx.128","Холодное хранилище":"cx.129","Большой SSD держит модели и редких экспертов.":"cx.130","Подготовка заранее":"cx.131","Перед ночным планом прогревает нужных экспертов.":"cx.132","Проверка результата":"cx.133","Компиляция, тесты, diff и повторная проверка.":"cx.134","Как сеть выбирает узел":"cx.135","Качество по тестам":"cx.136","главное":"cx.137","Горячий кэш":"cx.138","скорость":"cx.139","Свободное время":"cx.140","срок":"cx.141","Размер модели":"cx.142","не всё":"cx.143","Сначала маршрутизация целой атомарной задачи. Распределённый инференс по домашней сети на уровне каждого токена не обещаем.":"cx.144","Подписанный граф":"cx.145","Что публикует узел":"cx.146","Измеренное железо и ограничения":"cx.147","Модели, движки и уровни памяти":"cx.148","Горячий кэш экспертов по темам":"cx.149","Скорость, качество и fallback по тестам":"cx.150","Доступное время и правила владельца":"cx.151","Подпись локальным ключом вместо нового email":"cx.152","Сейчас":"cx.153","Диск, RAM bandwidth, runtime, модели, температура и прогноз размещения MoE.":"cx.154","Следующее":"cx.155","План, согласие, возобновляемая загрузка, doctor, status, stop, logs и откат.":"cx.156","Ollama, llama.cpp и Colibri через общий контракт и одинаковый тест.":"cx.157","Далее":"cx.158","Модели, эксперты, уровни памяти, кэш и измеренные связи с задачами.":"cx.159","Прогрев экспертов, ночной план, лимиты питания и утренний отчёт.":"cx.160","Сеть":"cx.161","Задача уходит узлу с нужной моделью, горячим кэшем и доказанным качеством.":"cx.162","Сначала меньшая MoE":"cx.163","Сравнить Ollama, llama.cpp и Colibri на одинаковых задачах. Не начинать с загрузки 429 ГБ.":"cx.164","Критерий":"cx.165","Прогноз в пределах 20 процентов":"cx.166","После microbenchmark скорость и чтение с диска должны предсказываться честно на трёх разных машинах.":"cx.167","Запрет":"cx.168","Не обещать чудо":"cx.169","Не называть 744B быстрым чатом на старом ноутбуке и не считать pagefile заменой RAM.":"cx.170","Честный статус probe 0.1.1 и кандидата v0.2":"cx.171","Windows probe 0.1.1 с запуском двойным щелчком проверен только на XPS 15 9570. Упрощённый v0.1 не является историей реального продукта. Кандидат v0.2 является экспериментальным кандидатом и ещё не проверен на настоящих машинах разных систем.":"cx.172","Аудит утверждений":"cx.173","19 декабря 2026":"cx.174","Что было неверно в прежнем аудите":"cx.175","Прежний текст утверждал, что наш probe брал VRAM из":"cx.176","как истину, искал AVX2 в описании CPU и писал имя компьютера в профиль. Это описывает упрощённый встроенный скрипт, а не реальный probe 0.1.1. Публиковать такой аудит как историю продукта нельзя.":"cx.177","Что есть в кандидате v0.2":"cx.178","Есть попытки читать VRAM из реестра,":"cx.179",", определять AVX2 через coreinfo и .NET intrinsic, писать":"cx.180",", источник VRAM и":"cx.181",". Это полезные направления, но не доказательство готовности.":"cx.182","Что ещё нужно исправить и проверить":"cx.183","В коде нет заявленного":"cx.184",". Реестровое имя свойства VRAM, выбор GPU, первая карта в":"cx.185",", эвристика AVX2, публичная соль host_hash, семантика CPU boost и проверка profile_sha256 требуют исправления и тестов. iOS не определяется, Linux VRAM не измеряется, macOS и мобильные ветки не проверены на железе.":"cx.186","Решение для пользователя":"cx.187","Основная кнопка скачивает проверенный easy start архив probe 0.1.1. Кандидат v0.2 оставлен только для разработчиков с явной пометкой experimental. Сайт теперь принимает и реальный профиль probe 0.1.1, и упрощённый профиль кандидата.":"cx.188","Измерить машину":"cx.189","CPU, RAM, GPU, диск, скорость памяти, питание и уже установленные модели.":"cx.190","Если данных не хватает, система помечает неизвестное, а не придумывает скорость.":"cx.191","Показать варианты":"cx.192","Быстрый, сбалансированный и глубокий ночной контур с размером загрузки и ограничениями.":"cx.193","Пользователь видит цену до установки.":"cx.194","Получить согласие":"cx.195","Отдельное подтверждение большой загрузки, системных пакетов и изменения настроек.":"cx.196","Без согласия ничего тяжёлого не скачивается.":"cx.197","Поставить недостающее":"cx.198","Движок собирается под машину или скачивается готовым. Backend выбирается по GPU.":"cx.199","При ошибке CUDA честный переход на Vulkan или CPU.":"cx.200","Скачать модель":"cx.201","Прогресс, продолжение после обрыва и выбор диска с достаточным местом.":"cx.202","Повторный запуск продолжает загрузку.":"cx.203","Проверить целостность":"cx.204","Хэши движка и модели, лицензия, источник и совместимость с профилем.":"cx.205","Повреждённый файл не запускается.":"cx.206","Запустить endpoint":"cx.207","Локальный интерфейс и API только на этом компьютере по умолчанию.":"cx.208","Другие программы подключаются без облака.":"cx.209","Доказать автономность":"cx.210","Атомарные задачи, скорость, память, чтение с диска, fallback и качество.":"cx.211","Модель без пройденного теста не получает роль.":"cx.212","Обновить граф":"cx.213","Maximon получает измеренные роли, кэш экспертов, ограничения и утренний отчёт.":"cx.214","Граф можно сохранить и подписать позже.":"cx.215","Также Mistral Large 4 через GGUF":"cx.216","чат":"cx.217","анализ":"cx.218","код":"cx.219","инструменты":"cx.220","16 / 24 ГБ":"cx.221","Флагманская MoE линия на 744B. Плотная часть в RAM, эксперты потоком с диска или из кэша.":"cx.222","На слабом ноутбуке холодная скорость около 0,05–0,1 токена в секунду. Это Deep Night, а не обычный чат.":"cx.223","Исследовательский предел и ночной слой для узлов с большим быстрым SSD.":"cx.224","Vision и инструменты":"cx.225","зрение":"cx.226","328 ГБ, после конверсии 195 ГБ":"cx.227","около 25 ГБ":"cx.228","Большая мультимодальная модель с подготовкой файлов по частям.":"cx.229","Публичное измерение около 20 секунд на токен в тёплом режиме на обычной машине.":"cx.230","Только сильные storage узлы и редкие глубокие задачи.":"cx.231","514 ГБ":"cx.232","120 / 128 ГБ, после конверсии около 25 ГБ":"cx.233","Очень большая модель, где размещение экспертов решает всё.":"cx.234","Требует огромного диска и долгой подготовки. Не первый контур для старого ПК.":"cx.235","Лабораторный узел сети и проверка пределов графа.":"cx.236","Также K3.1 Pro":"cx.237","длинный контекст":"cx.238","32 / 64 ГБ":"cx.239","Самая большая линия каталога. Эксперты читаются с диска гигабайтами в секунду.":"cx.240","Размер загрузки сам по себе исключает большинство домашних машин.":"cx.241","Только специализированный storage узел с несколькими NVMe.":"cx.242","284B, инструменты":"cx.243","16 / 32 ГБ":"cx.244","Большая MoE модель для пакетных задач и ночного анализа.":"cx.245","Около одного токена в секунду на CPU конфигурациях из каталога.":"cx.246","Кандидат для ночного контура после проверки диска и качества.":"cx.247","552B, vision и инструменты":"cx.248","510 ГБ":"cx.249","около 18 ГБ плюс кэш":"cx.250","Мультимодальная большая модель с подготовкой и кэшем экспертов.":"cx.251","Очень большая загрузка и медленный холодный режим.":"cx.252","Редкие задачи на сильном storage узле.":"cx.253","172 ГБ Flash, 564 ГБ Pro":"cx.254","32 / 52 ГБ Flash":"cx.255","Мультимодальная линия для документов, картинок и агентных задач.":"cx.256","Flash уже требует серьёзной RAM, Pro является исследовательским вариантом.":"cx.257","Vision узел для машин с большой RAM и быстрым SSD.":"cx.258","Vision, инструменты, MTP":"cx.259","186 ГБ или GGUF 80–88 ГБ":"cx.260","24 / 32 ГБ, GGUF от 16 ГБ":"cx.261","Сильная MoE линия, где меньшие GGUF варианты могут быть практичнее полной загрузки.":"cx.262","Нужно сравнивать качество квантизации и реальное чтение с диска.":"cx.263","Кандидат сбалансированного контура для машин от 32 ГБ RAM.":"cx.264","решения":"cx.265","от 7,9 до 37 ГБ по моделям":"cx.266","от 8 / 18 ГБ по вариантам":"cx.267","Fast Worker и Thinker":"cx.268","Самая практичная семья для пилота. Есть кодовые, чат, vision и decision варианты.":"cx.269","Конкретная модель и квантизация должны пройти наши тесты качества.":"cx.270","Первый пилот сравнения Ollama, llama.cpp и Colibri.":"cx.271","7B учебная MoE":"cx.272","обучение":"cx.273","тест кэша":"cx.274","14 ГБ, после конверсии 7 ГБ":"cx.275","около 8 ГБ":"cx.276","Маленькая MoE модель для изучения маршрутизации, кэша и графа экспертов.":"cx.277","Качество ниже современных больших моделей. Не обещать сложную автономность.":"cx.278","Безопасный учебный контур и проверка Expert Graph.":"cx.279","картинки":"cx.280","редактирование":"cx.281","12 / 18 ГБ":"cx.282","Текст в картинку и редактирование изображения локально.":"cx.283","Лицензия некоммерческая. На CPU одна картинка может занимать минуты.":"cx.284","Отдельная творческая роль узла с явной пометкой лицензии.":"cx.285","классификация":"cx.286","около 1,7 ГБ":"cx.287","Быстрый выбор из разрешённых вариантов с вероятностью и уверенностью.":"cx.288","Английский язык и узкая задача. Не заменяет чат модель.":"cx.289","Маршрутизация задач, очереди, риск и первичная классификация.":"cx.290","1,95 ГБ":"cx.291","около 1,9 ГБ":"cx.292","Лёгкая модель решений для выбора, оценки и вероятностной классификации.":"cx.293","Английский язык. Нужна проверка на наших русских и эстонских задачах.":"cx.294","Быстрый Sentinel и предварительный фильтр перед большой моделью.":"cx.295","Лёгкий Sentinel с моделью решений":"cx.296","Colibri decision или локальный классификатор":"cx.297","Laya или GLiNER2.5 Decide, затем проверка большой моделью при низкой уверенности":"cx.298","Задача выбора не требует генерации длинного текста. Вероятность и порог уверенности полезнее красивого ответа.":"cx.299","Модели решений из каталога ориентированы на английский. Для русского и эстонского нужен отдельный тест.":"cx.300","Отдельный Image Node":"cx.301","Colibri Qwen Image или другой локальный image runtime":"cx.302","Памяти и диска хватает для локальной генерации, но скорость зависит от GPU и размера картинки.":"cx.303","Лицензия Qwen Image 2.1 некоммерческая. Для коммерческого узла нужна другая модель.":"cx.304","Картинки лучше отдать другому узлу":"cx.305","Sentinel локально, Image Node в сети позже":"cx.306","Лёгкая классификация локально":"cx.307","Для image модели не хватает RAM или свободного диска.":"cx.308","Не скачивать большую image модель до проверки места и лицензии.":"cx.309","Vision Thinker с MoE моделью":"cx.310","Colibri или llama.cpp с vision моделью":"cx.311","Qwen3.8 Flash Next GGUF или MiMo V2.6 Flash после теста":"cx.312","Есть RAM, место и быстрый диск для экспертов и визуального контекста.":"cx.313","Скорость нужно измерить на реальных документах и картинках.":"cx.314","Лёгкий vision контур или Sentinel":"cx.315","Ollama или llama.cpp":"cx.316","Малая vision модель из семейства Qwen3.6 или LFM3-VL":"cx.317","Большая мультимодальная MoE модель будет упираться в RAM или диск.":"cx.318","Сначала проверить качество распознавания на ваших файлах.":"cx.319","Sentinel и быстрый Worker":"cx.320","Малая модель 1.5B–4B или OLMoE для обучения графа":"cx.321","Железо или диск не подходят для потоковой большой MoE модели.":"cx.322","Не обещать генеративную автономность до Autonomy Test.":"cx.323","Быстрый кодовый Worker":"cx.324","llama.cpp или Colibri Qwen3.6 family":"cx.325","Qwen3-Coder 30B A3B в подходящей квантизации или меньшая кодовая модель":"cx.326","Активная часть MoE мала, а задача требует интерактивной скорости и тестов.":"cx.327","На 16 ГБ RAM и 4 ГБ VRAM нужен аккуратный partial offload и проверка контекста.":"cx.328","Deep Night с большой MoE моделью":"cx.329","DeepSeek V4 Flash или GLM 5.2 как исследовательский предел":"cx.330","Есть место, быстрый диск и допустимое ожидание часами. Горячий кэш можно прогреть заранее.":"cx.331","GLM 5.2 требует около 429 ГБ загрузки и может быть очень медленной. Начинать с меньшей модели.":"cx.332","Сбалансированный MoE Thinker":"cx.333","Colibri или llama.cpp":"cx.334","Qwen3.6 35B A3B или Qwen3.8 Flash Next GGUF после сравнения":"cx.335","RAM и NVMe позволяют держать плотную часть и полезный кэш экспертов.":"cx.336","Выбор между движками должен сделать одинаковый Autonomy Test.":"cx.337","Минимальный достаточный локальный контур":"cx.338","Ollama сначала, Colibri как пилот меньшей MoE":"cx.339","3B быстрый слой и 7B или Qwen3-Coder в подходящей квантизации":"cx.340","Это честный старт для старого ПК без огромной загрузки и ложных обещаний.":"cx.341","Большая потоковая модель подождёт измерения диска и первого теста.":"cx.342"," GPU можно использовать для горячих экспертов и слоёв после измерения.":"cx.343"," Тип диска неизвестен, поэтому прогноз скорости предварительный.":"cx.344","<div class=\"eyebrow\">Предварительная рекомендация</div><div class=\"verdict\">":"cx.345","</b></div><div><span>Модель или класс</span><b>":"cx.346","</b></div><div><span>Роль узла</span><b>":"cx.347","</b></div><div><span>Следующий шаг</span><b>Probe Plus и Autonomy Test</b></div></div><div class=\"callout\" style=\"margin-top:16px\"><strong>Честный предел.</strong> ":"cx.348"};
+var CX_KEY_BY_RU={"Заметки разработчика · проверка перед публикацией":"cx.001","УЗЕЛ":"cx.002","Скопировано":"cx.003","Предварительная рекомендация":"cx.004","Модель или класс":"cx.005","Роль узла":"cx.006","Следующий шаг":"cx.007","Probe Plus и Autonomy Test":"cx.008","Честный предел.":"cx.009","Как использовать в Maximons":"cx.010","и":"cx.011","Старый компьютер не обязан держать всю модель в памяти":"cx.012","Горячие эксперты в VRAM, тёплые в RAM, холодные на NVMe. Один вход Maximon Start измеряет машину, показывает план, скачивает только нужное и доказывает результат тестом. Ниже вкладки, графики, всплывающие окна, все 13 движков и подбор задачи.":"cx.013","Расширение Colibri":"cx.014","Обзор":"cx.015","Иерархия памяти":"cx.016","13 движков":"cx.017","Подбор задачи":"cx.018","Роли и сеть":"cx.019","Модернизация":"cx.020","01 · Развёртывание":"cx.021","Один вход вместо инструкции":"cx.022","Пользователь запускает Maximon Start. Система измеряет машину, предлагает варианты, спрашивает разрешение на загрузку и доводит контур до локального endpoint.":"cx.023","02 · Память":"cx.024","Диск становится частью контура":"cx.025","Скорость NVMe, случайное чтение и свободное место влияют на результат так же сильно, как RAM. Probe Plus обязан это измерять.":"cx.026","03 · Граф":"cx.027","Эксперты становятся узлами графа":"cx.028","Граф покажет модель, экспертов, уровни памяти, горячий кэш и связь с задачами. Это поможет выбрать узел и прогреть нужную часть до работы.":"cx.029","04 · Честность":"cx.030","Размер не равен скорости":"cx.031","GLM 5.2 на 744B требует около 429 ГБ загрузки. На слабом ноутбуке это медленный ночной режим, а не обычный чат.":"cx.032","Не один движок навсегда":"cx.033","Ollama, llama.cpp и Colibri подключаются через общий контракт. Maximon выбирает движок по железу и задаче.":"cx.034","06 · Доказательство":"cx.035","Тест важнее обещания":"cx.036","Скорость, память, чтение с диска, fallback и качество измеряются на одинаковых атомарных задачах.":"cx.037","Главный принцип.":"cx.038","Старый компьютер должен знать своё место в иерархии памяти, держать горячую часть близко, холодную часть на диске и получать задачу только тогда, когда его граф, кэш и допустимое время это позволяют.":"cx.039","Размер загрузки выбранных моделей":"cx.040","Данные каталога Colibri на 19 декабря 2026 года. Подписи точные, длина полос визуальная.":"cx.041","0,85 ГБ":"cx.042","14 ГБ":"cx.043","17,7 ГБ":"cx.044","23 ГБ":"cx.045","33 ГБ":"cx.046","167 ГБ":"cx.047","429 ГБ":"cx.048","1,56 ТБ":"cx.049","Скорость зависит от места экспертов":"cx.050","Примеры публичных измерений Colibri. Машины разные, это не обещание для вашего ПК.":"cx.051","GLM ноутбук 25 ГБ":"cx.052","0,05–0,1 т/с":"cx.053","GLM 128 ГБ CPU":"cx.054","1,83 т/с":"cx.055","9,0–9,2 т/с":"cx.056","6,0 т/с":"cx.057","26–28 т/с":"cx.058","Вывод.":"cx.059","Меньшая MoE модель с горячим кэшем может быть полезнее огромной модели, которая каждый токен ждёт диск.":"cx.060","Горячие эксперты и слои":"cx.061","Самая быстрая память, если GPU есть":"cx.062","горячо":"cx.063","Плотная часть и тёплый кэш":"cx.064","Постоянно доступна процессору":"cx.065","тепло":"cx.066","Холодные эксперты модели":"cx.067","Подгружаются только по выбору маршрутизатора":"cx.068","холодно":"cx.069","Архив и медленный запас":"cx.070","Не обещаем интерактивную скорость":"cx.071","медленно":"cx.072","Нажмите на любой шаг. Всплывающее окно объяснит, что делает система, где нужно согласие пользователя и что происходит при ошибке.":"cx.073","Повторяемость":"cx.074","Второй запуск быстрый":"cx.075","Если модель и движок уже установлены, Maximon Start не скачивает их заново, а проверяет состояние и запускает контур.":"cx.076","Возобновление":"cx.077","Обрыв не означает сначала":"cx.078","Большая загрузка продолжается с уже полученных байт. Хэш проверяет целостность перед запуском.":"cx.079","Согласие":"cx.080","Один щелчок не скрывает цену":"cx.081","Перед загрузкой сотен гигабайт и установкой системных пакетов пользователь видит размер, место, время и альтернативу.":"cx.082","Цвет показывает место движка в плане Maximons. Зелёный подходит для пилота, жёлтый для следующего контура, фиолетовый для исследования и сильных узлов. Нажмите карточку для подробностей.":"cx.083","Фильтр движков":"cx.084","Все 13":"cx.085","Пилот":"cx.086","Следующий контур":"cx.087","Исследование":"cx.088","Решения":"cx.089","Зрение":"cx.090","Код":"cx.091","Важно.":"cx.092","Движок и модель не одно и то же. Maximons выбирает связку движок плюс модель плюс размещение памяти, а не только известное название.":"cx.093","Предварительная логика для сайта. Настоящий Maximon Start заменит ручные значения измеренным профилем, скоростью диска и результатом Autonomy Test.":"cx.094","Главная задача":"cx.095","Обычный чат и помощь":"cx.096","Код и тесты":"cx.097","Глубокий анализ документов":"cx.098","Классификация и решения с вероятностью":"cx.099","Понимание картинок и документов":"cx.100","Генерация и редактирование картинок":"cx.101","Ночная автономная работа":"cx.102","Оперативная память":"cx.103","16 ГБ":"cx.104","Свободное место на быстром диске":"cx.105","120 ГБ":"cx.106","Видеокарта":"cx.107","Нет дискретной GPU":"cx.108","Около 4 ГБ VRAM":"cx.109","Около 8 ГБ VRAM":"cx.110","16 ГБ VRAM и больше":"cx.111","Тип диска":"cx.112","Не знаю":"cx.113","Допустимое ожидание":"cx.114","Секунды, интерактивно":"cx.115","Минуты, пакетная задача":"cx.116","Часы, ночной режим":"cx.117","Показать рекомендацию":"cx.118","Поиск и классификация":"cx.119","Retrieval, фильтрация, граф знаний и быстрые решения.":"cx.120","Быстрые атомарные задачи":"cx.121","Маленькая модель целиком в RAM или VRAM.":"cx.122","Медленное глубокое решение":"cx.123","Большая MoE модель с потоковыми экспертами.":"cx.124","Ночная смена":"cx.125","Длинные задачи, прогрев экспертов и утренний отчёт.":"cx.126","Горячий кэш экспертов":"cx.127","Узел получает задачи, где его кэш уже прогрет.":"cx.128","Холодное хранилище":"cx.129","Большой SSD держит модели и редких экспертов.":"cx.130","Подготовка заранее":"cx.131","Перед ночным планом прогревает нужных экспертов.":"cx.132","Проверка результата":"cx.133","Компиляция, тесты, diff и повторная проверка.":"cx.134","Как сеть выбирает узел":"cx.135","Качество по тестам":"cx.136","главное":"cx.137","Горячий кэш":"cx.138","скорость":"cx.139","Свободное время":"cx.140","срок":"cx.141","Размер модели":"cx.142","не всё":"cx.143","Сначала маршрутизация целой атомарной задачи. Распределённый инференс по домашней сети на уровне каждого токена не обещаем.":"cx.144","Подписанный граф":"cx.145","Что публикует узел":"cx.146","Измеренное железо и ограничения":"cx.147","Модели, движки и уровни памяти":"cx.148","Горячий кэш экспертов по темам":"cx.149","Скорость, качество и fallback по тестам":"cx.150","Доступное время и правила владельца":"cx.151","Подпись локальным ключом вместо нового email":"cx.152","Сейчас":"cx.153","Диск, RAM bandwidth, runtime, модели, температура и прогноз размещения MoE.":"cx.154","Следующее":"cx.155","План, согласие, возобновляемая загрузка, doctor, status, stop, logs и откат.":"cx.156","Ollama, llama.cpp и Colibri через общий контракт и одинаковый тест.":"cx.157","Далее":"cx.158","Модели, эксперты, уровни памяти, кэш и измеренные связи с задачами.":"cx.159","Прогрев экспертов, ночной план, лимиты питания и утренний отчёт.":"cx.160","Сеть":"cx.161","Задача уходит узлу с нужной моделью, горячим кэшем и доказанным качеством.":"cx.162","Сначала меньшая MoE":"cx.163","Сравнить Ollama, llama.cpp и Colibri на одинаковых задачах. Не начинать с загрузки 429 ГБ.":"cx.164","Критерий":"cx.165","Прогноз в пределах 20 процентов":"cx.166","После microbenchmark скорость и чтение с диска должны предсказываться честно на трёх разных машинах.":"cx.167","Запрет":"cx.168","Не обещать чудо":"cx.169","Не называть 744B быстрым чатом на старом ноутбуке и не считать pagefile заменой RAM.":"cx.170","Честный статус probe 0.1.1 и кандидата v0.2":"cx.171","Windows probe 0.1.1 с запуском двойным щелчком проверен только на XPS 15 9570. Упрощённый v0.1 не является историей реального продукта. Кандидат v0.2 является экспериментальным кандидатом и ещё не проверен на настоящих машинах разных систем.":"cx.172","Аудит утверждений":"cx.173","19 декабря 2026":"cx.174","Что было неверно в прежнем аудите":"cx.175","Прежний текст утверждал, что наш probe брал VRAM из":"cx.176","как истину, искал AVX2 в описании CPU и писал имя компьютера в профиль. Это описывает упрощённый встроенный скрипт, а не реальный probe 0.1.1. Публиковать такой аудит как историю продукта нельзя.":"cx.177","Что есть в кандидате v0.2":"cx.178","Есть попытки читать VRAM из реестра,":"cx.179",", определять AVX2 через coreinfo и .NET intrinsic, писать":"cx.180",", источник VRAM и":"cx.181",". Это полезные направления, но не доказательство готовности.":"cx.182","Что ещё нужно исправить и проверить":"cx.183","В коде нет заявленного":"cx.184",". Реестровое имя свойства VRAM, выбор GPU, первая карта в":"cx.185",", эвристика AVX2, публичная соль host_hash, семантика CPU boost и проверка profile_sha256 требуют исправления и тестов. iOS не определяется, Linux VRAM не измеряется, macOS и мобильные ветки не проверены на железе.":"cx.186","Решение для пользователя":"cx.187","Основная кнопка скачивает проверенный easy start архив probe 0.1.1. Кандидат v0.2 оставлен только для разработчиков с явной пометкой experimental. Сайт теперь принимает и реальный профиль probe 0.1.1, и упрощённый профиль кандидата.":"cx.188","Измерить машину":"cx.189","CPU, RAM, GPU, диск, скорость памяти, питание и уже установленные модели.":"cx.190","Если данных не хватает, система помечает неизвестное, а не придумывает скорость.":"cx.191","Показать варианты":"cx.192","Быстрый, сбалансированный и глубокий ночной контур с размером загрузки и ограничениями.":"cx.193","Пользователь видит цену до установки.":"cx.194","Получить согласие":"cx.195","Отдельное подтверждение большой загрузки, системных пакетов и изменения настроек.":"cx.196","Без согласия ничего тяжёлого не скачивается.":"cx.197","Поставить недостающее":"cx.198","Движок собирается под машину или скачивается готовым. Backend выбирается по GPU.":"cx.199","При ошибке CUDA честный переход на Vulkan или CPU.":"cx.200","Скачать модель":"cx.201","Прогресс, продолжение после обрыва и выбор диска с достаточным местом.":"cx.202","Повторный запуск продолжает загрузку.":"cx.203","Проверить целостность":"cx.204","Хэши движка и модели, лицензия, источник и совместимость с профилем.":"cx.205","Повреждённый файл не запускается.":"cx.206","Запустить endpoint":"cx.207","Локальный интерфейс и API только на этом компьютере по умолчанию.":"cx.208","Другие программы подключаются без облака.":"cx.209","Доказать автономность":"cx.210","Атомарные задачи, скорость, память, чтение с диска, fallback и качество.":"cx.211","Модель без пройденного теста не получает роль.":"cx.212","Обновить граф":"cx.213","Maximon получает измеренные роли, кэш экспертов, ограничения и утренний отчёт.":"cx.214","Граф можно сохранить и подписать позже.":"cx.215","Также Mistral Large 4 через GGUF":"cx.216","чат":"cx.217","анализ":"cx.218","код":"cx.219","инструменты":"cx.220","16 / 24 ГБ":"cx.221","Флагманская MoE линия на 744B. Плотная часть в RAM, эксперты потоком с диска или из кэша.":"cx.222","На слабом ноутбуке холодная скорость около 0,05–0,1 токена в секунду. Это Deep Night, а не обычный чат.":"cx.223","Исследовательский предел и ночной слой для узлов с большим быстрым SSD.":"cx.224","Vision и инструменты":"cx.225","зрение":"cx.226","328 ГБ, после конверсии 195 ГБ":"cx.227","около 25 ГБ":"cx.228","Большая мультимодальная модель с подготовкой файлов по частям.":"cx.229","Публичное измерение около 20 секунд на токен в тёплом режиме на обычной машине.":"cx.230","Только сильные storage узлы и редкие глубокие задачи.":"cx.231","514 ГБ":"cx.232","120 / 128 ГБ, после конверсии около 25 ГБ":"cx.233","Очень большая модель, где размещение экспертов решает всё.":"cx.234","Требует огромного диска и долгой подготовки. Не первый контур для старого ПК.":"cx.235","Лабораторный узел сети и проверка пределов графа.":"cx.236","Также K3.1 Pro":"cx.237","длинный контекст":"cx.238","32 / 64 ГБ":"cx.239","Самая большая линия каталога. Эксперты читаются с диска гигабайтами в секунду.":"cx.240","Размер загрузки сам по себе исключает большинство домашних машин.":"cx.241","Только специализированный storage узел с несколькими NVMe.":"cx.242","284B, инструменты":"cx.243","16 / 32 ГБ":"cx.244","Большая MoE модель для пакетных задач и ночного анализа.":"cx.245","Около одного токена в секунду на CPU конфигурациях из каталога.":"cx.246","Кандидат для ночного контура после проверки диска и качества.":"cx.247","552B, vision и инструменты":"cx.248","510 ГБ":"cx.249","около 18 ГБ плюс кэш":"cx.250","Мультимодальная большая модель с подготовкой и кэшем экспертов.":"cx.251","Очень большая загрузка и медленный холодный режим.":"cx.252","Редкие задачи на сильном storage узле.":"cx.253","172 ГБ Flash, 564 ГБ Pro":"cx.254","32 / 52 ГБ Flash":"cx.255","Мультимодальная линия для документов, картинок и агентных задач.":"cx.256","Flash уже требует серьёзной RAM, Pro является исследовательским вариантом.":"cx.257","Vision узел для машин с большой RAM и быстрым SSD.":"cx.258","Vision, инструменты, MTP":"cx.259","186 ГБ или GGUF 80–88 ГБ":"cx.260","24 / 32 ГБ, GGUF от 16 ГБ":"cx.261","Сильная MoE линия, где меньшие GGUF варианты могут быть практичнее полной загрузки.":"cx.262","Нужно сравнивать качество квантизации и реальное чтение с диска.":"cx.263","Кандидат сбалансированного контура для машин от 32 ГБ RAM.":"cx.264","решения":"cx.265","от 7,9 до 37 ГБ по моделям":"cx.266","от 8 / 18 ГБ по вариантам":"cx.267","Fast Worker и Thinker":"cx.268","Самая практичная семья для пилота. Есть кодовые, чат, vision и decision варианты.":"cx.269","Конкретная модель и квантизация должны пройти наши тесты качества.":"cx.270","Первый пилот сравнения Ollama, llama.cpp и Colibri.":"cx.271","7B учебная MoE":"cx.272","обучение":"cx.273","тест кэша":"cx.274","14 ГБ, после конверсии 7 ГБ":"cx.275","около 8 ГБ":"cx.276","Маленькая MoE модель для изучения маршрутизации, кэша и графа экспертов.":"cx.277","Качество ниже современных больших моделей. Не обещать сложную автономность.":"cx.278","Безопасный учебный контур и проверка Expert Graph.":"cx.279","картинки":"cx.280","редактирование":"cx.281","12 / 18 ГБ":"cx.282","Текст в картинку и редактирование изображения локально.":"cx.283","Лицензия некоммерческая. На CPU одна картинка может занимать минуты.":"cx.284","Отдельная творческая роль узла с явной пометкой лицензии.":"cx.285","классификация":"cx.286","около 1,7 ГБ":"cx.287","Быстрый выбор из разрешённых вариантов с вероятностью и уверенностью.":"cx.288","Английский язык и узкая задача. Не заменяет чат модель.":"cx.289","Маршрутизация задач, очереди, риск и первичная классификация.":"cx.290","1,95 ГБ":"cx.291","около 1,9 ГБ":"cx.292","Лёгкая модель решений для выбора, оценки и вероятностной классификации.":"cx.293","Английский язык. Нужна проверка на наших русских и эстонских задачах.":"cx.294","Быстрый Sentinel и предварительный фильтр перед большой моделью.":"cx.295","Лёгкий Sentinel с моделью решений":"cx.296","Colibri decision или локальный классификатор":"cx.297","Laya или GLiNER2.5 Decide, затем проверка большой моделью при низкой уверенности":"cx.298","Задача выбора не требует генерации длинного текста. Вероятность и порог уверенности полезнее красивого ответа.":"cx.299","Модели решений из каталога ориентированы на английский. Для русского и эстонского нужен отдельный тест.":"cx.300","Отдельный Image Node":"cx.301","Colibri Qwen Image или другой локальный image runtime":"cx.302","Памяти и диска хватает для локальной генерации, но скорость зависит от GPU и размера картинки.":"cx.303","Лицензия Qwen Image 2.1 некоммерческая. Для коммерческого узла нужна другая модель.":"cx.304","Картинки лучше отдать другому узлу":"cx.305","Sentinel локально, Image Node в сети позже":"cx.306","Лёгкая классификация локально":"cx.307","Для image модели не хватает RAM или свободного диска.":"cx.308","Не скачивать большую image модель до проверки места и лицензии.":"cx.309","Vision Thinker с MoE моделью":"cx.310","Colibri или llama.cpp с vision моделью":"cx.311","Qwen3.8 Flash Next GGUF или MiMo V2.6 Flash после теста":"cx.312","Есть RAM, место и быстрый диск для экспертов и визуального контекста.":"cx.313","Скорость нужно измерить на реальных документах и картинках.":"cx.314","Лёгкий vision контур или Sentinel":"cx.315","Ollama или llama.cpp":"cx.316","Малая vision модель из семейства Qwen3.6 или LFM3-VL":"cx.317","Большая мультимодальная MoE модель будет упираться в RAM или диск.":"cx.318","Сначала проверить качество распознавания на ваших файлах.":"cx.319","Sentinel и быстрый Worker":"cx.320","Малая модель 1.5B–4B или OLMoE для обучения графа":"cx.321","Железо или диск не подходят для потоковой большой MoE модели.":"cx.322","Не обещать генеративную автономность до Autonomy Test.":"cx.323","Быстрый кодовый Worker":"cx.324","llama.cpp или Colibri Qwen3.6 family":"cx.325","Qwen3-Coder 30B A3B в подходящей квантизации или меньшая кодовая модель":"cx.326","Активная часть MoE мала, а задача требует интерактивной скорости и тестов.":"cx.327","На 16 ГБ RAM и 4 ГБ VRAM нужен аккуратный partial offload и проверка контекста.":"cx.328","Deep Night с большой MoE моделью":"cx.329","DeepSeek V4 Flash или GLM 5.2 как исследовательский предел":"cx.330","Есть место, быстрый диск и допустимое ожидание часами. Горячий кэш можно прогреть заранее.":"cx.331","GLM 5.2 требует около 429 ГБ загрузки и может быть очень медленной. Начинать с меньшей модели.":"cx.332","Сбалансированный MoE Thinker":"cx.333","Colibri или llama.cpp":"cx.334","Qwen3.6 35B A3B или Qwen3.8 Flash Next GGUF после сравнения":"cx.335","RAM и NVMe позволяют держать плотную часть и полезный кэш экспертов.":"cx.336","Выбор между движками должен сделать одинаковый Autonomy Test.":"cx.337","Минимальный достаточный локальный контур":"cx.338","Ollama сначала, Colibri как пилот меньшей MoE":"cx.339","3B быстрый слой и 7B или Qwen3-Coder в подходящей квантизации":"cx.340","Это честный старт для старого ПК без огромной загрузки и ложных обещаний.":"cx.341","Большая потоковая модель подождёт измерения диска и первого теста.":"cx.342"," GPU можно использовать для горячих экспертов и слоёв после измерения.":"cx.343"," Тип диска неизвестен, поэтому прогноз скорости предварительный.":"cx.344","<div class=\"eyebrow\">Предварительная рекомендация</div><div class=\"verdict\">":"cx.345","</b></div><div><span>Модель или класс</span><b>":"cx.346","</b></div><div><span>Роль узла</span><b>":"cx.347","</b></div><div><span>Следующий шаг</span><b>Probe Plus и Autonomy Test</b></div></div><div class=\"callout\" style=\"margin-top:16px\"><strong>Честный предел.</strong> ":"cx.348","Нажмите для объяснения":"cx.349","При ошибке.":"cx.350","пилот":"cx.351","следующий":"cx.352","исследование":"cx.353","Движок":"cx.354","из":"cx.355","Загрузка":"cx.356","RAM минимум / измеренная":"cx.357","Роль Maximons":"cx.358","Задачи":"cx.359","Нет движков для фильтра":"cx.360","Выберите другую категорию.":"cx.361","шаг":"cx.362","Среда выполнения":"cx.363","План":"cx.364","Согласие":"cx.365","Установка":"cx.366","Проверка":"cx.367","Запуск":"cx.368","Тест":"cx.369","Отчёт":"cx.370","Deep Thinker":"ui.deepThinker","Research Node":"ui.researchNode","Night Thinker":"ui.nightThinker","Vision Thinker":"ui.visionThinker","Balanced Thinker":"ui.balancedThinker","Image Node":"ui.imageNode","Sentinel Worker":"ui.sentinelWorker","Fast Worker":"ui.fastWorker","Decision model":"ui.decisionModel"};
 var cxOriginalText=new WeakMap();
 var cxOriginalAttrs=new WeakMap();
 function cxLang(){var lang=(document.documentElement.getAttribute('lang')||'en').slice(0,2);return ['en','ru','es','et'].indexOf(lang)===-1?'en':lang;}
 function cxTranslateString(value,lang){
-  if(lang==='ru'||!value)return value;
+  if(!value)return value;
+  var pdict=(window.__MAXIMONS_I18N__||{})[lang]||{};
+  if(/(Движок|шаг) \d+ из \d+/.test(value)&&pdict['cx.354']){
+    return value.replace(/Движок/g,pdict['cx.354']).replace(/шаг/g,pdict['cx.362'])
+      .replace(/ из /g,' '+pdict['cx.355']+' ')
+      .replace(/пилот/g,pdict['cx.351']).replace(/следующий/g,pdict['cx.352']).replace(/исследование/g,pdict['cx.353']);
+  }
+  if(lang==='ru'&&!/^[\u0400-\u04FF]/.test(value.trim())){var rk=CX_KEY_BY_RU[value.trim()];var rd=(window.__MAXIMONS_I18N__||{}).ru||{};return (rk&&rd[rk])?rd[rk]:value;}
+  if(lang==='ru')return value;
   var trimmed=value.trim();
   var key=CX_KEY_BY_RU[trimmed];
   var dict=(window.__MAXIMONS_I18N__||{})[lang]||{};
@@ -9052,14 +9288,14 @@ function cxApplyLanguage(){
 }
 var startSteps=[
 ["Probe","Измерить машину","CPU, RAM, GPU, диск, скорость памяти, питание и уже установленные модели.","Если данных не хватает, система помечает неизвестное, а не придумывает скорость."],
-["Plan","Показать варианты","Быстрый, сбалансированный и глубокий ночной контур с размером загрузки и ограничениями.","Пользователь видит цену до установки."],
-["Consent","Получить согласие","Отдельное подтверждение большой загрузки, системных пакетов и изменения настроек.","Без согласия ничего тяжёлого не скачивается."],
-["Install","Поставить недостающее","Движок собирается под машину или скачивается готовым. Backend выбирается по GPU.","При ошибке CUDA честный переход на Vulkan или CPU."],
-["Download","Скачать модель","Прогресс, продолжение после обрыва и выбор диска с достаточным местом.","Повторный запуск продолжает загрузку."],
-["Verify","Проверить целостность","Хэши движка и модели, лицензия, источник и совместимость с профилем.","Повреждённый файл не запускается."],
-["Start","Запустить endpoint","Локальный интерфейс и API только на этом компьютере по умолчанию.","Другие программы подключаются без облака."],
-["Test","Доказать автономность","Атомарные задачи, скорость, память, чтение с диска, fallback и качество.","Модель без пройденного теста не получает роль."],
-["Report","Обновить граф","Maximon получает измеренные роли, кэш экспертов, ограничения и утренний отчёт.","Граф можно сохранить и подписать позже."]
+["План","Показать варианты","Быстрый, сбалансированный и глубокий ночной контур с размером загрузки и ограничениями.","Пользователь видит цену до установки."],
+["Согласие","Получить согласие","Отдельное подтверждение большой загрузки, системных пакетов и изменения настроек.","Без согласия ничего тяжёлого не скачивается."],
+["Установка","Поставить недостающее","Движок собирается под машину или скачивается готовым. Backend выбирается по GPU.","При ошибке CUDA честный переход на Vulkan или CPU."],
+["Загрузка","Скачать модель","Прогресс, продолжение после обрыва и выбор диска с достаточным местом.","Повторный запуск продолжает загрузку."],
+["Проверка","Проверить целостность","Хэши движка и модели, лицензия, источник и совместимость с профилем.","Повреждённый файл не запускается."],
+["Запуск","Запустить endpoint","Локальный интерфейс и API только на этом компьютере по умолчанию.","Другие программы подключаются без облака."],
+["Тест","Доказать автономность","Атомарные задачи, скорость, память, чтение с диска, fallback и качество.","Модель без пройденного теста не получает роль."],
+["Отчёт","Обновить граф","Maximon получает измеренные роли, кэш экспертов, ограничения и утренний отчёт.","Граф можно сохранить и подписать позже."]
 ];
 var engines=[
 {id:1,name:"GLM 5.2 / 5.3",family:"Также Mistral Large 4 через GGUF",status:"research",color:"purple",tasks:["чат","анализ","код","инструменты"],download:"429 ГБ",ram:"16 / 24 ГБ",role:"Deep Thinker",summary:"Флагманская MoE линия на 744B. Плотная часть в RAM, эксперты потоком с диска или из кэша.",limit:"На слабом ноутбуке холодная скорость около 0,05–0,1 токена в секунду. Это Deep Night, а не обычный чат.",maximons:"Исследовательский предел и ночной слой для узлов с большим быстрым SSD."},
@@ -9168,7 +9404,7 @@ function solve(){
  }
  if(gpu>=8&&task!=='decision')why+=' GPU можно использовать для горячих экспертов и слоёв после измерения.';
  if(diskType==='unknown')warning+=' Тип диска неизвестен, поэтому прогноз скорости предварительный.';
- document.getElementById('solverResult').innerHTML='<div class="eyebrow">Предварительная рекомендация</div><div class="cx-verdict">'+verdict+'</div><p>'+why+'</p><div class="cx-result-grid"><div><span>Runtime</span><b>'+runtime+'</b></div><div><span>Модель или класс</span><b>'+model+'</b></div><div><span>Роль узла</span><b>'+role+'</b></div><div><span>Следующий шаг</span><b>Probe Plus и Autonomy Test</b></div></div><div class="cx-callout" style="margin-top:16px"><strong>Честный предел.</strong> '+warning+'</div>';
+ document.getElementById('solverResult').innerHTML='<div class="eyebrow">Предварительная рекомендация</div><div class="cx-verdict">'+verdict+'</div><p>'+why+'</p><div class="cx-result-grid"><div><span>Среда выполнения</span><b>'+runtime+'</b></div><div><span>Модель или класс</span><b>'+model+'</b></div><div><span>Роль узла</span><b>'+role+'</b></div><div><span>Следующий шаг</span><b>Probe Plus и Autonomy Test</b></div></div><div class="cx-callout" style="margin-top:16px"><strong>Честный предел.</strong> '+warning+'</div>';
 }
 
 function cxSolve(){solve();cxTranslateSubtree(document.getElementById('solverResult'));syncRanges();}
