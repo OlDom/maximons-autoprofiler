@@ -525,7 +525,7 @@
   .cx-roadmap{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}.cx-phase{background:var(--bg-panel);border:1px solid var(--line);border-top:4px solid var(--text-lo);border-radius:13px;padding:17px}
   .cx-phase.now{border-top-color:var(--accent)}.cx-phase.next{border-top-color:var(--warn)}.cx-phase.future{border-top-color:var(--axis-decision)}
   .cx-phase .when{font-family:var(--mono);font-size:11px;text-transform:uppercase;color:var(--text-lo)}.cx-phase h3{font-size:17px;margin-top:8px}.cx-phase p{font-size:13px}
-  .measured-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}.measured-strip div{background:var(--bg-panel);border:1px solid var(--line);border-radius:12px;padding:12px}.measured-strip b{display:block;color:var(--text-hi);font-size:20px}.measured-strip span{color:var(--text-lo);font-size:12px}.measured-note{border-left:3px solid var(--warn);padding:8px 12px;color:var(--text-mid);margin:12px 0}@media(max-width:700px){.measured-strip{grid-template-columns:1fr}}dialog.cx-dialog[open]{display:block}dialog.cx-dialog{width:min(760px,calc(100vw - 28px));max-height:calc(100dvh - 36px);overflow:auto;border:1px solid var(--line-hi);border-radius:20px;background:var(--bg-panel);color:var(--text-mid);padding:0;box-shadow:0 30px 90px rgba(0,0,0,.65)}
+  .measured-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:10px;margin:16px 0}.measured-strip div{background:var(--bg-panel);border:1px solid var(--line);border-radius:12px;padding:12px}.measured-strip b{display:block;color:var(--text-hi);font-size:20px}.measured-strip span{color:var(--text-lo);font-size:12px}.measured-note{border-left:3px solid var(--warn);padding:8px 12px;color:var(--text-mid);margin:12px 0}@media(max-width:700px){.measured-strip{grid-template-columns:1fr}}dialog.cx-dialog[open]{display:block}dialog.cx-dialog{width:min(760px,calc(100vw - 28px));max-height:calc(100dvh - 36px);overflow:auto;border:1px solid var(--line-hi);border-radius:20px;background:var(--bg-panel);color:var(--text-mid);padding:0;box-shadow:0 30px 90px rgba(0,0,0,.65)}
   dialog.cx-dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(5px)}
   .cx-modal-head{position:sticky;top:0;background:var(--bg-panel);border-bottom:1px solid var(--line);padding:20px 24px;display:flex;justify-content:space-between;gap:18px;align-items:flex-start}
   .cx-modal-head h3{font-size:28px;margin:4px 0}.cx-close{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--bg-raised);color:var(--text-hi);cursor:pointer;font-size:22px;flex:0 0 auto}
@@ -588,10 +588,16 @@
   @media(max-width:640px){.sav .orch-file{grid-template-columns:minmax(0,1fr)}}
 
 
-  .trust-lines{display:grid;gap:8px;margin-top:18px;max-width:680px}
-  .trust-lines div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg-panel);overflow-wrap:anywhere}
-  .source-line{margin-top:12px;font-size:13px;color:var(--text-mid);overflow-wrap:anywhere}
-  .source-line code{word-break:break-all}
+  .trust-panel{margin-top:18px;max-width:680px;min-width:0;border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--bg-panel)}
+  .trust-chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .trust-chip{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.4;color:var(--text-mid);overflow-wrap:anywhere;min-width:0}
+  .trust-chip b{display:block;font-size:13.5px;color:var(--text-hi)}
+  .sha-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);font-size:13px;color:var(--text-mid)}
+  .sha-row code{font-size:12.5px;padding:3px 8px;border:1px solid var(--line);border-radius:8px;color:var(--text-hi);white-space:nowrap}
+  .sha-copy{border:1px solid var(--line);border-radius:8px;padding:4px 10px;background:transparent;color:var(--text);cursor:pointer;font:inherit;font-size:12.5px}
+  .sha-copy:hover{border-color:var(--accent);color:var(--accent)}
+  .sha-note{margin-top:8px;font-size:12.5px;line-height:1.45;color:var(--text-mid);overflow-wrap:anywhere}
+  @media(max-width:640px){.trust-chips{grid-template-columns:minmax(0,1fr)}.sha-row code{white-space:normal;overflow-wrap:anywhere}}
   .layer-nav{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 18px}
   .layer-nav a{border:1px solid var(--line);border-radius:999px;padding:8px 12px;color:var(--text);text-decoration:none;background:var(--bg-panel)}
   details.layer{border-top:1px solid var(--line)}
@@ -602,12 +608,14 @@
   .footer-links{display:flex;flex-wrap:wrap;gap:10px 16px;margin-top:14px}
   .footer-links a{overflow-wrap:anywhere}
   @media(max-width:640px){.layer-nav a{flex:1 1 42%;text-align:center}details.layer>summary{font-size:19px}}
-  .measured-strip{margin-top:18px;max-width:680px}
+  .measured-strip{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);max-width:680px}
+  .trust-panel .measured-strip{display:block;max-width:none}
   .measured-strip h2{font-size:15px;margin:0 0 10px;color:var(--text-hi);overflow-wrap:anywhere}
-  .contour-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .contour-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:10px}
   .contour-card{border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:12px;padding:12px;background:var(--bg-panel);min-width:0}
-  .contour-card b{display:block;font-size:22px;color:var(--text-hi);overflow-wrap:anywhere}
-  .contour-card span{display:block;margin-top:4px;font-size:13px;line-height:1.45;color:var(--text-mid);overflow-wrap:anywhere}
+  .contour-card b{display:block;font-size:27px;line-height:1.1;color:var(--text-hi);overflow-wrap:normal;word-break:normal;white-space:nowrap}
+  .contour-name{display:block;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+  .contour-card span{display:block;margin-top:4px;font-size:13px;line-height:1.45;color:var(--text-mid);overflow-wrap:break-word;word-break:normal}
   .measured-note{margin-top:10px;font-size:13px;line-height:1.5;color:var(--text-mid);overflow-wrap:anywhere}
   @media(max-width:640px){.contour-cards{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -658,22 +666,31 @@
             <button type="button" class="btn btn-primary" id="downloadProbeBtn" data-i18n="hero.cta1">↓ Download Windows probe 0.1.1</button>
             <a href="#graph" class="btn" data-i18n="hero.cta2">Upload profile / demo</a>
           </div>
-          <div class="trust-lines">
-            <div data-i18n="hero.trust1">Probe verified on XPS 15 9570, contours measured 31 Dec 2026. Lenovo and third-computer benchmarks still pending.</div>
-            <div data-i18n="hero.trust2">Probe installs nothing, sends nothing and writes local files only. Builder is a later, separate network stage.</div>
-            <div data-i18n="hero.trust3">macOS, Linux and mobile are experimental. Mobile is a future Sentinel roadmap, not a local LLM promise.</div>
-          </div>
-          <div class="measured-strip">
-            <h2 data-i18n="hero.measured.title">Measured on XPS-class hardware, 31 Dec 2026: GTX 1050 Ti 4 GB, daytime, browser open</h2>
-            <div class="contour-cards">
-              <div class="contour-card"><b>22.8 tok/s</b><span data-i18n="hero.measured.fast">Fast 3B instruct, fully on GPU, generation tg128</span></div>
-              <div class="contour-card"><b>9.2 tok/s</b><span data-i18n="hero.measured.worker">Worker 8B at ngl 30 of 36; cliff at 31</span></div>
-              <div class="contour-card"><b>8.31 tok/s</b><span data-i18n="hero.measured.thinker">Thinker MoE 30B-A3B at ncmoe 38; sustained 7.68</span></div>
+          <div class="trust-panel">
+            <div class="trust-chips">
+              <div class="trust-chip" data-i18n="hero.chip1"><b>Probe: local only</b>Installs nothing, sends nothing</div>
+              <div class="trust-chip" data-i18n="hero.chip2"><b>Builder: later</b>Separate network stage</div>
+              <div class="trust-chip" data-i18n="hero.chip3"><b>Other systems: experimental</b>macOS, Linux, mobile</div>
+              <div class="trust-chip" data-i18n="hero.chip4"><b>Lenovo: pending</b>XPS 15 9570 verified</div>
             </div>
-            <p class="measured-note" data-i18n="hero.measured.note">Speed measured, quality not proven. Free RAM fell to 0.74 GB in endurance, so a health gate checks RAM before Thinker. Details and scripts: second layer, measure/ in the repository.</p>
+            <div class="measured-strip">
+              <h2 data-i18n="hero.measured.title">Measured 31 Dec 2026 · GTX 1050 Ti 4 GB · daytime, browser open</h2>
+              <div class="contour-cards">
+                <div class="contour-card"><span class="contour-name">Fast</span><b>22.8 tok/s</b><span data-i18n="hero.measured.fast">3B instruct · full GPU · tg128</span></div>
+                <div class="contour-card"><span class="contour-name">Worker</span><b>9.2 tok/s</b><span data-i18n="hero.measured.worker">8B · ngl 30/36 · cliff at 31</span></div>
+                <div class="contour-card"><span class="contour-name">Thinker MoE</span><b>8.31 tok/s</b><span data-i18n="hero.measured.thinker">30B-A3B · ncmoe 38 · sustained 7.68</span></div>
+              </div>
+              <p class="measured-note"><span data-i18n="hero.measured.note">Speed measured, quality not proven. Free RAM fell to 0.74 GB, so a health gate checks RAM before Thinker.</span> <a href="#architecture" data-i18n="hero.details">Details and scripts ↓</a></p>
+            </div>
+            <div class="sha-row">
+              <span data-i18n="hero.source">Easy-start ZIP SHA256</span>
+              <code title="2886b06f90027d1e50190eb5edd991659f360d2c266f12835b05cead3d5cfd73">2886b06f…d73</code>
+              <button type="button" class="copy-btn sha-copy" data-copy="2886b06f90027d1e50190eb5edd991659f360d2c266f12835b05cead3d5cfd73" data-i18n="hero.copySha">Copy</button>
+              <a href="https://github.com/OlDom/maximons-autoprofiler" target="_blank" rel="noopener">GitHub</a>
+              <a href="https://github.com/OlDom/maximons-autoprofiler/releases/tag/v0.1.1" target="_blank" rel="noopener">Release v0.1.1</a>
+            </div>
+            <p class="sha-note" data-i18n="hero.shaNote">SHA256 catches file damage, not site substitution. Signature or attestation is the next step.</p>
           </div>
-          <p class="source-line"><span data-i18n="hero.source">Source and release on GitHub. Easy-start ZIP SHA256:</span> <code>2886b06f90027d1e50190eb5edd991659f360d2c266f12835b05cead3d5cfd73</code> · <a href="https://github.com/OlDom/maximons-autoprofiler" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/OlDom/maximons-autoprofiler/releases/tag/v0.1.1" target="_blank" rel="noopener">Release v0.1.1</a></p>
-          <p class="source-line" data-i18n="hero.shaNote">SHA256 catches a corrupted or mismatched download. It does not prove the site itself was not substituted, because a substituted site could publish a matching hash. A signature or attestation is the next step and is not ready yet.</p>
         </div>
 
         <div class="terminal" role="img" aria-label="PowerShell example">
@@ -4757,7 +4774,7 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "hero.stepUpload":"2 · Upload hardware_profile.json here",
       "hero.stepRun":"1 · Unzip and double-click run_probe.bat",
       "hero.terminalTitle":"Windows easy start",
-      "hero.source":"Source and release on GitHub. Easy-start ZIP SHA256:",
+      "hero.source":"Easy-start ZIP SHA256","hero.copySha":"Copy","hero.details":"Details and scripts ↓","hero.chip1":"<b>Probe: local only</b>Installs nothing, sends nothing","hero.chip2":"<b>Builder: later</b>Separate network stage","hero.chip3":"<b>Other systems: experimental</b>macOS, Linux, mobile","hero.chip4":"<b>Lenovo: pending</b>XPS 15 9570 verified",
       "hero.trust3":"macOS, Linux and mobile are experimental. Mobile is a future Sentinel roadmap, not a local LLM promise.",
       "hero.trust2":"Probe installs nothing, sends nothing and writes local files only. Builder is a later, separate network stage.",
       "hero.trust1":"Probe verified on XPS 15 9570, contours measured 31 Dec 2026. Lenovo and third-computer benchmarks still pending.",
@@ -5014,11 +5031,11 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "hw.eyebrow":"Measurement tests · 31 December 2026",
       "hw.title":"Estimates replaced by measured contours",
       "hw.scripts":"Scripts are in measure/ in the repository: measure_contours.ps1 sweeps layers and experts, endurance.ps1 logs telemetry every 10 seconds, summarize_proven_by.ps1 builds proven_by.json. Nothing downloads without -Download, hashes check only with -VerifyHash, MoE can be skipped with -SkipMoE. They measure speed and endurance only.",
-      "hero.measured.title":"Measured on XPS-class hardware, 31 Dec 2026: GTX 1050 Ti 4 GB, daytime, browser open",
-      "hero.measured.fast":"Fast 3B instruct, fully on GPU, generation tg128",
-      "hero.measured.worker":"Worker 8B at ngl 30 of 36; cliff at 31",
-      "hero.measured.thinker":"Thinker MoE 30B-A3B at ncmoe 38; sustained 7.68",
-      "hero.measured.note":"Speed measured, quality not proven. Free RAM fell to 0.74 GB in endurance, so a health gate checks RAM before Thinker. Details and scripts: second layer, measure/ in the repository.",
+      "hero.measured.title":"Measured 31 Dec 2026 · GTX 1050 Ti 4 GB · daytime, browser open",
+      "hero.measured.fast":"3B instruct · full GPU · tg128",
+      "hero.measured.worker":"8B · ngl 30/36 · cliff at 31",
+      "hero.measured.thinker":"30B-A3B · ncmoe 38 · sustained 7.68",
+      "hero.measured.note":"Speed measured, quality not proven. Free RAM fell to 0.74 GB, so a health gate checks RAM before Thinker.",
       "matrix.r3.c":"Measured 31 Dec daytime: Fast 3B instruct full GPU pp484 tg22.8; Worker Qwen3-8B ngl30/36 pp197 peak, 140 hot, tg9.2; Thinker MoE 30B-A3B ncmoe38/48 pp169/166, tg8.31 short, 7.68 sustained",
       "matrix.r3.limit":"Memory cliffs: 8B collapses at ngl31, MoE pp halves at ncmoe36. Prompt speed thermally sensitive, generation stable. Chrome open, 49 processes; free RAM fell to 0.74 GB in endurance, health gate before Thinker. Quality not proven; night, wall power, long context and autonomy not proven",
       "sav.result.okTitle":"Switch allowed",
@@ -5065,7 +5082,7 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       'role.Coordinator':'Coordinates other nodes and roles: dispatches atomic tasks, verifies results.',
       'role.mainDesc':'Primary profile. Contour: <strong>{contour}</strong>. Roles: <strong>{roles}</strong>.',
       'role.unknown':'Node role.',
-      "hero.shaNote":"SHA256 catches a corrupted or mismatched download. It does not prove the site itself was not substituted, because a substituted site could publish a matching hash. A signature or attestation is the next step and is not ready yet.",
+      "hero.shaNote":"SHA256 catches file damage, not site substitution. Signature or attestation is the next step.",
       "profile.privacy":"Probe 0.1.1 profile contains no personal identifiers: no serial numbers, user name, MAC addresses or document paths. It still describes your machine. A v0.2 profile and profiles from other people may contain machine details: do not publish them.",
       "metric.storage":"Storage",
       "metric.power":"Power",
@@ -5542,7 +5559,7 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "hero.stepUpload":"2 · Загрузи hardware_profile.json сюда",
       "hero.stepRun":"1 · Распакуй и запусти run_probe.bat двойным щелчком",
       "hero.terminalTitle":"Windows easy start",
-      "hero.source":"Исходники и релиз на GitHub. SHA256 easy-start ZIP:",
+      "hero.source":"SHA256 easy-start ZIP","hero.copySha":"Копировать","hero.details":"Детали и скрипты ↓","hero.chip1":"<b>Probe: только локально</b>Ничего не устанавливает и не отправляет","hero.chip2":"<b>Builder: позже</b>Отдельный сетевой этап","hero.chip3":"<b>Другие системы: экспериментально</b>macOS, Linux, мобильные","hero.chip4":"<b>Lenovo: ещё pending</b>XPS 15 9570 проверен",
       "hero.trust3":"macOS, Linux и мобильные устройства экспериментальные. Мобильный Sentinel это будущий roadmap, а не обещание локальной LLM.",
       "hero.trust2":"Probe ничего не устанавливает, ничего не отправляет и пишет только локальные файлы. Builder это более поздний отдельный сетевой этап.",
       "hero.trust1":"Probe проверен на XPS 15 9570, контуры измерены 31 дек 2026. Бенчмарки Lenovo и третьего компьютера ещё pending.",
@@ -5799,11 +5816,11 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "hw.eyebrow":"Тесты измерения · 31 декабря 2026",
       "hw.title":"Оценки заменены измеренными контурами",
       "hw.scripts":"Скрипты лежат в measure/ в репозитории: measure_contours.ps1 перебирает слои и экспертов, endurance.ps1 пишет телеметрию каждые 10 секунд, summarize_proven_by.ps1 собирает proven_by.json. Ничего не качается без -Download, хэши проверяются только с -VerifyHash, MoE пропускается флагом -SkipMoE. Измеряют только скорость и выносливость.",
-      "hero.measured.title":"Измерено на железе класса XPS, 31 дек 2026: GTX 1050 Ti 4 ГБ, днём, браузер открыт",
-      "hero.measured.fast":"Fast 3B instruct, полностью на GPU, генерация tg128",
-      "hero.measured.worker":"Worker 8B при ngl 30 из 36; обрыв на 31",
-      "hero.measured.thinker":"Thinker MoE 30B-A3B при ncmoe 38; устойчиво 7.68",
-      "hero.measured.note":"Скорость измерена, качество не доказано. Свободная RAM в endurance упала до 0.74 ГБ, поэтому health gate проверяет RAM перед Thinker. Детали и скрипты: второй слой, measure/ в репозитории.",
+      "hero.measured.title":"Измерено 31 дек 2026 · GTX 1050 Ti 4 ГБ · днём, браузер открыт",
+      "hero.measured.fast":"3B instruct · полностью на GPU · tg128",
+      "hero.measured.worker":"8B · ngl 30/36 · обрыв на 31",
+      "hero.measured.thinker":"30B-A3B · ncmoe 38 · устойчиво 7.68",
+      "hero.measured.note":"Скорость измерена, качество не доказано. Свободная RAM упала до 0.74 ГБ, поэтому health gate проверяет RAM перед Thinker.",
       "matrix.r3.c":"Измерено 31 дек днём: Fast 3B instruct полностью GPU pp484 tg22.8; Worker Qwen3-8B ngl30/36 pp197 пик, 140 горячий, tg9.2; Thinker MoE 30B-A3B ncmoe38/48 pp169/166, tg8.31 короткий, 7.68 устойчивый",
       "matrix.r3.limit":"Обрывы памяти: 8B рушится при ngl31, pp MoE падает вдвое при ncmoe36. Скорость промпта чувствительна к теплу, генерация стабильна. Chrome открыт, 49 процессов; свободная RAM в endurance упала до 0.74 ГБ, health gate перед Thinker. Качество не доказано; ночь, ватты, длинный контекст и автономность не доказаны",
       "sav.result.okTitle":"Переключение разрешено",
@@ -5850,7 +5867,7 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       'role.Coordinator':'Координация других узлов и ролей: раздача атомарных задач, проверка результатов.',
       'role.mainDesc':'Основной профиль. Контур: <strong>{contour}</strong>. Роли: <strong>{roles}</strong>.',
       'role.unknown':'Роль узла.',
-      "hero.shaNote":"SHA256 ловит повреждённую загрузку и несовпадение с опубликованным хешем. Он не доказывает, что сам сайт не подменили, потому что подменённый сайт может опубликовать совпадающий хеш. Подпись или attestation следующий шаг и пока не готовы.",
+      "hero.shaNote":"SHA256 ловит повреждение файла, а не подмену сайта. Подпись или attestation следующий шаг.",
       "profile.privacy":"В профиле probe 0.1.1 нет личных идентификаторов: нет серийных номеров, имени пользователя, MAC адресов и путей документов. Он всё равно описывает твою машину. В профиле v0.2 и профилях других людей могут быть сведения о машине: не публикуй их.",
       "metric.storage":"Накопитель",
       "metric.power":"Питание",
@@ -6327,7 +6344,7 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "hero.stepUpload":"2 · Sube hardware_profile.json aquí",
       "hero.stepRun":"1 · Descomprime y haz doble clic en run_probe.bat",
       "hero.terminalTitle":"Windows easy start",
-      "hero.source":"Código y release en GitHub. SHA256 del ZIP easy-start:",
+      "hero.source":"SHA256 del ZIP easy-start","hero.copySha":"Copiar","hero.details":"Detalles y scripts ↓","hero.chip1":"<b>Probe: solo local</b>No instala ni envía nada","hero.chip2":"<b>Builder: después</b>Etapa de red separada","hero.chip3":"<b>Otros sistemas: experimentales</b>macOS, Linux, móvil","hero.chip4":"<b>Lenovo: pendiente</b>XPS 15 9570 verificado",
       "hero.trust3":"macOS, Linux y móvil son experimentales. El Sentinel móvil es roadmap futuro, no una promesa de LLM local.",
       "hero.trust2":"Probe no instala nada, no envía nada y solo escribe archivos locales. Builder es una etapa de red posterior y separada.",
       "hero.trust1":"Probe verificado en XPS 15 9570, contornos medidos el 31 dic 2026. Benchmarks de Lenovo y un tercer ordenador aún pendientes.",
@@ -6584,11 +6601,11 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "hw.eyebrow":"Pruebas de medición · 31 de diciembre de 2026",
       "hw.title":"Estimaciones reemplazadas por contornos medidos",
       "hw.scripts":"Los scripts están en measure/ en el repositorio: measure_contours.ps1 barre capas y expertos, endurance.ps1 registra telemetría cada 10 segundos, summarize_proven_by.ps1 construye proven_by.json. Nada se descarga sin -Download, los hashes se verifican solo con -VerifyHash, MoE se omite con -SkipMoE. Miden solo velocidad y resistencia.",
-      "hero.measured.title":"Medido en hardware clase XPS, 31 dic 2026: GTX 1050 Ti 4 GB, de día, navegador abierto",
-      "hero.measured.fast":"Fast 3B instruct, GPU completa, generación tg128",
-      "hero.measured.worker":"Worker 8B con ngl 30 de 36; acantilado en 31",
-      "hero.measured.thinker":"Thinker MoE 30B-A3B con ncmoe 38; sostenido 7.68",
-      "hero.measured.note":"Velocidad medida, calidad no probada. La RAM libre cayó a 0.74 GB en resistencia, así que un health gate revisa la RAM antes de Thinker. Detalles y scripts: segunda capa, measure/ en el repositorio.",
+      "hero.measured.title":"Medido el 31 dic 2026 · GTX 1050 Ti 4 GB · de día, navegador abierto",
+      "hero.measured.fast":"3B instruct · GPU completa · tg128",
+      "hero.measured.worker":"8B · ngl 30/36 · acantilado en 31",
+      "hero.measured.thinker":"30B-A3B · ncmoe 38 · sostenido 7.68",
+      "hero.measured.note":"Velocidad medida, calidad no probada. La RAM libre cayó a 0.74 GB, así que un health gate revisa la RAM antes de Thinker.",
       "matrix.r3.c":"Medido 31 dic de día: Fast 3B instruct GPU completa pp484 tg22.8; Worker Qwen3-8B ngl30/36 pp197 pico, 140 caliente, tg9.2; Thinker MoE 30B-A3B ncmoe38/48 pp169/166, tg8.31 corto, 7.68 sostenido",
       "matrix.r3.limit":"Acantilados de memoria: 8B colapsa en ngl31, pp MoE cae a la mitad en ncmoe36. Prompt sensible al calor, generación estable. Chrome abierto, 49 procesos; RAM libre cayó a 0.74 GB en resistencia, health gate antes de Thinker. Calidad no probada; noche, vatios, contexto largo y autonomía no probados",
       "sav.result.okTitle":"Cambio permitido",
@@ -6635,7 +6652,7 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       'role.Coordinator':'Coordina otros nodos y roles: despacha tareas atómicas, verifica resultados.',
       'role.mainDesc':'Perfil principal. Contorno: <strong>{contour}</strong>. Roles: <strong>{roles}</strong>.',
       'role.unknown':'Rol del nodo.',
-      "hero.shaNote":"SHA256 detecta una descarga dañada o que no coincide. No prueba que el sitio mismo no fue sustituido, porque un sitio sustituido podría publicar un hash coincidente. Una firma o attestation es el paso siguiente y aún no está lista.",
+      "hero.shaNote":"SHA256 detecta daño del archivo, no sustitución del sitio. Una firma o attestation es el paso siguiente.",
       "profile.privacy":"El perfil de probe 0.1.1 no contiene identificadores personales: sin números de serie, nombre de usuario, direcciones MAC ni rutas de documentos. Aun así describe tu máquina. Un perfil v0.2 y los perfiles de otras personas pueden contener datos de la máquina: no los publiques.",
       "metric.storage":"Almacenamiento",
       "metric.power":"Energía",
