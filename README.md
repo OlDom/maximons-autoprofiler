@@ -39,6 +39,7 @@ A large MoE model is not automatically a fast chat on an old laptop. Placement, 
 `probe/` contains the local hardware probe and its documentation.
 `site/` contains the standalone website files.
 `matrix/` contains the capability matrix.
+`measure/` contains contour measurement scripts (layer and expert sweeps, endurance log, proven_by summary). They measure speed and endurance only; nothing downloads without `-Download`, hashes check only with `-VerifyHash`.
 `examples/` contains example profiles.
 `docs/` contains architecture, roadmap, privacy and AI setup notes.
 `assets/` contains demo media and public project assets.

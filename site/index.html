@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0A0B0D" id="themeColorMeta">
 
 <title>LLM+ AutoProfiler — what can your old Windows PC really run?</title>
-<meta name="description" content="Measure an old Windows computer in about two minutes and get a preliminary capability graph. Probe 0.1.1 is verified on Dell XPS 15 9570 only; other systems are experimental and benchmark results are pending.">
+<meta name="description" content="Measure an old Windows computer in about two minutes and get a preliminary capability graph. Probe 0.1.1 is verified on Dell XPS 15 9570 only; other systems are experimental; XPS daytime contours were measured 31 December 2026, Lenovo and clean-snapshot benchmarks are pending.">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <link rel="canonical" href="https://oldom.github.io/maximons-autoprofiler/">
 <link rel="alternate" hreflang="en" href="https://oldom.github.io/maximons-autoprofiler/">
@@ -602,6 +602,14 @@
   .footer-links{display:flex;flex-wrap:wrap;gap:10px 16px;margin-top:14px}
   .footer-links a{overflow-wrap:anywhere}
   @media(max-width:640px){.layer-nav a{flex:1 1 42%;text-align:center}details.layer>summary{font-size:19px}}
+  .measured-strip{margin-top:18px;max-width:680px}
+  .measured-strip h2{font-size:15px;margin:0 0 10px;color:var(--text-hi);overflow-wrap:anywhere}
+  .contour-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .contour-card{border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:12px;padding:12px;background:var(--bg-panel);min-width:0}
+  .contour-card b{display:block;font-size:22px;color:var(--text-hi);overflow-wrap:anywhere}
+  .contour-card span{display:block;margin-top:4px;font-size:13px;line-height:1.45;color:var(--text-mid);overflow-wrap:anywhere}
+  .measured-note{margin-top:10px;font-size:13px;line-height:1.5;color:var(--text-mid);overflow-wrap:anywhere}
+  @media(max-width:640px){.contour-cards{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -651,9 +659,18 @@
             <a href="#graph" class="btn" data-i18n="hero.cta2">Upload profile / demo</a>
           </div>
           <div class="trust-lines">
-            <div data-i18n="hero.trust1">Probe verified on Dell XPS 15 9570 only. Lenovo profile and benchmarks on Lenovo and a third computer are still pending; hardware assessment is not proof.</div>
+            <div data-i18n="hero.trust1">Probe verified on XPS 15 9570, contours measured 31 Dec 2026. Lenovo and third-computer benchmarks still pending.</div>
             <div data-i18n="hero.trust2">Probe installs nothing, sends nothing and writes local files only. Builder is a later, separate network stage.</div>
             <div data-i18n="hero.trust3">macOS, Linux and mobile are experimental. Mobile is a future Sentinel roadmap, not a local LLM promise.</div>
+          </div>
+          <div class="measured-strip">
+            <h2 data-i18n="hero.measured.title">Measured on XPS-class hardware, 31 Dec 2026: GTX 1050 Ti 4 GB, daytime, browser open</h2>
+            <div class="contour-cards">
+              <div class="contour-card"><b>22.8 tok/s</b><span data-i18n="hero.measured.fast">Fast 3B instruct, fully on GPU, generation tg128</span></div>
+              <div class="contour-card"><b>9.2 tok/s</b><span data-i18n="hero.measured.worker">Worker 8B at ngl 30 of 36; cliff at 31</span></div>
+              <div class="contour-card"><b>8.31 tok/s</b><span data-i18n="hero.measured.thinker">Thinker MoE 30B-A3B at ncmoe 38; sustained 7.68</span></div>
+            </div>
+            <p class="measured-note" data-i18n="hero.measured.note">Speed measured, quality not proven. Free RAM fell to 0.74 GB in endurance, so a health gate checks RAM before Thinker. Details and scripts: second layer, measure/ in the repository.</p>
           </div>
           <p class="source-line"><span data-i18n="hero.source">Source and release on GitHub. Easy-start ZIP SHA256:</span> <code>2886b06f90027d1e50190eb5edd991659f360d2c266f12835b05cead3d5cfd73</code> · <a href="https://github.com/OlDom/maximons-autoprofiler" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/OlDom/maximons-autoprofiler/releases/tag/v0.1.1" target="_blank" rel="noopener">Release v0.1.1</a></p>
           <p class="source-line" data-i18n="hero.shaNote">SHA256 catches a corrupted or mismatched download. It does not prove the site itself was not substituted, because a substituted site could publish a matching hash. A signature or attestation is the next step and is not ready yet.</p>
@@ -892,6 +909,16 @@
         </div>
         <p class="validator-honest" style="margin-top:10px" data-i18n="stand.repos">Repositories: OlDom/maximons-autoprofiler is the main public repository; ainsoosaar/maximons-autoprofiler is the companion repository with the working core.</p>
         <p class="validator-honest" style="margin-top:10px" data-i18n="stand.honest">Next step: egress off measured by OS counters, the physical Lenovo profile, then benchmarks on Lenovo and a third computer. Until then the graph is a hardware estimate and candidate roles stay not admitted without proven_by.</p>
+        <div class="eyebrow" style="margin-top:22px" data-i18n="hw.eyebrow">Measurement tests · 31 December 2026</div>
+        <h3 data-i18n="hw.title">Estimates replaced by measured contours</h3>
+        <p class="validator-honest" style="margin-top:10px" data-i18n="hw.lead">Hardware contours measured 31 December 2026 on the XPS class machine, i7-8750H, 15.72 GB RAM, GTX 1050 Ti Max-Q 4 GB, Windows, llama.cpp b13852 llama-bench, 6 threads, KV q8_0, daytime with Chrome open, 49 Chrome processes. Model SHA256 values matched Hugging Face for all three models, as reported. Artifacts are named proven_by.json, bench JSON and endurance_log.csv at 10 second steps; their contents were not supplied here and are not invented.</p>
+        <div class="orch-roles">
+          <div class="orch-role"><b data-i18n="hw.fast.t">Fast, measured</b><span data-i18n="hw.fast.b">Qwen2.5-3B instruct Q4_K_M, not coder, full GPU: pp512 484 tok/s, tg128 22.8 tok/s. The working Ollama qwen2.5-coder:3b is a different model of the same size class, so this speed is not transferred to it without its own run.</span></div>
+          <div class="orch-role"><b data-i18n="hw.worker.t">Worker, measured</b><span data-i18n="hw.worker.b">Qwen3-8B Q4_K_M at ngl 30 of 36: pp peak 197 tok/s, hot 140 tok/s, tg 9.2 tok/s. Peak and sustained prompt speed are both shown; prompt processing is thermally sensitive, generation was stable. The optimum sits at a memory cliff: 8B collapses at ngl 31.</span></div>
+          <div class="orch-role"><b data-i18n="hw.thinker.t">Thinker MoE, measured speed only</b><span data-i18n="hw.thinker.b">Qwen3-30B-A3B IQ3_XXS at ncmoe 38 of 48: pp512 169 tok/s, pp2048 166 tok/s, tg short 8.31 tok/s, sustained tg4096 7.68 tok/s. Before MoE, free RAM was 9.37 GB despite a 12 GiB model, because only active experts are paged in. Prompt speed halves at ncmoe 36. Health gate: check free RAM before starting Thinker. MoE quality is not proven.</span></div>
+        </div>
+        <p class="validator-honest" style="margin-top:10px" data-i18n="hw.scripts">Scripts are in measure/ in the repository: measure_contours.ps1 sweeps layers and experts, endurance.ps1 logs telemetry every 10 seconds, summarize_proven_by.ps1 builds proven_by.json. Nothing downloads without -Download, hashes check only with -VerifyHash, MoE can be skipped with -SkipMoE. They measure speed and endurance only.</p>
+        <p class="validator-honest" style="margin-top:10px" data-i18n="hw.limits">Endurance 15 minutes: GPU 62 to 72 C, clock 1430 to 1177 MHz, VRAM 3851 of 4095 MiB, free RAM fell to 0.74 GB with the browser open. Not proven: MoE quality, night conditions, wall power, long context, autonomy. Repeat on a clean snapshot with browser closed and AC power before calling these presets proven for another machine.</p>
       </div>
 
       </details>
@@ -917,7 +944,7 @@
         <div class="eyebrow" data-i18n="builder.eyebrow">Phase 1 · Builder</div>
         <h2 id="builder-title" data-i18n="builder.title">Check your system, install only what is missing, generate a profile-based config</h2>
         <p data-i18n="builder.lead">Builder takes the model contour from your profile where that is honestly possible. Context and num_gpu are preset estimates from RAM and VRAM until a benchmark measures them. Install steps first check what is missing and install only MISS or STUB items, after your confirmation. Non-Windows paths are experimental until tested on real hardware.</p>
-        <p class="validator-honest" data-i18n="builder.fixed">Honest limits: the model contour comes from the profile graph where possible; context and num_gpu are preset estimates, marked as preset, not measured on your machine. Night uses local qwen-night only; there is no public download and no build for it in this package, so the guard stops Night when that local model is absent.</p>
+        <p class="validator-honest" data-i18n="builder.fixed">Honest limits: the model contour comes from the profile graph where possible; context and num_gpu are preset estimates, marked as preset, not measured on your machine. Night uses local qwen-night only; there is no public download and no build for it in this package, so the guard stops Night when that local model is absent. Builder preset num_gpu=20 for 7B stays an estimate until measured on your machine; for 8B the measured optimum was ngl 30, and measure/ is that measurement. Builder preset num_gpu=20 for 7B stays an estimate until measured on your machine; for 8B the measured optimum was ngl 30, and measure/ is that measurement. Measured XPS preset, daytime with Chrome open: Fast 3B instruct full GPU, Worker 8B ngl30/36 with cliff at 31, Thinker MoE ncmoe38/48 with pp cliff at 36 and a free-RAM health gate before start. Repeat on a clean snapshot before trusting it on another machine.</p>
       </div>
 
       <div class="os-tabs" role="tablist" aria-label="Operating system">
@@ -1858,9 +1885,9 @@ foreach ($c in $tools) {
             </tr>
             <tr class="warn">
               <td data-i18n="matrix.r3.hw">GTX 1050 Ti 4 GB, 16 GB RAM</td>
-              <td data-i18n="matrix.r3.c">3B fast layer, 7B partial offload</td>
+              <td data-i18n="matrix.r3.c">Measured 31 Dec daytime: Fast 3B instruct full GPU pp484 tg22.8; Worker Qwen3-8B ngl30/36 pp197 peak, 140 hot, tg9.2; Thinker MoE 30B-A3B ncmoe38/48 pp169/166, tg8.31 short, 7.68 sustained</td>
               <td><span class="role">Worker</span><span class="role">Thinker</span><span class="role">Night Batch</span></td>
-              <td data-i18n="matrix.r3.limit">7B does not fit fully in VRAM</td>
+              <td data-i18n="matrix.r3.limit">Memory cliffs: 8B collapses at ngl31, MoE pp halves at ncmoe36. Prompt speed thermally sensitive, generation stable. Chrome open, 49 processes; free RAM fell to 0.74 GB in endurance, health gate before Thinker. Quality not proven; night, wall power, long context and autonomy not proven</td>
             </tr>
             <tr>
               <td data-i18n="matrix.r4.hw">6 GB VRAM, 16 GB RAM</td>
@@ -4298,7 +4325,7 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
      ============================================================ */
   var I18N = {
     en: {
-      "builder.fixed":"Honest limits: the model contour comes from the profile graph where possible; context and num_gpu are preset estimates, marked as preset, not measured on your machine. Night uses local qwen-night only; there is no public download and no build for it in this package, so the guard stops Night when that local model is absent.",
+      "builder.fixed":"Honest limits: the model contour comes from the profile graph where possible; context and num_gpu are preset estimates, marked as preset, not measured on your machine. Night uses local qwen-night only; there is no public download and no build for it in this package, so the guard stops Night when that local model is absent. Builder preset num_gpu=20 for 7B stays an estimate until measured on your machine; for 8B the measured optimum was ngl 30, and measure/ is that measurement. Measured XPS preset, daytime with Chrome open: Fast 3B instruct full GPU, Worker 8B ngl30/36 with cliff at 31, Thinker MoE ncmoe38/48 with pp cliff at 36 and a free-RAM health gate before start. Repeat on a clean snapshot before trusting it on another machine.",
       "builder.install.official":"For Ollama on Linux, do not pipe a remote script into a shell. Download the official installer manually from the official Ollama site, verify the publisher and checksum or signature when provided, read what it will change, and run it only after your own check. The package-manager command above installs only the missing items it found.",
       "matrix.admission":"Admission rule for every row: candidate roles are not admitted and not proven by hardware. Sentinel and Verifier on 3B or weak CPU stay candidates; admission only through proven_by. Offline night acceptance needs an admitted verifier on another resource or a manual queue.",
       "matrix.role.sentinelCandidate":"Sentinel candidate, not admitted",
@@ -4732,7 +4759,7 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "hero.source":"Source and release on GitHub. Easy-start ZIP SHA256:",
       "hero.trust3":"macOS, Linux and mobile are experimental. Mobile is a future Sentinel roadmap, not a local LLM promise.",
       "hero.trust2":"Probe installs nothing, sends nothing and writes local files only. Builder is a later, separate network stage.",
-      "hero.trust1":"Probe verified on Dell XPS 15 9570 only. Lenovo profile and benchmarks on Lenovo and a third computer are still pending; hardware assessment is not proof.",
+      "hero.trust1":"Probe verified on XPS 15 9570, contours measured 31 Dec 2026. Lenovo and third-computer benchmarks still pending.",
       "nav.docs":"Docs / Audit",
       "nav.colibri":"Colibri Research",
       "nav.architecture":"Architecture",
@@ -4828,7 +4855,7 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       'matrix.h.hw':'Hardware','matrix.h.contour':'Preliminary contour','matrix.h.roles':'Roles','matrix.h.limit':'Honest limit',
       'matrix.r1.hw':'Mobile / no AVX2, 8 GB RAM','matrix.r1.c':'Retrieval and classification',"matrix.r1.limit":"Sentinel candidate only; generative autonomy not promised and not admitted",
       'matrix.r2.hw':'CPU, 16 GB RAM','matrix.r2.c':'1.5B and 3B locally',"matrix.r2.limit":"Sentinel candidate, not admitted; short atomic tasks, low speed",
-      'matrix.r3.hw':'GTX 1050 Ti 4 GB, 16 GB RAM','matrix.r3.c':'3B fast layer, 7B partial offload','matrix.r3.limit':'7B does not fit fully in VRAM',
+      'matrix.r3.hw':'GTX 1050 Ti 4 GB, 16 GB RAM',
       'matrix.r4.hw':'6 GB VRAM, 16 GB RAM',"matrix.r4.c":"3B, 7B and 8B verifier candidate, not admitted",'matrix.r4.limit':'Context and KV cache need headroom',
       'matrix.r5.hw':'8 GB VRAM, 16–32 GB RAM','matrix.r5.c':'3B, 7B, 8B and night batch',"matrix.r5.roles":"Core role candidates, admission by proven_by only","matrix.r5.limit":"Quality and admission are proven only by tests with proven_by",
       'matrix.r6.hw':'Apple Silicon M1/M2/M3, 16 GB unified','matrix.r6.c':'7B and 8B via Metal','matrix.r6.limit':'Unified memory shared with OS',
@@ -4975,6 +5002,24 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "stand.p3.t":"Honest limits",
       "stand.p3.b":"Egress off with real OS network counters is still pending, local and offline autonomy are not verified, and the 12-task quality run had 9 of 12 done by cloud Groq. Sentinel and verifier on 3B stay not admitted, worker stays admitted. Probe is verified on XPS 15 9570 only; Lenovo and third-computer benchmarks are pending.",
       "stand.honest":"Next step: egress off measured by OS counters, the physical Lenovo profile, then benchmarks on Lenovo and a third computer. Until then the graph is a hardware estimate and candidate roles stay not admitted without proven_by.",
+      "hw.lead":"Hardware contours measured 31 December 2026 on the XPS class machine, i7-8750H, 15.72 GB RAM, GTX 1050 Ti Max-Q 4 GB, Windows, llama.cpp b13852 llama-bench, 6 threads, KV q8_0, daytime with Chrome open, 49 Chrome processes. Model SHA256 values matched Hugging Face for all three models, as reported. Artifacts are named proven_by.json, bench JSON and endurance_log.csv at 10 second steps; their contents were not supplied here and are not invented.",
+      "hw.fast.t":"Fast, measured",
+      "hw.fast.b":"Qwen2.5-3B instruct Q4_K_M, not coder, full GPU: pp512 484 tok/s, tg128 22.8 tok/s. The working Ollama qwen2.5-coder:3b is a different model of the same size class, so this speed is not transferred to it without its own run.",
+      "hw.worker.t":"Worker, measured",
+      "hw.worker.b":"Qwen3-8B Q4_K_M at ngl 30 of 36: pp peak 197 tok/s, hot 140 tok/s, tg 9.2 tok/s. Peak and sustained prompt speed are both shown; prompt processing is thermally sensitive, generation was stable. The optimum sits at a memory cliff: 8B collapses at ngl 31.",
+      "hw.thinker.t":"Thinker MoE, measured speed only",
+      "hw.thinker.b":"Qwen3-30B-A3B IQ3_XXS at ncmoe 38 of 48: pp512 169 tok/s, pp2048 166 tok/s, tg short 8.31 tok/s, sustained tg4096 7.68 tok/s. Before MoE, free RAM was 9.37 GB despite a 12 GiB model, because only active experts are paged in. Prompt speed halves at ncmoe 36. Health gate: check free RAM before starting Thinker. MoE quality is not proven.",
+      "hw.limits":"Endurance 15 minutes: GPU 62 to 72 C, clock 1430 to 1177 MHz, VRAM 3851 of 4095 MiB, free RAM fell to 0.74 GB with the browser open. Not proven: MoE quality, night conditions, wall power, long context, autonomy. Repeat on a clean snapshot with browser closed and AC power before calling these presets proven for another machine.",
+      "hw.eyebrow":"Measurement tests · 31 December 2026",
+      "hw.title":"Estimates replaced by measured contours",
+      "hw.scripts":"Scripts are in measure/ in the repository: measure_contours.ps1 sweeps layers and experts, endurance.ps1 logs telemetry every 10 seconds, summarize_proven_by.ps1 builds proven_by.json. Nothing downloads without -Download, hashes check only with -VerifyHash, MoE can be skipped with -SkipMoE. They measure speed and endurance only.",
+      "hero.measured.title":"Measured on XPS-class hardware, 31 Dec 2026: GTX 1050 Ti 4 GB, daytime, browser open",
+      "hero.measured.fast":"Fast 3B instruct, fully on GPU, generation tg128",
+      "hero.measured.worker":"Worker 8B at ngl 30 of 36; cliff at 31",
+      "hero.measured.thinker":"Thinker MoE 30B-A3B at ncmoe 38; sustained 7.68",
+      "hero.measured.note":"Speed measured, quality not proven. Free RAM fell to 0.74 GB in endurance, so a health gate checks RAM before Thinker. Details and scripts: second layer, measure/ in the repository.",
+      "matrix.r3.c":"Measured 31 Dec daytime: Fast 3B instruct full GPU pp484 tg22.8; Worker Qwen3-8B ngl30/36 pp197 peak, 140 hot, tg9.2; Thinker MoE 30B-A3B ncmoe38/48 pp169/166, tg8.31 short, 7.68 sustained",
+      "matrix.r3.limit":"Memory cliffs: 8B collapses at ngl31, MoE pp halves at ncmoe36. Prompt speed thermally sensitive, generation stable. Chrome open, 49 processes; free RAM fell to 0.74 GB in endurance, health gate before Thinker. Quality not proven; night, wall power, long context and autonomy not proven",
       "sav.result.okTitle":"Switch allowed",
       "sav.result.okBody":"The clean switch and WorkUnit fixture passed with no errors and no warnings.",
       "sav.result.errTitle":"Switch cancelled",
@@ -5056,7 +5101,7 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "toast.swNoLines":"No OK, MISS or STUB lines found"
     },
     ru: {
-      "builder.fixed":"Честные пределы: контур модели берётся из графа профиля, где возможно; контекст и num_gpu являются preset оценками, помечены как preset и не измерены на твоей машине. Night использует только локальный qwen-night; публичной загрузки нет и сборки для него в этом пакете нет, поэтому guard останавливает Night, когда локальной модели нет.",
+      "builder.fixed":"Честные пределы: контур модели берётся из графа профиля, где возможно; контекст и num_gpu являются preset оценками, помечены как preset и не измерены на твоей машине. Night использует только локальный qwen-night; публичной загрузки нет и сборки для него в этом пакете нет, поэтому guard останавливает Night, когда локальной модели нет. Preset Builder num_gpu=20 для 7B остаётся оценкой до замера на твоей машине; для 8B измеренный оптимум ngl 30, а measure/ и есть тот замер. Измеренный preset XPS, днём при открытом Chrome: Fast 3B instruct полностью GPU, Worker 8B ngl30/36 с обрывом на 31, Thinker MoE ncmoe38/48 с обрывом pp на 36 и health gate по свободной RAM перед запуском. Повторить на чистом snapshot, прежде чем доверять на другой машине.",
       "builder.install.official":"Для Ollama на Linux не передавай удалённый скрипт в оболочку по конвейеру. Скачай официальный установщик вручную с официального сайта Ollama, проверь издателя и контрольную сумму или подпись, если они опубликованы, прочитай, что он изменит, и запускай только после собственной проверки. Команда пакетного менеджера выше ставит только найденные недостающие позиции.",
       "matrix.admission":"Правило допуска для каждой строки: роли-кандидаты не допущены и не доказаны железом. Sentinel и Verifier на 3B или слабом CPU остаются кандидатами; допуск только через proven_by. Ночной приём без сети требует допущенного verifier на другом ресурсе или ручной очереди.",
       "matrix.role.sentinelCandidate":"Sentinel кандидат, не допущен",
@@ -5490,7 +5535,7 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "hero.source":"Исходники и релиз на GitHub. SHA256 easy-start ZIP:",
       "hero.trust3":"macOS, Linux и мобильные устройства экспериментальные. Мобильный Sentinel это будущий roadmap, а не обещание локальной LLM.",
       "hero.trust2":"Probe ничего не устанавливает, ничего не отправляет и пишет только локальные файлы. Builder это более поздний отдельный сетевой этап.",
-      "hero.trust1":"Probe проверен только на Dell XPS 15 9570. Профиль Lenovo и бенчмарки на Lenovo и третьем компьютере ещё pending; оценка по железу не доказательство.",
+      "hero.trust1":"Probe проверен на XPS 15 9570, контуры измерены 31 дек 2026. Бенчмарки Lenovo и третьего компьютера ещё pending.",
       "nav.docs":"Документы / аудит",
       "nav.colibri":"Colibri Research",
       "nav.architecture":"Архитектура",
@@ -5586,7 +5631,7 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       'matrix.h.hw':'Железо','matrix.h.contour':'Предварительный контур','matrix.h.roles':'Роли','matrix.h.limit':'Честное ограничение',
       'matrix.r1.hw':'Мобильные / без AVX2, 8 ГБ RAM','matrix.r1.c':'Retrieval и классификация',"matrix.r1.limit":"Sentinel только кандидат; генеративная автономность не обещается, допуска нет",
       'matrix.r2.hw':'CPU, 16 ГБ RAM','matrix.r2.c':'1.5B и 3B локально',"matrix.r2.limit":"Sentinel кандидат, не допущен; короткие атомарные задачи, низкая скорость",
-      'matrix.r3.hw':'GTX 1050 Ti 4 ГБ, 16 ГБ RAM','matrix.r3.c':'3B быстрый слой, 7B частичный offload','matrix.r3.limit':'7B не помещается целиком в VRAM',
+      'matrix.r3.hw':'GTX 1050 Ti 4 ГБ, 16 ГБ RAM',
       'matrix.r4.hw':'6 ГБ VRAM, 16 ГБ RAM',"matrix.r4.c":"3B, 7B и кандидат verifier 8B, не допущен",'matrix.r4.limit':'Контекст и KV cache требуют резерва',
       'matrix.r5.hw':'8 ГБ VRAM, 16–32 ГБ RAM','matrix.r5.c':'3B, 7B, 8B и ночной batch',"matrix.r5.roles":"Кандидаты основных ролей, допуск только по proven_by","matrix.r5.limit":"Качество и допуск доказываются только тестами с proven_by",
       'matrix.r6.hw':'Apple Silicon M1/M2/M3, 16 ГБ unified','matrix.r6.c':'7B и 8B через Metal','matrix.r6.limit':'Unified-память делится с ОС',
@@ -5733,6 +5778,24 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "stand.p3.t":"Честные границы",
       "stand.p3.b":"Egress off реальными счётчиками сети ОС ещё pending, локальная и офлайн автономность не verified, а в quality прогоне из 12 задач 9 сделал облачный Groq. Sentinel и verifier на 3B остаются не допущены, worker допущен. Probe проверен только на XPS 15 9570; бенчмарки Lenovo и третьего компьютера pending.",
       "stand.honest":"Следующий шаг: egress off счётчиками ОС, физический профиль Lenovo, затем бенчмарки на Lenovo и третьем компьютере. До этого граф является оценкой по железу, а роли-кандидаты остаются без допуска без proven_by.",
+      "hw.lead":"Контуры железа измерены 31 декабря 2026 на машине класса XPS, i7-8750H, 15.72 ГБ RAM, GTX 1050 Ti Max-Q 4 ГБ, Windows, llama.cpp b13852 llama-bench, 6 потоков, KV q8_0, днём при открытом Chrome, 49 процессов Chrome. SHA256 моделей совпали с Hugging Face у всех трёх, по отчёту. Артефакты названы proven_by.json, bench JSON и endurance_log.csv с шагом 10 секунд; их содержимое сюда не передано и не выдумывается.",
+      "hw.fast.t":"Fast, измерено",
+      "hw.fast.b":"Qwen2.5-3B instruct Q4_K_M, не coder, полностью на GPU: pp512 484 ток/с, tg128 22.8 ток/с. Рабочая Ollama qwen2.5-coder:3b другая модель того же размерного класса, поэтому эта скорость на неё без своего прогона не переносится.",
+      "hw.worker.t":"Worker, измерено",
+      "hw.worker.b":"Qwen3-8B Q4_K_M при ngl 30 из 36: pp пик 197 ток/с, горячий 140 ток/с, tg 9.2 ток/с. Показаны и пиковая, и устойчивая скорость промпта; обработка промпта чувствительна к теплу, генерация была стабильна. Оптимум у обрыва памяти: 8B рушится при ngl 31.",
+      "hw.thinker.t":"Thinker MoE, измерена только скорость",
+      "hw.thinker.b":"Qwen3-30B-A3B IQ3_XXS при ncmoe 38 из 48: pp512 169 ток/с, pp2048 166 ток/с, tg короткий 8.31 ток/с, устойчивый tg4096 7.68 ток/с. Перед MoE свободно было 9.37 ГБ RAM при модели 12 GiB, потому что подгружаются только активные эксперты. Скорость промпта падает вдвое при ncmoe 36. Health gate: проверять свободную RAM перед запуском Thinker. Качество MoE не доказано.",
+      "hw.limits":"Выносливость 15 минут: GPU 62 до 72 C, частота 1430 до 1177 МГц, VRAM 3851 из 4095 MiB, свободная RAM упала до 0.74 ГБ при открытом браузере. Не доказано: качество MoE, ночные условия, ватты у розетки, длинный контекст, автономность. Повторить на чистом snapshot с закрытым браузером и питанием от сети, прежде чем называть эти preset доказанными для другой машины.",
+      "hw.eyebrow":"Тесты измерения · 31 декабря 2026",
+      "hw.title":"Оценки заменены измеренными контурами",
+      "hw.scripts":"Скрипты лежат в measure/ в репозитории: measure_contours.ps1 перебирает слои и экспертов, endurance.ps1 пишет телеметрию каждые 10 секунд, summarize_proven_by.ps1 собирает proven_by.json. Ничего не качается без -Download, хэши проверяются только с -VerifyHash, MoE пропускается флагом -SkipMoE. Измеряют только скорость и выносливость.",
+      "hero.measured.title":"Измерено на железе класса XPS, 31 дек 2026: GTX 1050 Ti 4 ГБ, днём, браузер открыт",
+      "hero.measured.fast":"Fast 3B instruct, полностью на GPU, генерация tg128",
+      "hero.measured.worker":"Worker 8B при ngl 30 из 36; обрыв на 31",
+      "hero.measured.thinker":"Thinker MoE 30B-A3B при ncmoe 38; устойчиво 7.68",
+      "hero.measured.note":"Скорость измерена, качество не доказано. Свободная RAM в endurance упала до 0.74 ГБ, поэтому health gate проверяет RAM перед Thinker. Детали и скрипты: второй слой, measure/ в репозитории.",
+      "matrix.r3.c":"Измерено 31 дек днём: Fast 3B instruct полностью GPU pp484 tg22.8; Worker Qwen3-8B ngl30/36 pp197 пик, 140 горячий, tg9.2; Thinker MoE 30B-A3B ncmoe38/48 pp169/166, tg8.31 короткий, 7.68 устойчивый",
+      "matrix.r3.limit":"Обрывы памяти: 8B рушится при ngl31, pp MoE падает вдвое при ncmoe36. Скорость промпта чувствительна к теплу, генерация стабильна. Chrome открыт, 49 процессов; свободная RAM в endurance упала до 0.74 ГБ, health gate перед Thinker. Качество не доказано; ночь, ватты, длинный контекст и автономность не доказаны",
       "sav.result.okTitle":"Переключение разрешено",
       "sav.result.okBody":"Чистая фикстура переключения и WorkUnit прошла без ошибок и предупреждений.",
       "sav.result.errTitle":"Переключение отменено",
@@ -5814,7 +5877,7 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "toast.swNoLines":"Строк OK, MISS или STUB не найдено"
     },
     es: {
-      "builder.fixed":"Límites honestos: el contorno del modelo viene del grafo del perfil donde es posible; el contexto y num_gpu son estimaciones preset, marcadas como preset, no medidas en tu máquina. Night usa solo qwen-night local; no hay descarga pública ni compilación suya en este paquete, así que la protección detiene Night cuando falta ese modelo local.",
+      "builder.fixed":"Límites honestos: el contorno del modelo viene del grafo del perfil donde es posible; el contexto y num_gpu son estimaciones preset, marcadas como preset, no medidas en tu máquina. Night usa solo qwen-night local; no hay descarga pública ni compilación suya en este paquete, así que la protección detiene Night cuando falta ese modelo local. El preset de Builder num_gpu=20 para 7B sigue siendo estimación hasta medirlo en tu máquina; para 8B el óptimo medido fue ngl 30, y measure/ es esa medición. Preset XPS medido, de día con Chrome abierto: Fast 3B instruct GPU completa, Worker 8B ngl30/36 con acantilado en 31, Thinker MoE ncmoe38/48 con acantilado pp en 36 y health gate de RAM libre antes de iniciar. Repetir en snapshot limpio antes de confiar en otra máquina.",
       "builder.install.official":"Para Ollama en Linux, no pases un script remoto a una shell por tubería. Descarga el instalador oficial manualmente desde el sitio oficial de Ollama, verifica el editor y la suma de control o firma cuando se publiquen, lee qué cambiará y ejecútalo solo tras tu propia revisión. El comando del gestor de paquetes anterior instala solo los elementos que faltan que encontró.",
       "matrix.admission":"Regla de admisión para cada fila: los roles candidatos no están admitidos ni probados por el hardware. Sentinel y Verifier en 3B o CPU débil siguen candidatos; admisión solo mediante proven_by. La aceptación nocturna sin red necesita un verifier admitido en otro recurso o una cola manual.",
       "matrix.role.sentinelCandidate":"Sentinel candidato, no admitido",
@@ -6248,7 +6311,7 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "hero.source":"Código y release en GitHub. SHA256 del ZIP easy-start:",
       "hero.trust3":"macOS, Linux y móvil son experimentales. El Sentinel móvil es roadmap futuro, no una promesa de LLM local.",
       "hero.trust2":"Probe no instala nada, no envía nada y solo escribe archivos locales. Builder es una etapa de red posterior y separada.",
-      "hero.trust1":"Probe verificado solo en Dell XPS 15 9570. El perfil Lenovo y los benchmarks en Lenovo y un tercer ordenador siguen pendientes; la estimación por hardware no es prueba.",
+      "hero.trust1":"Probe verificado en XPS 15 9570, contornos medidos el 31 dic 2026. Benchmarks de Lenovo y un tercer ordenador aún pendientes.",
       "nav.docs":"Docs / Auditoría",
       "nav.colibri":"Colibri Research",
       "nav.architecture":"Arquitectura",
@@ -6344,7 +6407,7 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       'matrix.h.hw':'Hardware','matrix.h.contour':'Contorno preliminar','matrix.h.roles':'Roles','matrix.h.limit':'Límite honesto',
       'matrix.r1.hw':'Móvil / sin AVX2, 8 GB RAM','matrix.r1.c':'Retrieval y clasificación',"matrix.r1.limit":"Sentinel solo candidato; no se promete autonomía generativa ni hay admisión",
       'matrix.r2.hw':'CPU, 16 GB RAM','matrix.r2.c':'1.5B y 3B localmente',"matrix.r2.limit":"Sentinel candidato, no admitido; tareas atómicas cortas, velocidad baja",
-      'matrix.r3.hw':'GTX 1050 Ti 4 GB, 16 GB RAM','matrix.r3.c':'Capa rápida 3B, 7B con offload parcial','matrix.r3.limit':'7B no cabe entero en VRAM',
+      'matrix.r3.hw':'GTX 1050 Ti 4 GB, 16 GB RAM',
       'matrix.r4.hw':'6 GB VRAM, 16 GB RAM',"matrix.r4.c":"3B, 7B y candidato verifier 8B, no admitido",'matrix.r4.limit':'Contexto y KV cache necesitan margen',
       'matrix.r5.hw':'8 GB VRAM, 16–32 GB RAM','matrix.r5.c':'3B, 7B, 8B y night batch',"matrix.r5.roles":"Candidatos a roles principales, admisión solo por proven_by","matrix.r5.limit":"La calidad y la admisión se prueban solo con pruebas y proven_by",
       'matrix.r6.hw':'Apple Silicon M1/M2/M3, 16 GB unificada','matrix.r6.c':'7B y 8B vía Metal','matrix.r6.limit':'Memoria unificada compartida con el SO',
@@ -6491,6 +6554,24 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "stand.p3.t":"Límites honestos",
       "stand.p3.b":"Egress off con contadores reales de red del sistema sigue pendiente, la autonomía local y sin red no están verificadas, y en quality 9 de 12 tareas las hizo Groq en la nube. Sentinel y verifier en 3B siguen no admitidos, worker admitido. Probe está verificado solo en XPS 15 9570; los benchmarks de Lenovo y un tercer ordenador están pendientes.",
       "stand.honest":"Siguiente paso: egress off medido por contadores del sistema, el perfil físico del Lenovo y benchmarks en Lenovo y un tercer ordenador. Hasta entonces el grafo es una estimación por hardware y los roles candidatos siguen sin admisión sin proven_by.",
+      "hw.lead":"Contornos de hardware medidos el 31 de diciembre de 2026 en la máquina clase XPS, i7-8750H, 15.72 GB RAM, GTX 1050 Ti Max-Q 4 GB, Windows, llama.cpp b13852 llama-bench, 6 hilos, KV q8_0, de día con Chrome abierto, 49 procesos de Chrome. Los SHA256 de los modelos coincidieron con Hugging Face en los tres, según el informe. Los artefactos se llaman proven_by.json, bench JSON y endurance_log.csv cada 10 segundos; su contenido no se entregó aquí y no se inventa.",
+      "hw.fast.t":"Fast, medido",
+      "hw.fast.b":"Qwen2.5-3B instruct Q4_K_M, no coder, GPU completa: pp512 484 tok/s, tg128 22.8 tok/s. La Ollama de trabajo qwen2.5-coder:3b es otro modelo de la misma clase de tamaño, así que esta velocidad no se transfiere sin su propia ejecución.",
+      "hw.worker.t":"Worker, medido",
+      "hw.worker.b":"Qwen3-8B Q4_K_M con ngl 30 de 36: pp pico 197 tok/s, caliente 140 tok/s, tg 9.2 tok/s. Se muestran la velocidad de prompt pico y sostenida; el prompt es sensible al calor, la generación fue estable. El óptimo está en un acantilado de memoria: 8B colapsa en ngl 31.",
+      "hw.thinker.t":"Thinker MoE, solo velocidad medida",
+      "hw.thinker.b":"Qwen3-30B-A3B IQ3_XXS con ncmoe 38 de 48: pp512 169 tok/s, pp2048 166 tok/s, tg corto 8.31 tok/s, sostenido tg4096 7.68 tok/s. Antes de MoE había 9.37 GB RAM libres pese a un modelo de 12 GiB, porque solo se cargan expertos activos. La velocidad de prompt cae a la mitad en ncmoe 36. Health gate: revisar RAM libre antes de iniciar Thinker. La calidad MoE no está probada.",
+      "hw.limits":"Resistencia 15 minutos: GPU 62 a 72 C, reloj 1430 a 1177 MHz, VRAM 3851 de 4095 MiB, RAM libre cayó a 0.74 GB con el navegador abierto. No probado: calidad MoE, noche, vatios en enchufe, contexto largo, autonomía. Repetir en snapshot limpio con navegador cerrado y corriente antes de llamar probados estos preset en otra máquina.",
+      "hw.eyebrow":"Pruebas de medición · 31 de diciembre de 2026",
+      "hw.title":"Estimaciones reemplazadas por contornos medidos",
+      "hw.scripts":"Los scripts están en measure/ en el repositorio: measure_contours.ps1 barre capas y expertos, endurance.ps1 registra telemetría cada 10 segundos, summarize_proven_by.ps1 construye proven_by.json. Nada se descarga sin -Download, los hashes se verifican solo con -VerifyHash, MoE se omite con -SkipMoE. Miden solo velocidad y resistencia.",
+      "hero.measured.title":"Medido en hardware clase XPS, 31 dic 2026: GTX 1050 Ti 4 GB, de día, navegador abierto",
+      "hero.measured.fast":"Fast 3B instruct, GPU completa, generación tg128",
+      "hero.measured.worker":"Worker 8B con ngl 30 de 36; acantilado en 31",
+      "hero.measured.thinker":"Thinker MoE 30B-A3B con ncmoe 38; sostenido 7.68",
+      "hero.measured.note":"Velocidad medida, calidad no probada. La RAM libre cayó a 0.74 GB en resistencia, así que un health gate revisa la RAM antes de Thinker. Detalles y scripts: segunda capa, measure/ en el repositorio.",
+      "matrix.r3.c":"Medido 31 dic de día: Fast 3B instruct GPU completa pp484 tg22.8; Worker Qwen3-8B ngl30/36 pp197 pico, 140 caliente, tg9.2; Thinker MoE 30B-A3B ncmoe38/48 pp169/166, tg8.31 corto, 7.68 sostenido",
+      "matrix.r3.limit":"Acantilados de memoria: 8B colapsa en ngl31, pp MoE cae a la mitad en ncmoe36. Prompt sensible al calor, generación estable. Chrome abierto, 49 procesos; RAM libre cayó a 0.74 GB en resistencia, health gate antes de Thinker. Calidad no probada; noche, vatios, contexto largo y autonomía no probados",
       "sav.result.okTitle":"Cambio permitido",
       "sav.result.okBody":"La fixture limpia de cambio y WorkUnit pasó sin errores ni advertencias.",
       "sav.result.errTitle":"Cambio cancelado",
@@ -7552,6 +7633,14 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       lines.push('');
       lines.push('# Night batch, preset estimate: num_ctx=2048 num_gpu=' + secondaryGpu);
       lines.push('OLLAMA_NUM_GPU=' + secondaryGpu + ' OLLAMA_NUM_CTX=2048 OLLAMA_KEEP_ALIVE=30m ollama run ' + secondaryModel);
+    }
+    if (vram >= 3.5 && vram < 5 && ram >= 14) {
+      lines.push('# Measured XPS preset 2026-12-31, daytime Chrome open (49 processes), llama.cpp b13852, KV q8_0:');
+      lines.push('# Fast Qwen2.5-3B instruct Q4_K_M full GPU pp512=484 tg128=22.8 tok/s (instruct, not coder; qwen2.5-coder:3b is a different model).');
+      lines.push('# Worker Qwen3-8B Q4_K_M ngl=30/36 pp peak=197 hot=140 tg=9.2 tok/s; cliff: collapse at ngl=31. Prompt speed thermally sensitive.');
+      lines.push('# Thinker MoE Qwen3-30B-A3B IQ3_XXS ncmoe=38/48 pp512=169 pp2048=166 tg short=8.31 sustained4096=7.68 tok/s; pp halves at ncmoe=36.');
+      lines.push('# Health gate before Thinker: check free RAM (9.37 GB free before MoE in the report); MoE quality, night, wall power, long context not proven.');
+      lines.push('# Repeat on a clean snapshot, browser closed, AC power, before trusting this preset on another machine.');
     }
     lines.push('');
     lines.push('# ' + t('builder.cfg.night'));
