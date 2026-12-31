@@ -525,7 +525,7 @@
   .cx-roadmap{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}.cx-phase{background:var(--bg-panel);border:1px solid var(--line);border-top:4px solid var(--text-lo);border-radius:13px;padding:17px}
   .cx-phase.now{border-top-color:var(--accent)}.cx-phase.next{border-top-color:var(--warn)}.cx-phase.future{border-top-color:var(--axis-decision)}
   .cx-phase .when{font-family:var(--mono);font-size:11px;text-transform:uppercase;color:var(--text-lo)}.cx-phase h3{font-size:17px;margin-top:8px}.cx-phase p{font-size:13px}
-  .measured-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:10px;margin:16px 0}.measured-strip div{background:var(--bg-panel);border:1px solid var(--line);border-radius:12px;padding:12px}.measured-strip b{display:block;color:var(--text-hi);font-size:20px}.measured-strip span{color:var(--text-lo);font-size:12px}.measured-note{border-left:3px solid var(--warn);padding:8px 12px;color:var(--text-mid);margin:12px 0}@media(max-width:700px){.measured-strip{grid-template-columns:1fr}}dialog.cx-dialog[open]{display:block}dialog.cx-dialog{width:min(760px,calc(100vw - 28px));max-height:calc(100dvh - 36px);overflow:auto;border:1px solid var(--line-hi);border-radius:20px;background:var(--bg-panel);color:var(--text-mid);padding:0;box-shadow:0 30px 90px rgba(0,0,0,.65)}
+  .measured-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:10px;margin:16px 0}.measured-strip div{background:var(--bg-panel);border:1px solid var(--line);border-radius:12px;padding:12px}.measured-strip b{display:block;color:var(--text-hi);font-size:20px}.measured-strip span{color:var(--text-lo);font-size:12px}.measured-note{border-left:3px solid var(--warn);padding:8px 12px;color:var(--text-mid);margin:12px 0}@media(max-width:700px){.measured-strip{grid-template-columns:1fr}}dialog.cx-dialog[open]{display:block}dialog.cx-dialog{position:fixed;inset:50% auto auto 50%;transform:translate(-50%,-50%);margin:0;width:min(760px,calc(100vw - 28px));max-height:calc(100dvh - 36px);overflow:auto;border:1px solid var(--line-hi);border-radius:20px;background:var(--bg-panel);color:var(--text-mid);padding:0;box-shadow:0 30px 90px rgba(0,0,0,.65)}
   dialog.cx-dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(5px)}
   .cx-modal-head{position:sticky;top:0;background:var(--bg-panel);border-bottom:1px solid var(--line);padding:20px 24px;display:flex;justify-content:space-between;gap:18px;align-items:flex-start}
   .cx-modal-head h3{font-size:28px;margin:4px 0}.cx-close{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--bg-raised);color:var(--text-hi);cursor:pointer;font-size:22px;flex:0 0 auto}
@@ -589,9 +589,9 @@
 
 
   .trust-panel{margin-top:18px;max-width:680px;min-width:0;border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--bg-panel)}
-  .trust-chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-  .trust-chip{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.4;color:var(--text-mid);overflow-wrap:anywhere;min-width:0}
-  .trust-chip b{display:block;font-size:13.5px;color:var(--text-hi)}
+  .trust-chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:8px}
+  .trust-chip{display:flex;flex-direction:column;justify-content:center;min-height:52px;border:1px solid var(--line);border-radius:10px;padding:7px 9px;font-size:11.5px;line-height:1.25;color:var(--text-mid);overflow-wrap:break-word;word-break:normal;min-width:0}
+  .trust-chip b{display:block;font-size:12.5px;line-height:1.2;color:var(--text-hi);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .sha-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);font-size:13px;color:var(--text-mid)}
   .sha-row code{font-size:12.5px;padding:3px 8px;border:1px solid var(--line);border-radius:8px;color:var(--text-hi);white-space:nowrap}
   .sha-copy{border:1px solid var(--line);border-radius:8px;padding:4px 10px;background:transparent;color:var(--text);cursor:pointer;font:inherit;font-size:12.5px}
@@ -5559,7 +5559,7 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "hero.stepUpload":"2 · Загрузи hardware_profile.json сюда",
       "hero.stepRun":"1 · Распакуй и запусти run_probe.bat двойным щелчком",
       "hero.terminalTitle":"Windows easy start",
-      "hero.source":"SHA256 easy-start ZIP","hero.copySha":"Копировать","hero.details":"Детали и скрипты ↓","hero.chip1":"<b>Probe: только локально</b>Ничего не устанавливает и не отправляет","hero.chip2":"<b>Builder: позже</b>Отдельный сетевой этап","hero.chip3":"<b>Другие системы: экспериментально</b>macOS, Linux, мобильные","hero.chip4":"<b>Lenovo: ещё pending</b>XPS 15 9570 проверен",
+      "hero.source":"SHA256 easy-start ZIP","hero.copySha":"Копировать","hero.details":"Детали и скрипты ↓","hero.chip1":"<b>Probe: только локально</b>Не ставит и не шлёт","hero.chip2":"<b>Builder: позже</b>Сеть отдельным этапом","hero.chip3":"<b>Другие системы: тест</b>macOS, Linux, мобильные","hero.chip4":"<b>Lenovo: pending</b>XPS 15 9570 проверен",
       "hero.trust3":"macOS, Linux и мобильные устройства экспериментальные. Мобильный Sentinel это будущий roadmap, а не обещание локальной LLM.",
       "hero.trust2":"Probe ничего не устанавливает, ничего не отправляет и пишет только локальные файлы. Builder это более поздний отдельный сетевой этап.",
       "hero.trust1":"Probe проверен на XPS 15 9570, контуры измерены 31 дек 2026. Бенчмарки Lenovo и третьего компьютера ещё pending.",
@@ -6344,7 +6344,7 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "hero.stepUpload":"2 · Sube hardware_profile.json aquí",
       "hero.stepRun":"1 · Descomprime y haz doble clic en run_probe.bat",
       "hero.terminalTitle":"Windows easy start",
-      "hero.source":"SHA256 del ZIP easy-start","hero.copySha":"Copiar","hero.details":"Detalles y scripts ↓","hero.chip1":"<b>Probe: solo local</b>No instala ni envía nada","hero.chip2":"<b>Builder: después</b>Etapa de red separada","hero.chip3":"<b>Otros sistemas: experimentales</b>macOS, Linux, móvil","hero.chip4":"<b>Lenovo: pendiente</b>XPS 15 9570 verificado",
+      "hero.source":"SHA256 del ZIP easy-start","hero.copySha":"Copiar","hero.details":"Detalles y scripts ↓","hero.chip1":"<b>Probe: solo local</b>No instala ni envía","hero.chip2":"<b>Builder: después</b>Etapa de red separada","hero.chip3":"<b>Otros sistemas: prueba</b>macOS, Linux, móvil","hero.chip4":"<b>Lenovo: pendiente</b>XPS 15 9570 verificado",
       "hero.trust3":"macOS, Linux y móvil son experimentales. El Sentinel móvil es roadmap futuro, no una promesa de LLM local.",
       "hero.trust2":"Probe no instala nada, no envía nada y solo escribe archivos locales. Builder es una etapa de red posterior y separada.",
       "hero.trust1":"Probe verificado en XPS 15 9570, contornos medidos el 31 dic 2026. Benchmarks de Lenovo y un tercer ordenador aún pendientes.",
