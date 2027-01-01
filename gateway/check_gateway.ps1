@@ -1,4 +1,5 @@
-# Maximons gateway check 0.1.2
+# Maximons gateway check 0.1.2, fixed after the first real XPS 15 run
+# on 1 January 2027: CLI vs API, unknown vs missing, profile redaction.
 # Checks only. Installs nothing, downloads nothing, changes nothing.
 # The only network calls are to 127.0.0.1 (Ollama API and a LiteLLM port
 # probe). No keys, tokens or environment values are read or shown.
@@ -10,18 +11,26 @@ $script:Checks = New-Object System.Collections.ArrayList
 $script:Models = @()
 
 function Protect-Path([string]$Text) {
+  # Redact the user profile wherever it appears in the text, not only at
+  # the start: tool details embed paths mid-string, for example
+  # "Python 3.12.10  (C:\Users\name\...\python.exe)".
   if ([string]::IsNullOrEmpty($Text)) { return $Text }
-  $profile = $env:USERPROFILE
-  if ($profile -and $Text.StartsWith($profile, [System.StringComparison]::OrdinalIgnoreCase)) {
-    return '%USERPROFILE%' + $Text.Substring($profile.Length)
+  $result = $Text
+  $profileDir = $env:USERPROFILE
+  if ($profileDir) {
+    $result = [regex]::Replace($result, [regex]::Escape($profileDir), '%USERPROFILE%',
+      [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)
   }
-  return $Text
+  # Any other C:\Users\<name> or C:/Users/<name> segment, whoever it names.
+  $result = [regex]::Replace($result, '(?i)[A-Z]:\\Users\\[^\\/\s\)]+', '%USERPROFILE%')
+  $result = [regex]::Replace($result, '(?i)[A-Z]:/Users/[^/\s\)]+', '%USERPROFILE%')
+  return $result
 }
 
 function Add-Check([string]$Id, [string]$Name, [string]$Status, [string]$Detail, [string]$Next) {
   [void]$script:Checks.Add([ordered]@{
     id = $Id; name = $Name; status = $Status
-    detail = (Protect-Path $Detail); next_command = $Next
+    detail = (Protect-Path $Detail); next_command = (Protect-Path $Next)
   })
 }
 
@@ -40,15 +49,15 @@ function Invoke-Tool([string]$Exe, [string]$Arguments, [int]$TimeoutSec) {
     $errTask = $proc.StandardError.ReadToEndAsync()
     if (-not $proc.WaitForExit($TimeoutSec * 1000)) {
       try { $proc.Kill() } catch {}
-      return [ordered]@{ ok = $false; text = 'timeout after ' + $TimeoutSec + ' s' }
+      return [ordered]@{ ok = $false; timed_out = $true; text = 'timeout after ' + $TimeoutSec + ' s'; full = '' }
     }
     $text = ($outTask.Result + "`n" + $errTask.Result).Trim()
     $lines = @($text -split "`r?`n" | Where-Object { $_.Trim() -ne '' })
     $first = ''
     if ($lines.Count -gt 0) { $first = $lines[0].Trim() }
-    return [ordered]@{ ok = ($proc.ExitCode -eq 0); text = $first }
+    return [ordered]@{ ok = ($proc.ExitCode -eq 0); timed_out = $false; text = $first; full = $text }
   } catch {
-    return [ordered]@{ ok = $false; text = $_.Exception.Message }
+    return [ordered]@{ ok = $false; timed_out = $false; text = $_.Exception.Message; full = '' }
   }
 }
 
@@ -59,9 +68,11 @@ function Test-Tool([string]$Id, [string]$Name, [string]$Exe, [string]$Arguments,
     return $null
   }
   $r = Invoke-Tool $cmd.Source $Arguments 8
-  if ($r.ok -and $r.text -match '\d') {
-    Add-Check $Id $Name 'ready' ($r.text + '  (' + $cmd.Source + ')') ''
-  } elseif ($r.text -match '\d') {
+  if ($r.timed_out) {
+    # A timeout text contains digits; it is never a version. The binary is
+    # present, its version is simply not confirmed.
+    Add-Check $Id $Name 'present_slow' ('found at ' + $cmd.Source + ' but --version timed out; presence confirmed, version unknown') $Next
+  } elseif ($r.full -match '\d+\.\d+') {
     Add-Check $Id $Name 'ready' ($r.text + '  (' + $cmd.Source + ')') ''
   } else {
     Add-Check $Id $Name 'unknown' ('found at ' + $cmd.Source + ' but version not read: ' + $r.text) $Next
@@ -145,15 +156,25 @@ if ($wslCmd) {
   Add-Check 'wsl2' 'WSL2' 'optional_missing' 'wsl.exe not found; optional for the gateway' 'wsl --install (administrator terminal, restart after)'
 }
 
-# --- Ollama binary, local API and models -------------------------------------
+# --- Ollama CLI, local API and models ----------------------------------------
+# Three separate facts: the CLI binary, the local API answering, and the
+# downloaded models. A stopped server makes models unknown, never missing.
 $ollamaCmd = Get-Command ollama -ErrorAction SilentlyContinue
-$ollamaVersion = ''
 if ($ollamaCmd) {
   $r = Invoke-Tool $ollamaCmd.Source '--version' 8
-  $ollamaVersion = $r.text
-  Add-Check 'ollama' 'Ollama' 'ready' ($r.text + '  (' + $ollamaCmd.Source + ')') ''
+  $cliVersion = ''
+  if ($r.full -match '(?i)(?:client version is|ollama version is|version)\s*[: ]?\s*(\d+\.\d+\.\d+[^\s]*)') {
+    $cliVersion = $Matches[1]
+  }
+  if ($cliVersion -ne '') {
+    Add-Check 'ollama' 'Ollama CLI' 'ready' ('client version ' + $cliVersion + '  (' + $ollamaCmd.Source + '); the server API is checked separately below') ''
+  } elseif ($r.timed_out) {
+    Add-Check 'ollama' 'Ollama CLI' 'present_slow' ('found at ' + $ollamaCmd.Source + ' but --version timed out; presence confirmed, version unknown') ''
+  } else {
+    Add-Check 'ollama' 'Ollama CLI' 'unknown' ('found at ' + $ollamaCmd.Source + ' but no client version could be read; a connection warning is not a version') ''
+  }
 } else {
-  Add-Check 'ollama' 'Ollama' 'missing' 'not found in PATH' 'winget install Ollama.Ollama'
+  Add-Check 'ollama' 'Ollama CLI' 'missing' 'not found in PATH' ''
 }
 
 $apiVersion = ''
@@ -163,35 +184,41 @@ try {
   Add-Check 'ollama_api' 'Ollama local API 127.0.0.1:11434' 'ready' ('answers, version ' + $apiVersion) ''
 } catch {
   if ($ollamaCmd) {
-    Add-Check 'ollama_api' 'Ollama local API 127.0.0.1:11434' 'missing' 'Ollama installed but the local API does not answer; the app or service is probably not running' 'Start the Ollama app, or run: ollama serve'
+    # Installed but not running: start it first, re-check, and only then
+    # consider a model pull. No reinstall, no pull before the API answers.
+    Add-Check 'ollama_api' 'Ollama local API 127.0.0.1:11434' 'missing' 'Ollama is installed but the local API does not answer; the app or service is probably not running' '1) Start the Ollama app, or run: ollama serve   2) Run check_gateway.bat again   3) Only after the API answers, if the preset model is still missing: ollama pull qwen2.5-coder:3b'
   } else {
-    Add-Check 'ollama_api' 'Ollama local API 127.0.0.1:11434' 'missing' 'does not answer, Ollama is not installed' 'winget install Ollama.Ollama'
+    Add-Check 'ollama_api' 'Ollama local API 127.0.0.1:11434' 'missing' 'does not answer, Ollama is not installed' '1) winget install Ollama.Ollama   2) Start the Ollama app   3) Run check_gateway.bat again   4) Only after the API answers, if the preset model is still missing: ollama pull qwen2.5-coder:3b'
   }
 }
 
+$modelsKnown = $false
 if ($apiVersion -ne '') {
   try {
     $tags = Invoke-RestMethod -Uri 'http://127.0.0.1:11434/api/tags' -TimeoutSec 5 -ErrorAction Stop
+    $modelsKnown = $true
     foreach ($m in @($tags.models)) {
       $sizeGb = [math]::Round(([double]$m.size) / 1GB, 2)
       $script:Models += [ordered]@{ name = [string]$m.name; size_gb = $sizeGb }
     }
   } catch {
-    Add-Check 'models' 'Installed models' 'unknown' 'model list could not be read from the local API' ''
+    $modelsKnown = $false
   }
 }
-if ($script:Models.Count -gt 0) {
+if (-not $modelsKnown) {
+  Add-Check 'models' 'Installed models' 'unknown' 'cannot list models while the Ollama API does not answer; unknown is not missing' ''
+} elseif ($script:Models.Count -gt 0) {
   $names = ($script:Models | ForEach-Object { $_.name + ' (' + $_.size_gb + ' GB)' }) -join ', '
   Add-Check 'models' 'Installed models' 'ready' $names ''
-} elseif ($apiVersion -ne '') {
-  Add-Check 'models' 'Installed models' 'missing' 'Ollama answers but no model is downloaded yet' 'ollama pull qwen2.5-coder:3b'
 } else {
-  Add-Check 'models' 'Installed models' 'unknown' 'cannot list models while the Ollama API does not answer' 'winget install Ollama.Ollama, then: ollama pull qwen2.5-coder:3b'
+  Add-Check 'models' 'Installed models' 'missing' 'Ollama answers but no model is downloaded yet' 'ollama pull qwen2.5-coder:3b'
 }
 $presetNames = @($script:Models | ForEach-Object { $_.name })
 $hasPreset = ($presetNames -contains 'qwen2.5-coder:3b') -or ($presetNames -contains 'qwen2.5:7b') -or ($presetNames -contains 'qwen2.5-coder:3b:latest') -or ($presetNames -contains 'qwen2.5:7b:latest')
 if ($hasPreset) {
   Add-Check 'preset_model' 'Public preset model' 'ready' 'qwen2.5-coder:3b or qwen2.5:7b is present' ''
+} elseif (-not $modelsKnown) {
+  Add-Check 'preset_model' 'Public preset model' 'unknown' 'cannot be confirmed while the Ollama API does not answer; start Ollama and run this checker again before any pull' ''
 } else {
   Add-Check 'preset_model' 'Public preset model' 'missing' 'neither qwen2.5-coder:3b nor qwen2.5:7b found; these are the two public presets the site offers' 'ollama pull qwen2.5-coder:3b'
 }
@@ -200,7 +227,11 @@ if ($hasPreset) {
 $litellmCmd = Get-Command litellm -ErrorAction SilentlyContinue
 if ($litellmCmd) {
   $r = Invoke-Tool $litellmCmd.Source '--version' 15
-  if ($r.text -match '\d') {
+  if ($r.timed_out) {
+    # LiteLLM --version imports slowly; a timeout proves presence, not a
+    # version. It is optional, so this never blocks the gateway.
+    Add-Check 'litellm' 'LiteLLM' 'present_slow' ('found at ' + $litellmCmd.Source + ' but --version timed out after 15 s; presence confirmed, version unknown, optional layer') ''
+  } elseif ($r.full -match '\d+\.\d+') {
     Add-Check 'litellm' 'LiteLLM' 'ready' ($r.text + '  (' + $litellmCmd.Source + ')') ''
   } else {
     Add-Check 'litellm' 'LiteLLM' 'unknown' ('found at ' + $litellmCmd.Source + ' but version not read: ' + $r.text) ''
@@ -263,21 +294,45 @@ if ($null -ne $diskFreeGb -and $diskFreeGb -lt 10) {
 } else {
   Add-Check 'disk' 'Free disk on system drive' 'unknown' 'could not read free space' ''
 }
-$ramDetail = 'unknown'
-if ($null -ne $ramTotalGb) { $ramDetail = $ramTotalGb.ToString() + ' GB total, ' + $ramFreeGb.ToString() + ' GB free at check time' }
-Add-Check 'ram' 'RAM' 'ready' $ramDetail ''
-Add-Check 'gpu' 'GPU' 'ready' $gpuText ''
+if ($null -eq $ramTotalGb -or $null -eq $ramFreeGb) {
+  Add-Check 'ram' 'RAM' 'unknown' 'could not read total or free RAM' ''
+} elseif ($ramFreeGb -lt 4) {
+  # Heuristic warning, not a proven gate: under 4 GB free at check time a
+  # model run will compete with whatever is open now.
+  Add-Check 'ram' 'RAM' 'warning' ($ramTotalGb.ToString() + ' GB total, only ' + $ramFreeGb.ToString() + ' GB free at check time; close the browser and heavy apps before a model run, then run this checker again') 'Close the browser and heavy apps, then run check_gateway.bat again before a model run'
+} else {
+  Add-Check 'ram' 'RAM' 'ready' ($ramTotalGb.ToString() + ' GB total, ' + $ramFreeGb.ToString() + ' GB free at check time') ''
+}
+if ($gpuText -eq 'unknown') {
+  Add-Check 'gpu' 'GPU' 'unknown' 'could not read video controllers' ''
+} else {
+  Add-Check 'gpu' 'GPU' 'ready' $gpuText ''
+}
 
 # --- Verdict -------------------------------------------------------------------
 $coreIds = @('windows', 'powershell', 'python', 'pip', 'ollama', 'ollama_api', 'preset_model', 'disk')
-$coreMissing = @($script:Checks | Where-Object { $coreIds -contains $_.id -and $_.status -ne 'ready' })
-$optionalMissing = @($script:Checks | Where-Object { $_.status -eq 'optional_missing' })
-if ($coreMissing.Count -eq 0) {
+$coreMissing = @($script:Checks | Where-Object { $coreIds -contains $_.id -and $_.status -eq 'missing' })
+$coreUnknown = @($script:Checks | Where-Object { $coreIds -contains $_.id -and $_.status -ne 'ready' -and $_.status -ne 'missing' })
+$warnings = @($script:Checks | Where-Object { $_.status -eq 'warning' })
+if ($coreMissing.Count -eq 0 -and $coreUnknown.Count -eq 0) {
   $verdict = 'ready'
   $verdictText = 'The core gateway pieces are present: Python, Ollama with a public preset model, and disk headroom. Optional layers below are not blockers.'
+  if ($warnings.Count -gt 0) {
+    $verdictText += ' Warning: ' + (($warnings | ForEach-Object { $_.name }) -join ', ') + ' needs attention before a model run; see the table.'
+  }
 } else {
   $verdict = 'not_ready'
-  $verdictText = 'Not ready yet. Missing core pieces: ' + (($coreMissing | ForEach-Object { $_.name }) -join ', ') + '. The commands below are text for you to run yourself; this checker installs nothing.'
+  $verdictText = 'Not ready yet.'
+  if ($coreMissing.Count -gt 0) {
+    $verdictText += ' Missing core pieces: ' + (($coreMissing | ForEach-Object { $_.name }) -join ', ') + '.'
+  }
+  if ($coreUnknown.Count -gt 0) {
+    $verdictText += ' Not yet confirmed, unknown is not missing: ' + (($coreUnknown | ForEach-Object { $_.name }) -join ', ') + '.'
+  }
+  if ($warnings.Count -gt 0) {
+    $verdictText += ' Warning: ' + (($warnings | ForEach-Object { $_.name }) -join ', ') + '; see the table.'
+  }
+  $verdictText += ' The commands below are text for you to run yourself, in order; this checker installs nothing.'
 }
 
 $report = [ordered]@{
@@ -311,7 +366,11 @@ foreach ($c in $script:Checks) {
   $detail = ($c.detail -replace '\|', '/')
   [void]$md.Add('| ' + $c.name + ' | ' + $c.status + ' | ' + $detail + ' |')
 }
-$nextCmds = @($script:Checks | Where-Object { $_.next_command -ne '' })
+$seenNext = @{}
+$nextCmds = @($script:Checks | Where-Object {
+  $_.next_command -ne '' -and -not $seenNext.ContainsKey($_.next_command) -and
+  ($seenNext[$_.next_command] = $true)
+})
 if ($nextCmds.Count -gt 0) {
   [void]$md.Add('')
   [void]$md.Add('## Next commands, text only, run them yourself if you agree')
@@ -332,5 +391,5 @@ foreach ($c in $script:Checks) {
   if ($c.next_command -ne '') { Write-Host ('      next, text only: ' + $c.next_command) }
 }
 Write-Host ''
-Write-Host ('Report: ' + $mdPath)
-Write-Host ('JSON:   ' + $jsonPath)
+Write-Host ('Report: ' + (Protect-Path $mdPath))
+Write-Host ('JSON:   ' + (Protect-Path $jsonPath))

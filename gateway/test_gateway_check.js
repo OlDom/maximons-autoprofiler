@@ -54,8 +54,37 @@ check('bat double-click path, ps1 beside it, opens report',
   bat.includes('installs nothing'));
 check('bat and ps1 CRLF for Windows',
   bat.includes('\r\n') && ps1.includes('\r\n'));
-check('readme honest about unrun Windows proof',
-  readme.includes('Not yet run on a real Windows machine'));
+check('readme honest about first real Windows run and pending rerun',
+  readme.includes('First real run: XPS 15, 1 January 2027') &&
+  readme.includes('not yet rerun on Windows'));
+
+/* Regressions from the first real XPS 15 run, 1 January 2027. */
+check('profile redacted anywhere in text, not only at start',
+  ps1.includes('[regex]::Escape($profileDir)') &&
+  ps1.includes('Users\\\\') && !ps1.includes('StartsWith($profile'));
+check('ollama CLI separate from API, warning is not a version',
+  ps1.includes("'Ollama CLI'") && ps1.includes('client version is') &&
+  ps1.includes('a connection warning is not a version'));
+check('models and preset unknown while API silent, never missing',
+  ps1.includes("$modelsKnown = $false") &&
+  ps1.includes("Add-Check 'preset_model' 'Public preset model' 'unknown'") &&
+  ps1.includes('unknown is not missing'));
+check('no winget reinstall or pull before API when ollama installed',
+  ps1.includes('Start the Ollama app, or run: ollama serve') &&
+  ps1.includes('Only after the API answers') &&
+  !ps1.includes("winget install Ollama.Ollama, then: ollama pull"));
+check('timeout is present_slow, never ready by its digits',
+  ps1.includes('timed_out = $true') &&
+  ps1.includes("Add-Check 'litellm' 'LiteLLM' 'present_slow'") &&
+  !ps1.includes("if ($r.text -match '\\d')"));
+check('low free RAM warns, unknown RAM and GPU stay unknown',
+  ps1.includes("$ramFreeGb -lt 4") && ps1.includes("'warning'") &&
+  ps1.includes("Add-Check 'gpu' 'GPU' 'unknown'"));
+check('verdict separates missing from unknown core pieces',
+  ps1.includes('coreUnknown') &&
+  ps1.includes('Not yet confirmed, unknown is not missing'));
+check('next commands deduplicated and ordered',
+  ps1.includes('seenNext'));
 
 /* Site button in four languages. */
 check('site gateway button markup and handler',

@@ -13,7 +13,7 @@ the pieces for the LLM+ gateway, before anything is installed.
 ## What it checks
 
 Windows and PowerShell, Python with Microsoft Store stub detection, pip,
-winget, Git, Node.js, curl.exe, Docker CLI, WSL2, Ollama version, the local
+winget, Git, Node.js, curl.exe, Docker CLI, WSL2, Ollama CLI version separately from the local
 Ollama API at 127.0.0.1:11434, installed models, the two public preset models
 qwen2.5-coder:3b and qwen2.5:7b, LiteLLM and its local port 4000,
 maximon_graph.json and hardware_profile.json next to the checker, free disk,
@@ -29,8 +29,14 @@ RAM and GPU.
   agree; the checker never runs it.
 - Presence of a tool is not proof of quality or autonomy. That needs the
   Autonomy Test and proven_by on this machine.
-- Not yet run on a real Windows machine by the project. The first real run
-  is the proof; send back gateway_check.md, even a bad one.
+- First real run: XPS 15, 1 January 2027. It found real defects, now fixed:
+  Ollama CLI is reported separately from its API, models and the preset are
+  unknown (not missing) while the API is silent, a LiteLLM --version timeout
+  is present_slow (not ready), next commands follow the actual state (start
+  Ollama, re-check, pull only after the API answers), the user profile path
+  is shortened to %USERPROFILE% wherever it appears, and low free RAM warns.
+  The fixed checker is not yet rerun on Windows; send back gateway_check.md
+  from the rerun, even a bad one.
 
 ## По русски
 
