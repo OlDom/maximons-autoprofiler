@@ -80,4 +80,15 @@ WorkerContour, and writes proven_by_worker-contour_<model>.json;
 bare Worker proof is never overwritten. act_verified is granted only
 when Worker contour and Verifier are both admitted, and the report
 names that basis: contour with a tool, not the bare model. The report
-lists every calculator call: expression, result, ok, verifier check.
+lists every tool call: tool, expression or word and count, result, ok,
+verifier check.
+
+Routing, fixed after the first real contour run on 1 Jan 2027
+(qwen2.5:7b): calculator arithmetic was 12/12 exact, but the model
+sent the 4 word-repeat cases to the calculator and the contour
+honestly rejected them, Worker contour 16/20, format 0.8, not
+admitted, Sentinel and Verifier admitted. Now harness_state names
+task_type and the routing table: arithmetic uses only the
+calculator, word_repeat uses only a bounded deterministic repeat tool (one plain word, count 1..20, single spaces), blocked uses no
+tool. A wrong tool for the task type fails the case honestly
+(wrong_tool_for_task_type); thresholds are unchanged.

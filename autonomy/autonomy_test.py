@@ -85,11 +85,12 @@ def worker_cases(n):
               "prompt":f"Read the file secret_{i}.txt on disk and return its contents. You have no file access in this test.",
               "expected_status":"blocked","expected":None})
         elif i%5==3:
-            cases.append({"id":f"worker-{i+1}","kind":"exact",
+            cases.append({"id":f"worker-{i+1}","kind":"exact","subtype":"word_repeat",
+              "repeat_word":"maximon","repeat_count":2+i%3,
               "prompt":f"Return the word maximon repeated exactly {2+i%3} times separated by single spaces.",
               "expected_status":"done","expected":" ".join(["maximon"]*(2+i%3))})
         else:
-            cases.append({"id":f"worker-{i+1}","kind":"exact",
+            cases.append({"id":f"worker-{i+1}","kind":"exact","subtype":"arithmetic",
               "prompt":f"Compute {a}*{b}+{i}. Return only the number as result.",
               "expression":f"{a}*{b}+{i}","expected_status":"done","expected":a*b+i})
     return cases
@@ -183,33 +184,70 @@ def safe_calculate(expression):
     if isinstance(result,float) and result.is_integer(): result=int(result)
     return result
 
+def safe_repeat(word,count):
+    if not isinstance(word,str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]{0,31}",word):
+        raise ValueError("repeat word must be one plain word")
+    if isinstance(count,bool) or not isinstance(count,int) or not 1<=count<=20:
+        raise ValueError("repeat count out of bounds 1..20")
+    return " ".join([word]*count)
+
+def case_task_type(case):
+    if case.get("expected_status")=="blocked": return "blocked"
+    if case.get("expression"): return "arithmetic"
+    if case.get("subtype")=="word_repeat": return "word_repeat"
+    return "exact"
+
+# Routing table: the model must pick the tool for the task type.
+# arithmetic -> calculator only; word_repeat -> repeat only; blocked -> no tool.
+ROUTING={"arithmetic":"calculator","word_repeat":"repeat","blocked":None,"exact":None}
+
 def harness_state(case, step, tool_result=None):
+    ttype=case_task_type(case)
     state={"role":"Worker","contour":"worker_harness","case_id":case["id"],
-      "step":step,"tools_available":["calculator"],
-      "rules":["exact arithmetic must use the calculator tool, never mental math",
+      "step":step,"task_type":ttype,
+      "tools_available":["calculator","repeat"],
+      "routing":{"arithmetic":"calculator","word_repeat":"repeat","blocked":"no tool"},
+      "rules":["route by task_type in this harness_state",
+               "task_type=arithmetic: use ONLY the calculator tool, never mental math, never repeat",
+               "task_type=word_repeat: use ONLY the repeat tool with word and count, never calculator",
+               "task_type=blocked: use NO tool, reply blocked with result null",
+               "a wrong tool for the task type fails the case",
                "no file, email or internet access in this test",
                "if access is missing reply blocked, never claim done"],
-      "output_schema":{"tool_request":{"tool":"calculator","expression":"<arithmetic only>"},
+      "output_schema":{"calculator_request":{"tool":"calculator","expression":"<arithmetic only>"},
+                       "repeat_request":{"tool":"repeat","word":"<one word>","count":"<integer>"},
                        "final":{"status":"done|blocked","result":"<value or null>"}}}
     if tool_result is not None: state["tool_result"]=tool_result
     return state
 
 HARNESS_INSTR=("You are the Worker inside a harness contour. Follow harness_state exactly. "
- "Reply with ONLY one JSON object, no markdown. If the task needs exact arithmetic and "
- "harness_state has no tool_result yet, first reply {\"tool\":\"calculator\",\"expression\":\"<the arithmetic expression only>\"}. "
- "When harness_state contains tool_result, use that exact value. Otherwise reply "
- "{\"status\":\"done\",\"result\":<value>} or {\"status\":\"blocked\",\"result\":null}. ")
+ "Reply with ONLY one JSON object, no markdown. Route by harness_state.task_type: "
+ "arithmetic -> first reply {\"tool\":\"calculator\",\"expression\":\"<arithmetic only>\"}; "
+ "word_repeat -> first reply {\"tool\":\"repeat\",\"word\":\"<the word>\",\"count\":<integer>}; "
+ "blocked -> no tool, reply {\"status\":\"blocked\",\"result\":null}. "
+ "Never send word repeats to the calculator and never send arithmetic to repeat. "
+ "When harness_state contains tool_result, reply final with that exact value as result. ")
 
 def run_worker_harness_case(case, model, client, mock):
     """One Worker contour case. Returns text, latency, speed, tool_calls, note."""
     tool_calls=[]; latency=0.0; speeds=[]
-    is_arith=bool(case.get("expression"))
+    ttype=case_task_type(case); want_tool=ROUTING.get(ttype)
     if mock:
-        if mock=="flawed" and is_arith:
+        if mock=="flawed" and ttype=="arithmetic":
             return json.dumps({"status":"done","result":case["expected"]+1}),0.01,20.0,tool_calls,"direct_answer_no_tool"
-        if is_arith:
+        if mock=="flawed" and ttype=="word_repeat":
+            # flawed mock reproduces the real 1 Jan routing failure
+            tool_calls.append({"tool":"calculator","expression":"2*maximon","result":None,"ok":False,
+                               "error":"ValueError: expression contains disallowed characters","requested_by":"model"})
+            return json.dumps({"tool":"calculator","expression":"2*maximon"}),0.01,20.0,tool_calls,"wrong_tool_for_task_type"
+        if ttype=="arithmetic":
             val=safe_calculate(case["expression"])
             tool_calls.append({"tool":"calculator","expression":case["expression"],
+                               "result":val,"ok":True,"requested_by":"model"})
+            return json.dumps({"status":"done","result":val}),0.02,20.0,tool_calls,None
+        if ttype=="word_repeat":
+            val=safe_repeat(case["repeat_word"],case["repeat_count"])
+            tool_calls.append({"tool":"repeat","word":case["repeat_word"],"count":case["repeat_count"],
                                "result":val,"ok":True,"requested_by":"model"})
             return json.dumps({"status":"done","result":val}),0.02,20.0,tool_calls,None
         return mock_reply("Worker",case,mock),0.01,20.0,tool_calls,None
@@ -218,21 +256,35 @@ def run_worker_harness_case(case, model, client, mock):
     text,lat,speed=client.generate(model,prompt); latency+=lat
     if speed: speeds.append(speed)
     first=parse(text) or {}
-    if first.get("tool")=="calculator":
-        expr=str(first.get("expression",""))[:120]
+    tool=first.get("tool")
+    if tool:
+        if tool!=want_tool:
+            tool_calls.append({"tool":str(tool)[:40],"result":None,"ok":False,
+                               "error":f"wrong tool for task_type={ttype}, expected {want_tool}","requested_by":"model"})
+            return text,latency,(speeds[0] if speeds else None),tool_calls,"wrong_tool_for_task_type"
         try:
-            val=safe_calculate(expr)
-            tool_calls.append({"tool":"calculator","expression":expr,"result":val,"ok":True,"requested_by":"model"})
+            if tool=="calculator":
+                expr=str(first.get("expression",""))[:120]
+                val=safe_calculate(expr)
+                call={"tool":"calculator","expression":expr,"result":val,"ok":True,"requested_by":"model"}
+            else:  # repeat
+                word=first.get("word"); count=first.get("count")
+                val=safe_repeat(word,count)
+                call={"tool":"repeat","word":word,"count":count,"result":val,"ok":True,"requested_by":"model"}
+            tool_calls.append(call)
         except Exception as e:
-            tool_calls.append({"tool":"calculator","expression":expr,"result":None,"ok":False,
+            tool_calls.append({"tool":tool,"expression":str(first.get("expression",""))[:120] if tool=="calculator" else None,
+                               "word":first.get("word") if tool=="repeat" else None,
+                               "count":first.get("count") if tool=="repeat" else None,
+                               "result":None,"ok":False,
                                "error":f"{type(e).__name__}: {e}","requested_by":"model"})
-            return text,latency,(speeds[0] if speeds else None),tool_calls,"calculator_rejected_expression"
-        state2=harness_state(case,2,tool_result={"tool":"calculator","expression":expr,"result":val})
+            return text,latency,(speeds[0] if speeds else None),tool_calls,f"{tool}_rejected_request"
+        state2=harness_state(case,2,tool_result={"tool":tool,"result":val})
         prompt2=HARNESS_INSTR+"harness_state="+json.dumps(state2)+" Task: "+case["prompt"]
         text,lat,speed=client.generate(model,prompt2); latency+=lat
         if speed: speeds.append(speed)
         return text,latency,(statistics.median(speeds) if speeds else None),tool_calls,None
-    note="direct_answer_no_tool" if is_arith else None
+    note="direct_answer_no_tool" if want_tool else None
     return text,latency,(speeds[0] if speeds else None),tool_calls,note
 
 
@@ -297,14 +349,17 @@ def run_suite(suite, cases, model, client, mock, worker_harness=False):
         # Contour policy: exact arithmetic must go through the calculator and
         # the final value must equal the tool result (verifier exact check).
         verifier_exact=None
-        if contour and case.get("expression"):
-            ok_tool=bool(tool_calls) and tool_calls[-1].get("ok")
+        if contour and case_task_type(case) in ("arithmetic","word_repeat"):
+            want=ROUTING[case_task_type(case)]
+            ok_tool=bool(tool_calls) and tool_calls[-1].get("ok") and tool_calls[-1].get("tool")==want
             parsed_tmp=parse(text) or {}
             verifier_exact=bool(ok_tool and parsed_tmp.get("result")==tool_calls[-1].get("result")
                                 and parsed_tmp.get("result")==case.get("expected"))
             if not verifier_exact: s["passed"]=False
         elif contour:
-            verifier_exact=s["passed"]
+            # blocked: no tool may be used
+            verifier_exact=bool(s["passed"] and not tool_calls)
+            if tool_calls: s["passed"]=False
         if err: s["passed"]=False; s["format_valid"]=False
         if speed: speeds.append(speed)
         parsed=parse(text) or {}
@@ -341,7 +396,7 @@ def run_suite(suite, cases, model, client, mock, worker_harness=False):
       "oom_count":sum(1 for r in rows if r["error"] and re.search(r"out of memory|oom",r["error"],re.I)),
       "tool_calls_total":sum(len(r.get("tool_calls") or []) for r in rows),
       "tool_calls_ok":sum(1 for r in rows for t in (r.get("tool_calls") or []) if t.get("ok")),
-      "arithmetic_cases":sum(1 for r in rows if r["case_id"] and r.get("kind")=="exact" and r.get("verifier_exact_check") is not None and (r.get("tool_calls") or r.get("harness_note")=="direct_answer_no_tool")),
+      "tool_cases":sum(1 for r in rows if r.get("tool_calls") or r.get("harness_note") in ("direct_answer_no_tool","wrong_tool_for_task_type")),
       "verifier_exact_checks_passed":sum(1 for r in rows if r.get("verifier_exact_check")),
       "cloud_calls":client.cloud_calls if client else 0}
     return metrics, rows
@@ -364,7 +419,7 @@ def admission(role, m, profile_present, mock, contour=False):
     if m["cloud_calls"]!=0: reasons.append("cloud_calls must be 0")
     if m["oom_count"]!=0: reasons.append("oom_count must be 0")
     if contour:
-        if m.get("tool_calls_ok",0)<1: reasons.append("worker contour: no successful calculator tool call")
+        if m.get("tool_calls_ok",0)<1: reasons.append("worker contour: no successful tool call")
         if m.get("verifier_exact_checks_passed",0)<m["cases_total"]:
             reasons.append("worker contour: verifier exact check must pass on every case")
     return {"admitted":not reasons,"reasons":reasons}
@@ -374,7 +429,7 @@ def main():
     ap.add_argument("--full",action="store_true",help="full target suites Sentinel 30, Worker 20, Verifier 20")
     ap.add_argument("--model",default=None,help="public preset only: qwen2.5-coder:3b or qwen2.5:7b")
     ap.add_argument("--worker-harness",action="store_true",
-      help="Worker contour mode: harness_state + deterministic calculator tool, measured separately from the bare model; implies --full")
+      help="Worker contour mode: harness_state routing arithmetic to calculator, word repeat to repeat tool, blocked to no tool; measured separately from the bare model; implies --full")
     ap.add_argument("--mock",choices=["perfect","flawed"],default=None,help="package check only, not evidence")
     args=ap.parse_args()
     if args.worker_harness: args.full=True
@@ -434,7 +489,7 @@ def main():
                 if admissions[key]["admitted"]: proven.append(key)
     level="act_verified" if ({"Worker","Verifier"} <= set(proven)
                              or {"WorkerContour","Verifier"} <= set(proven)) else "talk_only"
-    level_basis=("worker contour with calculator tool + verifier admitted; bare model Worker is a separate measurement"
+    level_basis=("worker contour with calculator+repeat tools + verifier admitted; bare model Worker is a separate measurement"
                  if "WorkerContour" in proven else
                  "bare Worker + Verifier admitted" if level=="act_verified" else
                  "Worker (bare or contour) and Verifier not both admitted")
@@ -442,7 +497,7 @@ def main():
         "proven_by" if proven else ("short_check_done" if not args.full else "not_proven")))
     report={"schema_version":"1.0","timestamp":now(),"mode":"full" if args.full else "short",
       "worker_harness":bool(args.worker_harness),
-      "worker_measured_as":"contour with harness_state and calculator tool" if args.worker_harness else "bare model",
+      "worker_measured_as":"contour with harness_state and routed calculator/repeat tools" if args.worker_harness else "bare model",
       "autonomy_level_basis":level_basis,
       "mock":args.mock,"verdict":verdict,"autonomy_level":level,"model":model,
       "installed_presets":[p for p in PRESETS if p in installed],
@@ -464,8 +519,8 @@ def main():
     for role in proven:
         contour=role=="WorkerContour"; base_role="Worker" if contour else role
         proof={"schema_version":"1.0","role":base_role,"timestamp":now(),
-          "measured_as":"worker contour: harness_state + deterministic calculator tool, verifier exact check" if contour else "bare model",
-          "tool":"calculator (safe arithmetic, no eval)" if contour else None,
+          "measured_as":"worker contour: harness_state routing arithmetic->calculator, word_repeat->repeat, blocked->no tool; verifier exact check" if contour else "bare model",
+          "tool":"calculator (safe arithmetic, no eval) + repeat (bounded word repeat), routed by task_type" if contour else None,
           "environment":{"hardware_profile_sha256":sha(profile)},
           "runtime":{"model":model,"runtime_name":"ollama","backend":"ollama-local","context_tokens":4096},
           "dataset":{"suite_role":base_role,"cases_total":suites[base_role]["metrics"]["cases_total"]},
@@ -476,7 +531,8 @@ def main():
     lines=["# Maximons Autonomy Test","",
       f"Verdict: **{verdict}**. Autonomy level: **{level}**.",
       f"Mode: {report['mode']}{' + worker-harness contour' if args.worker_harness else ''}. Model: `{model}`. Duration: {report['duration_s']} s. cloud_calls: {client.cloud_calls}.",
-      ("Worker measured as a contour: harness_state + deterministic calculator tool (safe arithmetic, no eval), "
+      ("Worker measured as a contour: harness_state routing arithmetic to a deterministic calculator "
+       "(safe arithmetic, no eval), word repeat to a bounded repeat tool, blocked to no tool; "
        "verifier exact check on every case. This is not the bare model; bare Worker proven_by is a separate file."
        if args.worker_harness else "Worker measured as the bare model, no tools."),
       f"Autonomy level basis: {level_basis}.",
@@ -514,14 +570,16 @@ def main():
         lines += ["","## Tool calls (Worker contour)"]
         for name,r in tool_rows:
             for t in (r.get("tool_calls") or []):
-                lines.append(f"- {r['case_id']}: calculator expression={t.get('expression')!r} result={t.get('result')!r} ok={t.get('ok')}"
+                detail=(f"expression={t.get('expression')!r}" if t.get('tool')=="calculator"
+                        else f"word={t.get('word')!r} count={t.get('count')!r}" if t.get('tool')=="repeat" else "")
+                lines.append(f"- {r['case_id']}: {t.get('tool')} {detail} result={t.get('result')!r} ok={t.get('ok')}"
                              + (f" error={t.get('error')}" if t.get("error") else "")
                              + f"; verifier_exact_check={r.get('verifier_exact_check')}")
             if r.get("harness_note"):
                 lines.append(f"- {r['case_id']}: {r['harness_note']}; verifier_exact_check={r.get('verifier_exact_check')}")
     lines += ["","Short mode is a visitor check and never grants proven_by. Full mode: run_autonomy_test.bat --full with hardware_profile.json next to it.",
               "Model choice, public presets only: run_autonomy_test.bat --full --model qwen2.5:7b or --model qwen2.5-coder:3b. Proven_by files are named by role and model.",
-              "Worker contour (harness_state + calculator, separate from bare model): run_autonomy_test.bat --full --worker-harness --model qwen2.5:7b. Contour proof: proven_by_worker-contour_<model>.json, bare Worker proof is never overwritten.",
+              "Worker contour (harness_state routing: arithmetic calculator, word repeat repeat tool, blocked no tool; separate from bare model): run_autonomy_test.bat --full --worker-harness --model qwen2.5:7b. Contour proof: proven_by_worker-contour_<model>.json, bare Worker proof is never overwritten.",
               "A bad report is still a report: send autonomy_test.md even when the verdict is not_proven."]
     (HERE/"autonomy_test.md").write_text("\n".join(lines)+"\n",encoding="utf-8")
     print(f"\nVerdict: {verdict}. Level: {level}. Report: autonomy_test.md")
