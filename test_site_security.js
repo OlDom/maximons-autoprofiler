@@ -193,6 +193,17 @@ const pickCandidates = eval('(' + extractFunction('pickCandidates') + ')');
 const cands = pickCandidates({ ram_gb: 16, vram_gb: 4, avx2: true });
 check('default primary one answer + alternatives', cands[0].kind === 'primary' && cands.length === 5 && cands[0].model === 'qwen2.5:7b');
 check('pick public presets only', cands.every(c => ['qwen2.5:7b','qwen2.5-coder:3b'].includes(c.model)));
+check('primary button contrast beats generic hover in both themes',
+  html.includes('--btn-primary-bg: #4ADE80') && html.includes('--btn-primary-bg: #15803D') &&
+  html.includes('.btn.btn-primary:hover, .btn.btn-primary:focus-visible, .btn.btn-primary:active'));
+check('language check visible only for active language',
+  html.includes('.lang-menu button .check { color: var(--accent); font-size: 11px; visibility: hidden; }') &&
+  html.includes('.lang-menu button.active .check { visibility: visible; }') &&
+  html.includes("b.setAttribute('aria-checked'"));
+const altConfigs = cands.slice(1).map(c => c.context_tokens + '/' + c.num_gpu_preset);
+check('alternatives are distinct honest role configs of the same public 3B preset',
+  cands.slice(1).every(c => c.model === 'qwen2.5-coder:3b') &&
+  new Set(altConfigs).size === 4 && html.includes('one.altSame'));
 const buildInstallScript = eval('(' + extractFunction('buildInstallScript') + ')');
 const inst = buildInstallScript({ ram_gb: 16, vram_gb: 4, avx2: true });
 check('install script missing-only official winget, visible, no pipe shell', inst.includes('Get-Command ollama') && inst.includes('winget install -e --id Ollama.Ollama') && !inst.includes('ExecutionPolicy') && !/\|\s*iex/.test(inst));
