@@ -27,5 +27,8 @@ check('site button and handler',site.includes('id="downloadAutonomyBtn"')&&site.
 ['hero.ctaAutonomy','hero.autonomyNote','ui.autonomyToast','scripts.autonomy'].forEach(k=>{
  const count=site.split('"'+k+'":"').length-1;
  check('i18n key in 4 languages: '+k,count===4,'count='+count);});
+check('failed cases detailed, marker redacted',py.includes('Failed cases (synthetic prompts only')&&py.includes('[redacted]')&&py.includes('failed_cases'));
+check('worker composition and harness hint, threshold kept',py.includes('12 exact arithmetic, 4 exact word-repeat, 4 blocked')&&py.includes('harness_state')&&py.includes('"min_pass":0.75'));
+check('site 7B result next to 3B, worker boundary',site.includes('Sentinel 30/30')&&site.includes('Worker 14/20')&&readme.includes('qwen2.5:7b admitted Sentinel 30/30'));
 console.log('\n'+passed+' passed, '+failed+' failed');
 process.exit(failed?1:0);

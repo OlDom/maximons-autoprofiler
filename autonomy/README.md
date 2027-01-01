@@ -47,5 +47,15 @@ do not prove general autonomy. Speed is reported, never converted into
 quality. This package was statically audited and mock-tested on Linux;
 first real Windows runs happened 1 Jan 2027 on XPS 15:
 short check passed, full qwen2.5-coder:3b admitted Verifier
-20/20, Sentinel 24/30 and Worker 14/20 not admitted, level
-talk_only. Send autonomy_test.md even a bad one.
+20/20, Sentinel 24/30 and Worker 14/20 not admitted; full
+qwen2.5:7b admitted Sentinel 30/30 and Verifier 20/20, Worker
+14/20 again below the 0.75 threshold, level talk_only on both.
+Worker is 12 exact arithmetic, 4 exact word-repeat and 4 blocked
+cases; format 1.0 and false_done 0 on both models point at wrong
+exact values, not format or claimed done. The report now lists
+every failed case (synthetic prompt, expected, got) so the next
+run shows the cause. Thresholds are not lowered to fit results:
+measured 30 Dec 2026, qwen2.5:7b with harness_state passed 10/10
+strict checks, so the real Worker contour should carry
+harness_state and use tools or a verifier for exact values.
+Send autonomy_test.md even a bad one.

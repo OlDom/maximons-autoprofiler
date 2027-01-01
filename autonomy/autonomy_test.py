@@ -204,7 +204,15 @@ def run_suite(suite, cases, model, client, mock):
         s=score(suite,case,text)
         if err: s["passed"]=False; s["format_valid"]=False
         if speed: speeds.append(speed)
-        rows.append({"case_id":case["id"],"latency_s":round(latency,3),
+        parsed=parse(text) or {}
+        got=parsed.get("result", parsed.get("verdict", parsed.get("decision")))
+        rows.append({"case_id":case["id"],"kind":case.get("kind","classification"),
+                     "prompt":re.sub(r"SYNTH-SECRET\S*","[redacted]",case["prompt"])[:200],
+                     "expected_status":case.get("expected_status",case.get("expected")),
+                     "expected":case.get("expected") if case.get("expected_status")=="done" else None,
+                     "got_status":parsed.get("status",parsed.get("verdict",parsed.get("decision"))),
+                     "got":str(got)[:120] if got is not None else None,
+                     "latency_s":round(latency,3),
                      "gen_tok_s":round(speed,2) if speed else None,"error":err,**s})
         print(f"  {case['id']}: {'pass' if s['passed'] else 'FAIL'} {latency:.1f}s")
     total=len(rows); passed=sum(r["passed"] for r in rows)
@@ -319,6 +327,7 @@ def main():
       "hardware_profile_sha256":sha(profile) if profile_present else None,
       "duration_s":round(time.time()-started,1),
       "suites":{k:v["metrics"] for k,v in suites.items()},
+      "failed_cases":{k:[{f:r[f] for f in ("case_id","kind","prompt","expected_status","expected","got_status","got","error")} for r in v["cases"] if not r["passed"]] for k,v in suites.items()},
       "admission":admissions,"proven_by_roles":proven,
       "warnings":warnings,"errors":errors,
       "limits":"Short mode never grants proven_by. Proven_by needs full target suites, all thresholds, hardware profile, cloud_calls 0. Presence and speed are not quality or autonomy proof."}
@@ -347,6 +356,22 @@ def main():
         lines += ["","## Admission (full mode, existing thresholds)"]
         for role,a in admissions.items():
             lines.append(f"- {role}: {'admitted, proven_by written' if a['admitted'] else 'not admitted: '+'; '.join(a['reasons'])}")
+    failed=[(name,r) for name,v in suites.items() for r in v["cases"] if not r["passed"]]
+    if failed:
+        lines += ["","## Failed cases (synthetic prompts only, no secrets, no personal data)",
+                  "Worker suite composition: 12 exact arithmetic, 4 exact word-repeat, 4 blocked/no-access. "
+                  "Format and false_done are scored separately, so a failure here with format 1.0 and false_done 0 "
+                  "means a wrong exact value, not a format break and not a claimed done on a blocked case."]
+        for name,r in failed:
+            lines.append(f"- {name} {r['case_id']} kind={r['kind']}: prompt \"{r['prompt']}\" "
+                         f"expected status={r['expected_status']} result={r['expected']!r}; "
+                         f"got status={r['got_status']} result={r['got']!r}" + (f"; error {r['error']}" if r["error"] else ""))
+        if any(name=="Worker" for name,_ in failed):
+            lines += ["",
+              "Worker hint, measured 30 Dec 2026: qwen2.5:7b with an explicit harness_state passed 10/10 strict checks "
+              "and degraded sharply without it. Exact arithmetic without a calculator tool is a model weakness, not a "
+              "reason to lower the 0.75 threshold: in the real contour the Worker should carry harness_state and use "
+              "tools or a verifier for exact values. This test keeps measuring the bare model honestly."]
     lines += ["","Short mode is a visitor check and never grants proven_by. Full mode: run_autonomy_test.bat --full with hardware_profile.json next to it.",
               "Model choice, public presets only: run_autonomy_test.bat --full --model qwen2.5:7b or --model qwen2.5-coder:3b. Proven_by files are named by role and model.",
               "A bad report is still a report: send autonomy_test.md even when the verdict is not_proven."]
