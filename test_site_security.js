@@ -180,5 +180,28 @@ const secretPatterns = [
 ];
 check('no secrets in page', secretPatterns.every((re) => !re.test(html)));
 
+
+/* ---------- One-button layer ---------- */
+check('hero one button Get my graph + Try demo', html.includes('id="heroDemoBtn"') && html.includes('Get my graph') && html.includes('Try demo'));
+check('hash import erases address bar, fallback drag', html.includes('history.replaceState') && html.includes("location.hash.indexOf('#profile=')") && html.includes('one.hashBad'));
+check('no irm iex, no uncensored model, no Q2 norm in one-button scripts', !/irm\s+https?:[^\n]*\|\s*iex/.test(html) && !html.includes('gemma-4-26b-a4b-uncensored'));
+const decodeProfileHash = eval('(' + extractFunction('decodeProfileHash') + ')');
+const prof = { ram_gb: 16, note: 'привет' };
+const hash = '#profile=' + encodeURIComponent(Buffer.from(JSON.stringify(prof), 'utf8').toString('base64'));
+check('hash decode roundtrip unicode', decodeProfileHash(hash).note === 'привет');
+const pickCandidates = eval('(' + extractFunction('pickCandidates') + ')');
+const cands = pickCandidates({ ram_gb: 16, vram_gb: 4, avx2: true });
+check('default primary one answer + alternatives', cands[0].kind === 'primary' && cands.length === 5 && cands[0].model === 'qwen2.5:7b');
+check('pick public presets only', cands.every(c => ['qwen2.5:7b','qwen2.5-coder:3b'].includes(c.model)));
+const buildInstallScript = eval('(' + extractFunction('buildInstallScript') + ')');
+const inst = buildInstallScript({ ram_gb: 16, vram_gb: 4, avx2: true });
+check('install script missing-only official winget, visible, no pipe shell', inst.includes('Get-Command ollama') && inst.includes('winget install -e --id Ollama.Ollama') && !inst.includes('ExecutionPolicy') && !/\|\s*iex/.test(inst));
+const buildNightScript = eval('(' + extractFunction('buildNightScript') + ')');
+const night = buildNightScript({ ram_gb: 16, vram_gb: 4, avx2: true });
+check('night dry run + schtasks generated not auto', night.includes('Dry run') && night.includes('schtasks /create') && night.includes('does not create the task'));
+const agentContract = eval('(' + extractFunction('agentContract') + ')');
+const ac = agentContract({ ram_gb: 16, vram_gb: 4, avx2: true, platform: 'windows' }, {});
+check('agent JSON detect fit rank pick', !!(ac.detect && ac.fit && ac.rank && ac.pick && ac.pick.kind === 'primary'));
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);

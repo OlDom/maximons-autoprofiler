@@ -620,6 +620,10 @@
   .contour-card span{display:block;margin-top:4px;font-size:13px;line-height:1.45;color:var(--text-mid);overflow-wrap:break-word;word-break:normal}
   .measured-note{margin-top:10px;font-size:13px;line-height:1.5;color:var(--text-mid);overflow-wrap:anywhere}
   @media(max-width:640px){.contour-cards{grid-template-columns:minmax(0,1fr)}}
+  .one-panel{margin-top:18px;border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--bg-panel)}
+  .one-panel h3{margin:0 0 8px}.one-result{margin-top:12px;line-height:1.55;overflow-wrap:anywhere}
+  .one-script{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:13px;line-height:1.5;max-height:420px;overflow:auto}
+  .one-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.one-panel details{margin-top:12px}
 </style>
 </head>
 <body>
@@ -666,8 +670,8 @@
           <h1 id="hero-title"><span data-i18n="hero.title1">WHAT CAN YOUR OLD</span><br><span data-i18n="hero.title2">WINDOWS PC</span> <span class="accent" data-i18n="hero.title3">REALLY RUN?</span></h1>
           <p class="hero-lead" data-i18n="hero.lead">In about two minutes, measure an old Windows computer and get a preliminary capability graph: the minimal sufficient local configuration it can plausibly run, and what is not proven yet.</p>
           <div class="hero-actions">
-            <button type="button" class="btn btn-primary" id="downloadProbeBtn" data-i18n="hero.cta1">↓ Download Windows probe 0.1.1</button>
-            <a href="#graph" class="btn" data-i18n="hero.cta2">Upload profile / demo</a>
+            <button type="button" class="btn btn-primary" id="downloadProbeBtn" data-i18n="hero.cta1">Get my graph</button>
+            <button type="button" class="btn" id="heroDemoBtn" data-i18n="hero.cta2">Try demo</button>
           </div>
           <div class="trust-panel">
             <div class="trust-chips">
@@ -850,6 +854,21 @@
       </div>
 
 
+<div class="one-panel" id="oneButtonPanel">
+          <h3 data-i18n="one.title">One button: default contour</h3>
+          <p data-i18n="one.lead">After a profile or demo, one default answer: fit, reason and warnings. Alternatives stay hidden until you ask. Scripts are shown in full before you copy or run anything.</p>
+          <div class="one-actions">
+            <button type="button" class="btn btn-primary" id="defaultPrimaryBtn" data-i18n="one.default">Default: build primary</button>
+            <button type="button" class="btn" id="genInstallBtn" data-i18n="one.install">Generate install script</button>
+            <button type="button" class="btn" id="genNightBtn" data-i18n="one.night">Generate night schedule + dry run</button>
+            <button type="button" class="btn btn-ghost" id="copyAgentJsonBtn" data-i18n="one.agent">Copy agent JSON</button>
+          </div>
+          <div class="one-result" id="oneResult" aria-live="polite"></div>
+          <details id="oneAlternatives"><summary data-i18n="one.showAlt">Show alternatives</summary><div class="one-result" id="oneAltResult"></div></details>
+          <pre class="one-script" id="oneScript" hidden></pre>
+          <div class="one-actions"><button type="button" class="btn btn-sm btn-ghost" id="copyOneScriptBtn" data-i18n="one.copyScript" hidden>Copy script</button></div>
+          <p class="measured-note" data-i18n="one.honest">Public preset models only. No uncensored builds, no Q2 as a norm, no remote script piping. Night schedule is generated for your review; this site does not create the task.</p>
+        </div>
 <div class="measured-strip" aria-label="Measured contours 31 December 2026" data-i18n-aria-label="ui.measuredAria"><div><b>Fast · 22.8 tok/s</b><span data-i18n="today.fast">3B instruct, fully on GPU, pp 484</span></div><div><b>Worker · 9.2 tok/s</b><span data-i18n="today.worker">8B, ngl 30/36, cliff at 31, pp 197 peak / 140 hot</span></div><div><b>Thinker MoE · 8.31 tok/s</b><span data-i18n="today.thinker">30B-A3B, ncmoe 38/48, sustained 7.68</span></div></div><p class="measured-note" data-i18n="today.note">Measured 31 Dec 2026 daytime with browser open. Endurance: GPU 62 to 72 C, free RAM fell to 0.74 GB, health gate before Thinker. Speed is measured, quality and autonomy are not proven.</p>      <details class="layer" id="architecture">
         <summary data-i18n="layer.architecture">Architecture: Orchestrator and smart-auto validator</summary>
       <div class="orch" id="orchestrator">
@@ -2211,7 +2230,7 @@ foreach ($c in $tools) {
         <div class="eyebrow"><span data-i18n="cx.001">Development notes · pre-publication check</span></div>
         <h2 id="dev-title"><span data-i18n="cx.171">Honest status of probe 0.1.1 and the v0.2 candidate</span></h2>
         <p><span data-i18n="cx.172">The verified path today is the Windows probe 0.1.1 with double-click launch. The embedded simplified v0.1 is not the history of the real product. The embedded v0.2 is an experimental candidate and has not yet been tested on real machines of different systems.</span></p>
-        <p data-i18n="docs.repos">Repositories: OlDom/maximons-autoprofiler is the main public repository and the source of this site and release. ainsoosaar/maximons-autoprofiler is the companion repository with the working core.</p><p class="validator-honest" data-i18n="docs.hostHashWarn">Warning, v0.2 experimental: host_hash uses a public salt, so it is not anonymization. A v0.2 profile may contain machine details: do not publish it, and do not publish profiles from other people.</p><p data-i18n="dev.short">Short version: probe 0.1.1 is verified on XPS 15 9570 only. Candidate v0.2 is experimental: do not publish a v0.2 profile. Its host_hash uses a public salt, so it is not anonymization. Full history stays in the repository changelog.</p><p><a href="https://github.com/OlDom/maximons-autoprofiler/commits/v0.1.1/" target="_blank" rel="noopener" data-i18n="dev.changelog">Repository changelog / commits</a> · <a href="https://github.com/OlDom/maximons-autoprofiler/issues" target="_blank" rel="noopener" data-i18n="dev.issues">GitHub issues / security contact</a></p>
+        <div class="dev-block"><h4><span data-i18n="sign.title">Verified one-line start (second layer)</span></h4><p data-i18n="sign.lead">For those who prefer one line: irm downloads the visible bootstrap run.ps1 to a temp file, its SHA256 is checked against the pinned value in the command, and only then it runs. The bootstrap verifies the probe ZIP hash, checks the Sigstore attestation when gh is present, shows the contents and asks before running. This is GitHub artifact attestation, not a Windows Authenticode certificate, which does not exist yet.</p><pre><code>$p="$env:TEMP\maximons-run.ps1"; irm https://raw.githubusercontent.com/OlDom/maximons-autoprofiler/main/run.ps1 -OutFile $p; if((Get-FileHash $p).Hash -ne '31b7068d1c7adb9a346755ca700d4fb4350bf496d325de63c8a51ff5773cad1f'){throw 'SHA256 mismatch - not running'}; &amp; $p</code></pre></div><p data-i18n="docs.repos">Repositories: OlDom/maximons-autoprofiler is the main public repository and the source of this site and release. ainsoosaar/maximons-autoprofiler is the companion repository with the working core.</p><p class="validator-honest" data-i18n="docs.hostHashWarn">Warning, v0.2 experimental: host_hash uses a public salt, so it is not anonymization. A v0.2 profile may contain machine details: do not publish it, and do not publish profiles from other people.</p><p data-i18n="dev.short">Short version: probe 0.1.1 is verified on XPS 15 9570 only. Candidate v0.2 is experimental: do not publish a v0.2 profile. Its host_hash uses a public salt, so it is not anonymization. Full history stays in the repository changelog.</p><p><a href="https://github.com/OlDom/maximons-autoprofiler/commits/v0.1.1/" target="_blank" rel="noopener" data-i18n="dev.changelog">Repository changelog / commits</a> · <a href="https://github.com/OlDom/maximons-autoprofiler/issues" target="_blank" rel="noopener" data-i18n="dev.issues">GitHub issues / security contact</a></p>
       </div>
       <div class="dev-section">
         <div class="dev-head"><h3><span data-i18n="cx.173">Claims audit</span> <span class="tag"><span data-i18n="cx.174">19 December 2026</span></span></h3></div>
@@ -4352,7 +4371,7 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "matrix.role.sentinelCandidate":"Sentinel candidate, not admitted",
       "detail.status":"Status: {status}. Admission: {admission}. Hardware estimate is not proof; admission requires proven_by. Offline night acceptance needs an admitted verifier on another resource or a manual queue.",
       "stand.repos":"Repositories: OlDom/maximons-autoprofiler is the main public repository; ainsoosaar/maximons-autoprofiler is the companion repository with the working core.",
-      "docs.repos":"Repositories: OlDom/maximons-autoprofiler is the main public repository and the source of this site and release. ainsoosaar/maximons-autoprofiler is the companion repository with the working core.",
+      "sign.title":"Verified one-line start (second layer)","sign.lead":"For those who prefer one line: irm downloads the visible bootstrap run.ps1 to a temp file, its SHA256 is checked against the pinned value in the command, and only then it runs. The bootstrap verifies the probe ZIP hash, checks the Sigstore attestation when gh is present, shows the contents and asks before running. This is GitHub artifact attestation, not a Windows Authenticode certificate, which does not exist yet.","docs.repos":"Repositories: OlDom/maximons-autoprofiler is the main public repository and the source of this site and release. ainsoosaar/maximons-autoprofiler is the companion repository with the working core.",
       "docs.hostHashWarn":"Warning, v0.2 experimental: host_hash uses a public salt, so it is not anonymization. A v0.2 profile may contain machine details: do not publish it, and do not publish profiles from other people.",
       "docs.v02Defects":"Short v0.2 defect list: claimed Get-ComputerInfo is absent; VRAM registry property and GPU choice, first nvidia-smi card, AVX2 heuristic, public host_hash salt, CPU boost semantics and profile_sha256 verification need fixes and tests. iOS is not detected, Linux VRAM is not measured, and macOS and mobile branches are not hardware-tested.",
       "colibri.admission":"Admission rule: Sentinel and Verifier here are candidates only on 3B or weak CPU, not admitted and not proven. Admission only through proven_by. Offline night acceptance needs an admitted verifier on another resource or a manual queue.",
@@ -4774,7 +4793,7 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "layer.architecture":"Architecture: Orchestrator and smart-auto validator",
       "steps.s1.run":"Unzip the archive and double-click run_probe.bat. No PowerShell command is needed for the verified Windows path.",
       "hero.stepGraph":"3 · Save maximon_graph.json",
-      "hero.stepUpload":"2 · Upload hardware_profile.json here",
+      "hero.stepUpload":"2 · Browser opens with your graph, or drag the file",
       "hero.stepRun":"1 · Unzip and double-click run_probe.bat",
       "hero.terminalTitle":"Windows easy start",
       "hero.source":"Easy-start ZIP SHA256","hero.copySha":"Copy","hero.details":"Details and scripts ↓","hero.chip1":"<b>Probe: local only</b>Installs nothing, sends nothing","hero.chip2":"<b>Builder: later</b>Separate network stage","hero.chip3":"<b>Other systems: experimental</b>macOS, Linux, mobile","hero.chip4":"<b>Lenovo: pending</b>XPS 15 9570 verified",
@@ -4789,7 +4808,7 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       'nav.how':'How it works','nav.graph':'Node graph','nav.builder':'Builder','nav.readiness':'Readiness','nav.matrix':'Matrix','nav.network':'Network','nav.roadmap':'Roadmap','nav.faq':'FAQ','nav.dev':'Development',
       "hero.status":"PROBE → GRAPH → NODE · WINDOWS 0.1.1 · LOCAL","hero.title1":"WHAT CAN YOUR OLD","hero.title2":"WINDOWS PC","hero.title3":"REALLY RUN?",
       "hero.lead":"In about two minutes, measure an old Windows computer and get a preliminary capability graph: the minimal sufficient local configuration it can plausibly run, and what is not proven yet.",
-      "hero.cta1":"↓ Download Windows probe 0.1.1",'hero.cta1v2':'↓ probe v0.2 experimental',"hero.cta2":"Upload profile / demo",'hero.cta3':'XPS 15 demo',
+      "hero.cta1":"Get my graph",'hero.cta1v2':'↓ probe v0.2 experimental',"hero.cta2":"Try demo","one.title":"One button: default contour","one.lead":"After a profile or demo, one default answer: fit, reason and warnings. Alternatives stay hidden until you ask. Scripts are shown in full before you copy or run anything.","one.default":"Default: build primary","one.install":"Generate install script","one.night":"Generate night schedule + dry run","one.agent":"Copy agent JSON","one.showAlt":"Show alternatives","one.copyScript":"Copy script","one.honest":"Public preset models only. No uncensored builds, no Q2 as a norm, no remote script piping. Night schedule is generated for your review; this site does not create the task.","one.noProfile":"Load a profile or press Try demo first.","one.fit":"Fit","one.reason":"Reason","one.warnings":"Warnings","one.primary":"Primary","one.hashOk":"Profile imported from the link. The profile was erased from the address bar and was not sent to a server.","one.hashBad":"Profile in the link could not be read. Drag hardware_profile.json here instead.","one.scriptReady":"Script generated below. Read it before running.","one.agentCopied":"Agent JSON copied: detect, fit, rank, pick.",'hero.cta3':'XPS 15 demo',
       'steps.eyebrow':'Measurement protocol','steps.title':'From computer to graph in three steps',
       'steps.s1.title':'Download and run probe','steps.s1.body':'Runs locally, installs nothing, and sends no telemetry.',
       'steps.s1.dl1':'↓ Probe 0.1.1 easy start ZIP','steps.s1.dl2':'↓ v0.2 experimental candidate','steps.s1.show':'Show scripts',
@@ -5194,7 +5213,7 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "matrix.role.sentinelCandidate":"Sentinel кандидат, не допущен",
       "detail.status":"Статус: {status}. Допуск: {admission}. Оценка по железу не доказательство; допуск требует proven_by. Ночной приём без сети требует допущенного verifier на другом ресурсе или ручной очереди.",
       "stand.repos":"Репозитории: OlDom/maximons-autoprofiler основной публичный репозиторий; ainsoosaar/maximons-autoprofiler репозиторий компаньона с рабочим ядром.",
-      "docs.repos":"Репозитории: OlDom/maximons-autoprofiler основной публичный репозиторий и источник этого сайта и релиза. ainsoosaar/maximons-autoprofiler репозиторий компаньона с рабочим ядром.",
+      "sign.title":"Проверенный старт одной строкой (второй слой)","sign.lead":"Для тех, кто предпочитает одну строку: irm скачивает видимый bootstrap run.ps1 во временный файл, его SHA256 сверяется с закреплённым значением в команде, и только потом он запускается. Bootstrap проверяет хэш ZIP probe, проверяет аттестацию Sigstore при наличии gh, показывает содержимое и спрашивает перед запуском. Это аттестация артефактов GitHub, а не сертификат Authenticode Windows, которого пока нет.","docs.repos":"Репозитории: OlDom/maximons-autoprofiler основной публичный репозиторий и источник этого сайта и релиза. ainsoosaar/maximons-autoprofiler репозиторий компаньона с рабочим ядром.",
       "docs.hostHashWarn":"Предупреждение, v0.2 экспериментальный: host_hash использует публичную соль, поэтому это не анонимизация. В профиле v0.2 могут быть сведения о машине: не публикуй его и не публикуй профили других людей.",
       "docs.v02Defects":"Короткий список дефектов v0.2: заявленного Get-ComputerInfo нет; реестровое свойство VRAM и выбор GPU, первая карта nvidia-smi, эвристика AVX2, публичная соль host_hash, семантика CPU boost и проверка profile_sha256 требуют исправления и тестов. iOS не определяется, Linux VRAM не измеряется, ветки macOS и мобильных не проверены на железе.",
       "colibri.admission":"Правило допуска: Sentinel и Verifier здесь только кандидаты на 3B или слабом CPU, не допущены и не доказаны. Допуск только через proven_by. Ночной приём без сети требует допущенного verifier на другом ресурсе или ручной очереди.",
@@ -5616,7 +5635,7 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "layer.architecture":"Архитектура: Orchestrator и валидатор smart-auto",
       "steps.s1.run":"Распакуй архив и запусти run_probe.bat двойным щелчком. Для проверенного Windows пути команда PowerShell не нужна.",
       "hero.stepGraph":"3 · Сохрани maximon_graph.json",
-      "hero.stepUpload":"2 · Загрузи hardware_profile.json сюда",
+      "hero.stepUpload":"2 · Браузер откроется с графом, или перетащи файл",
       "hero.stepRun":"1 · Распакуй и запусти run_probe.bat двойным щелчком",
       "hero.terminalTitle":"Windows easy start",
       "hero.source":"SHA256 easy-start ZIP","hero.copySha":"Копировать","hero.details":"Детали и скрипты ↓","hero.chip1":"<b>Probe: только локально</b>Не ставит и не шлёт","hero.chip2":"<b>Builder: позже</b>Сеть отдельным этапом","hero.chip3":"<b>Другие системы: тест</b>macOS, Linux, мобильные","hero.chip4":"<b>Lenovo: pending</b>XPS 15 9570 проверен",
@@ -5631,7 +5650,7 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       'nav.how':'Как работает','nav.graph':'Граф узла','nav.builder':'Сборка','nav.readiness':'Готовность','nav.matrix':'Матрица','nav.network':'Сеть','nav.roadmap':'Дорожная карта','nav.faq':'FAQ','nav.dev':'Разработка',
       "hero.status":"PROBE → GRAPH → NODE · WINDOWS 0.1.1 · ЛОКАЛЬНО","hero.title1":"ЧТО РЕАЛЬНО ПОТЯНЕТ","hero.title2":"СТАРЫЙ WINDOWS","hero.title3":"КОМПЬЮТЕР?",
       "hero.lead":"Примерно за две минуты измерь старый Windows компьютер и получи предварительный граф возможностей: минимальную достаточную локальную конфигурацию, которую он правдоподобно потянет, и что ещё не доказано.",
-      "hero.cta1":"↓ Скачать Windows probe 0.1.1",'hero.cta1v2':'↓ probe v0.2 experimental',"hero.cta2":"Загрузить профиль / демо",'hero.cta3':'Демо XPS 15',
+      "hero.cta1":"Получить мой граф",'hero.cta1v2':'↓ probe v0.2 experimental',"hero.cta2":"Попробовать демо","one.title":"Одна кнопка: контур по умолчанию","one.lead":"После профиля или демо один ответ по умолчанию: помещаемость, причина и предупреждения. Альтернативы скрыты, пока не попросишь. Скрипты показаны полностью до копирования и запуска.","one.default":"По умолчанию: собрать primary","one.install":"Сгенерировать скрипт установки","one.night":"Сгенерировать ночное расписание и dry run","one.agent":"Копировать JSON для агента","one.showAlt":"Показать альтернативы","one.copyScript":"Копировать скрипт","one.honest":"Только публичные preset модели. Без uncensored сборок, без Q2 как нормы, без запуска удалённого скрипта через трубу. Ночное расписание генерируется для проверки; сайт задание не создаёт.","one.noProfile":"Сначала загрузи профиль или нажми демо.","one.fit":"Помещаемость","one.reason":"Причина","one.warnings":"Предупреждения","one.primary":"Primary","one.hashOk":"Профиль импортирован из ссылки. Профиль стёрт из адресной строки и не отправлялся на сервер.","one.hashBad":"Профиль из ссылки не прочитался. Перетащи сюда hardware_profile.json.","one.scriptReady":"Скрипт сгенерирован ниже. Прочитай перед запуском.","one.agentCopied":"JSON для агента скопирован: detect, fit, rank, pick.",'hero.cta3':'Демо XPS 15',
       'steps.eyebrow':'Протокол измерения','steps.title':'От компьютера к графу за три шага',
       'steps.s1.title':'Скачай и запусти probe','steps.s1.body':'Работает локально, ничего не устанавливает и не отправляет телеметрию.',
       'steps.s1.dl1':'↓ v0.1 (оригинал)','steps.s1.dl2':'↓ v0.2 (улучшенный)','steps.s1.show':'Показать скрипты',
@@ -6036,7 +6055,7 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "matrix.role.sentinelCandidate":"Sentinel candidato, no admitido",
       "detail.status":"Estado: {status}. Admisión: {admission}. La estimación por hardware no es prueba; la admisión requiere proven_by. La aceptación nocturna sin red necesita un verifier admitido en otro recurso o una cola manual.",
       "stand.repos":"Repositorios: OlDom/maximons-autoprofiler es el repositorio público principal; ainsoosaar/maximons-autoprofiler es el repositorio compañero con el núcleo de trabajo.",
-      "docs.repos":"Repositorios: OlDom/maximons-autoprofiler es el repositorio público principal y la fuente de este sitio y la versión. ainsoosaar/maximons-autoprofiler es el repositorio compañero con el núcleo de trabajo.",
+      "sign.title":"Inicio verificado en una línea (segunda capa)","sign.lead":"Para quien prefiere una línea: irm descarga el bootstrap visible run.ps1 a un archivo temporal, su SHA256 se compara con el valor fijado en el comando y solo entonces se ejecuta. El bootstrap verifica el hash del ZIP de la sonda, comprueba la atestación Sigstore si gh está presente, muestra el contenido y pregunta antes de ejecutar. Es atestación de artefactos de GitHub, no un certificado Authenticode de Windows, que aún no existe.","docs.repos":"Repositorios: OlDom/maximons-autoprofiler es el repositorio público principal y la fuente de este sitio y la versión. ainsoosaar/maximons-autoprofiler es el repositorio compañero con el núcleo de trabajo.",
       "docs.hostHashWarn":"Advertencia, v0.2 experimental: host_hash usa una sal pública, así que no es anonimización. Un perfil v0.2 puede contener datos de la máquina: no lo publiques, y no publiques perfiles de otras personas.",
       "docs.v02Defects":"Lista corta de defectos v0.2: falta el Get-ComputerInfo anunciado; la propiedad de registro VRAM y elección de GPU, primera tarjeta nvidia-smi, heurística AVX2, sal pública de host_hash, semántica de CPU boost y verificación profile_sha256 necesitan correcciones y pruebas. iOS no se detecta, la VRAM de Linux no se mide y las ramas macOS y móvil no están probadas en hardware.",
       "colibri.admission":"Regla de admisión: Sentinel y Verifier aquí son solo candidatos en 3B o CPU débil, no admitidos ni probados. Admisión solo mediante proven_by. La aceptación nocturna sin red necesita un verifier admitido en otro recurso o una cola manual.",
@@ -6458,7 +6477,7 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "layer.architecture":"Arquitectura: Orchestrator y validador smart-auto",
       "steps.s1.run":"Descomprime el archivo y haz doble clic en run_probe.bat. Para la ruta Windows verificada no hace falta ningún comando de PowerShell.",
       "hero.stepGraph":"3 · Guarda maximon_graph.json",
-      "hero.stepUpload":"2 · Sube hardware_profile.json aquí",
+      "hero.stepUpload":"2 · El navegador se abre con tu grafo, o arrastra el archivo",
       "hero.stepRun":"1 · Descomprime y haz doble clic en run_probe.bat",
       "hero.terminalTitle":"Windows easy start",
       "hero.source":"SHA256 del ZIP easy-start","hero.copySha":"Copiar","hero.details":"Detalles y scripts ↓","hero.chip1":"<b>Probe: solo local</b>No instala ni envía","hero.chip2":"<b>Builder: después</b>Etapa de red separada","hero.chip3":"<b>Otros sistemas: prueba</b>macOS, Linux, móvil","hero.chip4":"<b>Lenovo: pendiente</b>XPS 15 9570 verificado",
@@ -6473,7 +6492,7 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       'nav.how':'Cómo funciona','nav.graph':'Grafo del nodo','nav.builder':'Constructor','nav.readiness':'Preparación','nav.matrix':'Matriz','nav.network':'Red','nav.roadmap':'Hoja de ruta','nav.faq':'FAQ','nav.dev':'Desarrollo',
       "hero.status":"PROBE → GRAPH → NODE · WINDOWS 0.1.1 · LOCAL","hero.title1":"¿QUÉ PUEDE EJECUTAR","hero.title2":"TU PC WINDOWS","hero.title3":"ANTIGUO?",
       "hero.lead":"En unos dos minutos, mide un ordenador Windows antiguo y obtén un grafo preliminar de capacidades: la configuración local mínima suficiente que plausiblemente puede ejecutar y lo que aún no está probado.",
-      "hero.cta1":"↓ Descargar Windows probe 0.1.1",'hero.cta1v2':'↓ probe v0.2 experimental',"hero.cta2":"Subir perfil / demo",'hero.cta3':'Demo XPS 15',
+      "hero.cta1":"Obtener mi grafo",'hero.cta1v2':'↓ probe v0.2 experimental',"hero.cta2":"Probar demo","one.title":"Un botón: contorno por defecto","one.lead":"Tras un perfil o la demo, una respuesta por defecto: ajuste, motivo y avisos. Las alternativas quedan ocultas hasta pedirlas. Los scripts se muestran completos antes de copiarlos o ejecutarlos.","one.default":"Por defecto: crear primary","one.install":"Generar script de instalación","one.night":"Generar horario nocturno y dry run","one.agent":"Copiar JSON para agente","one.showAlt":"Mostrar alternativas","one.copyScript":"Copiar script","one.honest":"Solo modelos preset públicos. Sin versiones uncensored, sin Q2 como norma, sin ejecutar scripts remotos por tubería. El horario nocturno se genera para revisarlo; este sitio no crea la tarea.","one.noProfile":"Carga un perfil o pulsa la demo primero.","one.fit":"Ajuste","one.reason":"Motivo","one.warnings":"Avisos","one.primary":"Primary","one.hashOk":"Perfil importado desde el enlace. El perfil se borró de la barra de direcciones y no se envió a un servidor.","one.hashBad":"No se pudo leer el perfil del enlace. Arrastra aquí hardware_profile.json.","one.scriptReady":"Script generado abajo. Léelo antes de ejecutarlo.","one.agentCopied":"JSON para agente copiado: detect, fit, rank, pick.",'hero.cta3':'Demo XPS 15',
       'steps.eyebrow':'Protocolo de medición','steps.title':'De la computadora al grafo en tres pasos',
       'steps.s1.title':'Descarga y ejecuta probe','steps.s1.body':'Funciona localmente, no instala nada y no envía telemetría.',
       'steps.s1.dl1':'↓ Probe 0.1.1 easy start ZIP','steps.s1.dl2':'↓ v0.2 (mejorado)','steps.s1.show':'Mostrar scripts',
@@ -6878,7 +6897,7 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "matrix.role.sentinelCandidate":"Sentineli kandidaat, ei ole lubatud",
       "detail.status":"Olek: {status}. Lubamine: {admission}. Riistvara hinnang ei ole tõestus; lubamine nõuab proven_by. Võrguühenduseta öine vastuvõtt vajab lubatud verifierit teisel ressursil või käsitsi järjekorda.",
       "stand.repos":"Hoidlad: OlDom/maximons-autoprofiler on peamine avalik hoidla; ainsoosaar/maximons-autoprofiler on töötava tuumaga kaaslashoidla.",
-      "docs.repos":"Hoidlad: OlDom/maximons-autoprofiler on peamine avalik hoidla ning selle saidi ja väljalaske allikas. ainsoosaar/maximons-autoprofiler on töötava tuumaga kaaslashoidla.",
+      "sign.title":"Kontrollitud üherealine start (teine kiht)","sign.lead":"Neile, kes eelistavad üht rida: irm laadib nähtava bootstrap-faili run.ps1 ajutisse faili, selle SHA256 võrreldakse käsus kinnitatud väärtusega ja alles siis käivitatakse. Bootstrap kontrollib probe ZIP-i räsi, kontrollib Sigstore attestatsiooni, kui gh on olemas, näitab sisu ja küsib enne käivitamist. See on GitHubi artefakti attestatsioon, mitte Windowsi Authenticode sertifikaat, mida veel ei ole.","docs.repos":"Hoidlad: OlDom/maximons-autoprofiler on peamine avalik hoidla ning selle saidi ja väljalaske allikas. ainsoosaar/maximons-autoprofiler on töötava tuumaga kaaslashoidla.",
       "docs.hostHashWarn":"Hoiatus, v0.2 eksperimentaalne: host_hash kasutab avalikku soola, seega ei ole see anonüümimine. V0.2 profiil võib sisaldada masina üksikasju: ärge avaldage seda ja ärge avaldage teiste inimeste profiile.",
       "docs.v02Defects":"Lühike v0.2 defektide loend: väidetav Get-ComputerInfo puudub; VRAM-i registri omadus ja GPU valik, esimene nvidia-smi kaart, AVX2 heuristika, avalik host_hash sool, CPU boosti semantika ja profile_sha256 kontroll vajavad parandusi ja teste. iOS-i ei tuvastata, Linuxi VRAM-i ei mõõdeta ning macOS-i ja mobiili harud ei ole riistvaral testitud.",
       "colibri.admission":"Lubamise reegel: Sentinel ja Verifier on siin 3B või nõrga CPU korral ainult kandidaadid, ei ole lubatud ega tõestatud. Lubamine ainult proven_by kaudu. Võrguühenduseta öine vastuvõtt vajab lubatud verifierit teisel ressursil või käsitsi järjekorda.",
@@ -7300,7 +7319,7 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "layer.architecture":"Arhitektuur: Orchestrator ja smart-auto validaator",
       "steps.s1.run":"Pakkige arhiiv lahti ja tehke failil run_probe.bat topeltklõps. Kontrollitud Windowsi tee jaoks ei ole PowerShelli käsku vaja.",
       "hero.stepGraph":"3 · Salvestage maximon_graph.json",
-      "hero.stepUpload":"2 · Laadige hardware_profile.json siia üles",
+      "hero.stepUpload":"2 · Brauser avaneb graafiga või lohista fail",
       "hero.stepRun":"1 · Pakkige lahti ja tehke failil run_probe.bat topeltklõps",
       "hero.terminalTitle":"Windowsi lihtne alustamine",
       "hero.source":"Lihtsa alustamise ZIP-i SHA256",
@@ -7332,9 +7351,9 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "hero.title2":"WINDOWS-ARVUTI",
       "hero.title3":"TEGELIKULT KÄITADA SUUDAB?",
       "hero.lead":"Mõõda umbes kahe minutiga vana Windows-arvuti ja saa esialgne võimekuse graaf: minimaalne piisav lokaalne konfiguratsioon, mida see tõenäoliselt käitada suudab, ning see, mis ei ole veel tõendatud.",
-      "hero.cta1":"↓ Laadi alla Windows probe 0.1.1",
+      "hero.cta1":"Saa oma graaf",
       "hero.cta1v2":"↓ probe v0.2 eksperimentaalne",
-      "hero.cta2":"Laadi profiil üles / demo",
+      "hero.cta2":"Proovi demot","one.title":"Üks nupp: vaikekontuur","one.lead":"Pärast profiili või demot üks vaikimisi vastus: sobivus, põhjus ja hoiatused. Alternatiivid jäävad peidetuks, kuni küsid. Skriptid näidatakse täielikult enne kopeerimist või käivitamist.","one.default":"Vaikimisi: ehita primary","one.install":"Genereeri installiskript","one.night":"Genereeri öine ajakava ja dry run","one.agent":"Kopeeri agendi JSON","one.showAlt":"Näita alternatiive","one.copyScript":"Kopeeri skript","one.honest":"Ainult avalikud eelseadistatud mudelid. Ilma uncensored koosteteta, ilma Q2 normita, ilma kaugskripti torusse suunamiseta. Öine ajakava genereeritakse ülevaatamiseks; sait ülesannet ei loo.","one.noProfile":"Laadi esmalt profiil või vajuta demot.","one.fit":"Sobivus","one.reason":"Põhjus","one.warnings":"Hoiatused","one.primary":"Primary","one.hashOk":"Profiil imporditi lingist. Profiil kustutati aadressiribalt ja seda ei saadetud serverisse.","one.hashBad":"Lingis olevat profiili ei saanud lugeda. Lohista siia hardware_profile.json.","one.scriptReady":"Skript on all genereeritud. Loe see enne käivitamist läbi.","one.agentCopied":"Agendi JSON kopeeritud: detect, fit, rank, pick.",
       "hero.cta3":"XPS 15 demo",
       "steps.eyebrow":"Mõõtmisprotokoll",
       "steps.title":"Arvutist graafini kolme sammuga",
@@ -8010,6 +8029,7 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
     renderValidatorMessages();
     renderSavDemo();
     renderBuilderResults();
+    if (state.profile && $('oneResult') && $('oneResult').textContent) renderOnePick();
     if (state.profile) fillMetrics(state.profile);
     renderReadiness(state.profile);
     if (state.graph) setBadge('warn', t('badge.warn'));
@@ -9158,6 +9178,151 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
     });
   }
 
+  /* One-button layer: hash import, default pick, visible scripts, agent JSON. */
+  function decodeProfileHash(hash) {
+    var m = String(hash || '').match(/#profile=([^&]+)/);
+    if (!m) return null;
+    var b64 = decodeURIComponent(m[1]).replace(/-/g, '+').replace(/_/g, '/');
+    while (b64.length % 4) b64 += '=';
+    var bin = atob(b64);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    var text = (typeof TextDecoder !== 'undefined') ? new TextDecoder('utf-8').decode(bytes)
+      : decodeURIComponent(escape(bin));
+    return JSON.parse(text);
+  }
+  function importProfileFromHash() {
+    if (!location.hash || location.hash.indexOf('#profile=') === -1) return;
+    var hash = location.hash;
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { }
+    try {
+      var profile = decodeProfileHash(hash);
+      if (profile && loadProfile(profile)) {
+        showToast(t('one.hashOk'));
+        var g = $('graph'); if (g) g.scrollIntoView({ behavior: 'smooth' });
+      } else showToast(t('one.hashBad'));
+    } catch (e) { showToast(t('one.hashBad')); }
+  }
+  function pickCandidates(profile) {
+    var ram = (profile && profile.ram_gb) || 0, vram = (profile && profile.vram_gb) || 0;
+    var avx2 = !!(profile && profile.avx2);
+    var warn = [];
+    if (!avx2) warn.push('AVX2 not proven');
+    if (ram && ram < 12) warn.push('RAM below 12 GB: short tasks only');
+    warn.push('preset estimate, quality not proven until Autonomy Test');
+    warn.push('Sentinel and Verifier stay candidate, not admitted, without proven_by');
+    var primaryModel = (ram >= 15 && avx2) ? 'qwen2.5:7b' : 'qwen2.5-coder:3b';
+    var fastModel = 'qwen2.5-coder:3b';
+    function cand(kind, model, reason) {
+      return { kind: kind, model: model, runtime: 'ollama', fit: avx2 && ram >= 8,
+        reason: reason, warnings: warn.slice(),
+        context_tokens: model === 'qwen2.5:7b' ? 4096 : 8192,
+        num_gpu_preset: vram >= 4 ? (model === 'qwen2.5:7b' ? 20 : 99) : 0 };
+    }
+    return [
+      cand('primary', primaryModel, ram >= 15 ? 'minimal sufficient contour for 16 GB class RAM, partial offload preset' : 'resident small model fits limited RAM'),
+      cand('fallback', fastModel, 'smaller public preset if primary is slow or memory tight'),
+      cand('safe', fastModel, 'official public model, conservative context'),
+      cand('fast', fastModel, 'interactive layer, fully on GPU when VRAM allows'),
+      cand('cheap', fastModel, 'lowest local cost, short atomic tasks')
+    ];
+  }
+  function agentContract(profile, graph) {
+    var cands = pickCandidates(profile);
+    return {
+      contract: 'maximons.detect_fit_rank_pick.v1',
+      detect: { ram_gb: profile ? profile.ram_gb : null, vram_gb: profile ? profile.vram_gb : null,
+        avx2: profile ? !!profile.avx2 : null, platform: profile ? profile.platform : null,
+        budget: { reserve_gb: 2, note: 'reserve for system and browser; budgets are estimates until measured' } },
+      fit: cands.map(function (c) { return { model: c.model, fit: c.fit, warnings: c.warnings }; }),
+      rank: cands.map(function (c, i) { return { rank: i + 1, kind: c.kind, model: c.model, reason: c.reason }; }),
+      pick: cands[0],
+      graph_present: !!graph,
+      admission: 'talk_only until proven_by; hardware alone never admits a role'
+    };
+  }
+  function buildInstallScript(profile) {
+    var pick = pickCandidates(profile)[0];
+    return [
+      '# install_maximon.ps1 - generated by Maximons, read before running',
+      '# Public preset model only: ' + pick.model + '  context preset ' + pick.context_tokens,
+      '# Installs only what is missing. Official Ollama package via winget. No remote script piping.',
+      '$ErrorActionPreference = "Stop"',
+      'if (-not (Get-Command ollama -ErrorAction SilentlyContinue)) {',
+      '  winget install -e --id Ollama.Ollama',
+      '  if ($LASTEXITCODE -ne 0) { throw "Ollama install failed" }',
+      '} else { Write-Host "Ollama already present, skipping install" }',
+      'ollama --version',
+      '$models = ollama list',
+      'if ($models -notmatch [regex]::Escape("' + pick.model + '")) {',
+      '  ollama pull ' + pick.model,
+      '  if ($LASTEXITCODE -ne 0) { throw "Model pull failed" }',
+      '} else { Write-Host "Model already present, skipping pull" }',
+      'ollama run ' + pick.model + ' "ping"',
+      'Write-Host "Done. Quality is not proven until the Autonomy Test passes on this machine."'
+    ].join('\n');
+  }
+  function buildNightScript(profile) {
+    var pick = pickCandidates(profile)[0];
+    return [
+      '# night_maximon.ps1 - generated by Maximons, read before running',
+      '# Dry run first, then schedule. This site does not create the task for you.',
+      '# Put tasks in night_queue.txt next to this script. Morning report: morning_report.md',
+      '$ErrorActionPreference = "Stop"',
+      'if (-not (Test-Path .\\night_queue.txt)) { "ping" | Set-Content .\\night_queue.txt }',
+      'Get-Content .\\night_queue.txt | ollama run ' + pick.model + ' | Set-Content .\\morning_report.md',
+      'Write-Host "Dry run done: morning_report.md"',
+      '# Schedule daily at 02:00 (review the line, then run this script yourself):',
+      'schtasks /create /tn "MaximonNight" /tr "powershell -NoProfile -File $PWD\\night_maximon.ps1" /sc daily /st 02:00',
+      '# Offline night acceptance needs an admitted verifier on another resource or a manual queue.'
+    ].join('\n');
+  }
+  function renderOnePick() {
+    var box = $('oneResult'), alt = $('oneAltResult');
+    if (!state.profile) { if (box) box.textContent = t('one.noProfile'); return null; }
+    var cands = pickCandidates(state.profile), p = cands[0];
+    if (box) box.innerHTML = '<b>' + escapeHtml(t('one.primary')) + ': ' + escapeHtml(p.model) + '</b><br>' +
+      escapeHtml(t('one.fit')) + ': ' + (p.fit ? 'yes' : 'no') + ' · num_ctx ' + p.context_tokens + ' · num_gpu preset ' + p.num_gpu_preset + '<br>' +
+      escapeHtml(t('one.reason')) + ': ' + escapeHtml(p.reason) + '<br>' +
+      escapeHtml(t('one.warnings')) + ': ' + escapeHtml(p.warnings.join('; '));
+    if (alt) alt.innerHTML = cands.slice(1).map(function (c) {
+      return '<div><b>' + escapeHtml(c.kind) + '</b>: ' + escapeHtml(c.model) + ' — ' + escapeHtml(c.reason) + '</div>';
+    }).join('');
+    return p;
+  }
+  function showOneScript(text) {
+    var pre = $('oneScript'), btn = $('copyOneScriptBtn');
+    if (pre) { pre.hidden = false; pre.textContent = text; }
+    if (btn) btn.hidden = false;
+    showToast(t('one.scriptReady'));
+  }
+  function bindOneButton() {
+    var heroDemo = $('heroDemoBtn');
+    if (heroDemo) heroDemo.addEventListener('click', function () {
+      loadDemo(); var g = $('graph'); if (g) g.scrollIntoView({ behavior: 'smooth' });
+    });
+    var d = $('defaultPrimaryBtn'); if (d) d.addEventListener('click', renderOnePick);
+    var ins = $('genInstallBtn'); if (ins) ins.addEventListener('click', function () {
+      if (!state.profile) { renderOnePick(); return; } renderOnePick(); showOneScript(buildInstallScript(state.profile));
+    });
+    var night = $('genNightBtn'); if (night) night.addEventListener('click', function () {
+      if (!state.profile) { renderOnePick(); return; } renderOnePick(); showOneScript(buildNightScript(state.profile));
+    });
+    var copyScript = $('copyOneScriptBtn'); if (copyScript) copyScript.addEventListener('click', function () {
+      var pre = $('oneScript'); if (!pre) return;
+      if (navigator.clipboard) navigator.clipboard.writeText(pre.textContent).then(function(){showToast(t('toast.copied'));});
+    });
+    var agent = $('copyAgentJsonBtn'); if (agent) agent.addEventListener('click', function () {
+      if (!state.profile) { renderOnePick(); return; }
+      var json = JSON.stringify(agentContract(state.profile, state.graph), null, 2);
+      showOneScript(json);
+      if (navigator.clipboard) navigator.clipboard.writeText(json).then(function(){showToast(t('one.agentCopied'));});
+    });
+  }
+  window.__MAXIMONS_ONE_BUTTON__ = { decodeProfileHash: decodeProfileHash, pickCandidates: pickCandidates,
+    buildInstallScript: buildInstallScript, buildNightScript: buildNightScript, agentContract: agentContract };
+
+
   function init() {
     applyI18n();
     applyTheme();
@@ -9171,6 +9336,8 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
     bindOllamaGen();
     bindReadiness();
     bindSavDemo();
+    bindOneButton();
+    importProfileFromHash();
   }
 
   if (document.readyState === 'loading') {
