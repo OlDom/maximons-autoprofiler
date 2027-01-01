@@ -253,6 +253,26 @@ const agentContract = eval('(' + extractFunction('agentContract') + ')');
 const ac = agentContract({ ram_gb: 16, vram_gb: 4, avx2: true, platform: 'windows' }, {});
 check('agent JSON detect fit rank pick', !!(ac.detect && ac.fit && ac.rank && ac.pick && ac.pick.kind === 'primary'));
 
+/* Button order regression (1 Jan 2027): graph, check, catalog, deploy, test.
+   A corrupted data-i18n attribute once made Deploy render as Model catalog
+   and step 4 render as step 3 in every language. */
+check('no corrupted data-i18n attributes', !/data-i18n="[^"]*":/.test(html));
+const heroActions = html.slice(html.indexOf('hero-actions'), html.indexOf('hero.gatewayNote'));
+const heroKeys = [...heroActions.matchAll(/id="(\w+)" data-i18n="([^"]+)">/g)].map((m) => m[2]);
+check('hero button order graph demo check catalog deploy test',
+  JSON.stringify(heroKeys) === JSON.stringify(['hero.cta1', 'hero.cta2', 'hero.ctaGateway', 'hero.ctaCatalog', 'hero.ctaDeploy', 'hero.ctaAutonomy']),
+  heroKeys.join(','));
+const flowBlock = html.slice(html.indexOf('id="button-flow"'), html.indexOf('flow.proven'));
+const stepKeys = [...flowBlock.matchAll(/<li><b data-i18n="([^"]+)">/g)].map((m) => m[1]);
+check('flow steps 1-5 graph check catalog deploy test',
+  JSON.stringify(stepKeys) === JSON.stringify(['flow.s1t', 'flow.s2t', 'flow.catT', 'flow.s3t', 'flow.s4t']),
+  stepKeys.join(','));
+check('catalog strings in their own dictionaries',
+  html.includes('"hero.ctaCatalog": "Model catalog"') &&
+  html.includes('"hero.ctaCatalog": "Каталог моделей"') &&
+  html.includes('"hero.ctaCatalog": "Catálogo de modelos"') &&
+  html.includes('"hero.ctaCatalog": "Mudelite kataloog"'));
+
 (async () => {
   const decodeProfileHashAsync = eval('(async ' + extractFunction('decodeProfileHashAsync') + ')');
   const back = await decodeProfileHashAsync('#profile=gz.' + gzPayload);
