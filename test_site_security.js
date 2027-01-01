@@ -189,6 +189,27 @@ const decodeProfileHash = eval('(' + extractFunction('decodeProfileHash') + ')')
 const prof = { ram_gb: 16, note: 'привет' };
 const hash = '#profile=' + encodeURIComponent(Buffer.from(JSON.stringify(prof), 'utf8').toString('base64'));
 check('hash decode roundtrip unicode', decodeProfileHash(hash).note === 'привет');
+/* Gzipped profile link, as run_probe.bat now builds it. Synthetic profile
+   at real XPS 15 size: about 10.6 KB of pretty JSON, which as plain
+   base64 is over 14000 chars and blew the 7000 limit on 1 Jan 2027. */
+const zlib = require('zlib');
+const xpsLike = { ram_gb: 16, vram_gb: 4, avx2: true, note: 'привет', rows: [] };
+while (JSON.stringify(xpsLike, null, 2).length < 10603) {
+  xpsLike.rows.push({ name: 'device-' + xpsLike.rows.length, detail: 'x'.repeat(80) });
+}
+const pretty = Buffer.from(JSON.stringify(xpsLike, null, 2), 'utf8');
+const gzPayload = zlib.gzipSync(pretty, { level: 9 }).toString('base64url');
+check('XPS-size profile: plain base64 over limit, gzip link fits 7000',
+  pretty.toString('base64').length > 7000 && gzPayload.length < 7000,
+  'plain ' + pretty.toString('base64').length + ' gz ' + gzPayload.length);
+const bat = fs.readFileSync(path.join(__dirname, 'probe', 'run_probe.bat'), 'utf8');
+check('run_probe.bat gzips to base64url gz. link, fallback kept',
+  bat.includes('IO.Compression.GzipStream') && bat.includes('#profile=gz.') &&
+  bat.includes(".Replace('+','-').Replace('/','_')") &&
+  bat.includes('drag hardware_profile.json onto the site instead'));
+check('site unpacks gzip locally with size cap and 4-language message',
+  html.includes("new DecompressionStream('gzip')") && html.includes('262144') &&
+  ['en','ru','es','et'].every((l) => 'one.hashGzipOld' in I18N[l]));
 const pickCandidates = eval('(' + extractFunction('pickCandidates') + ')');
 const cands = pickCandidates({ ram_gb: 16, vram_gb: 4, avx2: true });
 check('default primary one answer + alternatives', cands[0].kind === 'primary' && cands.length === 5 && cands[0].model === 'qwen2.5:7b');
@@ -214,5 +235,12 @@ const agentContract = eval('(' + extractFunction('agentContract') + ')');
 const ac = agentContract({ ram_gb: 16, vram_gb: 4, avx2: true, platform: 'windows' }, {});
 check('agent JSON detect fit rank pick', !!(ac.detect && ac.fit && ac.rank && ac.pick && ac.pick.kind === 'primary'));
 
-console.log('\n' + passed + ' passed, ' + failed + ' failed');
-process.exit(failed ? 1 : 0);
+(async () => {
+  const decodeProfileHashAsync = eval('(async ' + extractFunction('decodeProfileHashAsync') + ')');
+  const back = await decodeProfileHashAsync('#profile=gz.' + gzPayload);
+  check('gzip hash roundtrip XPS-size profile', back.ram_gb === 16 && back.note === 'привет' && back.rows.length === xpsLike.rows.length);
+  const legacy = await decodeProfileHashAsync(hash);
+  check('legacy plain hash still imports', legacy.note === 'привет');
+  console.log('\n' + passed + ' passed, ' + failed + ' failed');
+  process.exit(failed ? 1 : 0);
+})().catch((e) => { console.log('FAIL async hash tests — ' + e.message); process.exit(1); });
