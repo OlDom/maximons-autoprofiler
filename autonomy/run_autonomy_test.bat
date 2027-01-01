@@ -11,6 +11,7 @@ echo downloaded only after you type YES.
 echo.
 echo Full proven_by suites: run_autonomy_test.bat --full
 echo 7B model: run_autonomy_test.bat --full --model qwen2.5:7b
+echo Worker contour with calculator: run_autonomy_test.bat --full --worker-harness --model qwen2.5:7b
 echo Copy hardware_profile.json from probe output folder here first.
 echo Put hardware_profile.json next to this file for proven_by.
 echo Close the browser first if RAM is tight.

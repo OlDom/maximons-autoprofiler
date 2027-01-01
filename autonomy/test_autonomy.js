@@ -30,5 +30,10 @@ check('site button and handler',site.includes('id="downloadAutonomyBtn"')&&site.
 check('failed cases detailed, marker redacted',py.includes('Failed cases (synthetic prompts only')&&py.includes('[redacted]')&&py.includes('failed_cases'));
 check('worker composition and harness hint, threshold kept',py.includes('12 exact arithmetic, 4 exact word-repeat, 4 blocked')&&py.includes('harness_state')&&py.includes('"min_pass":0.75'));
 check('site 7B result next to 3B, worker boundary',site.includes('Sentinel 30/30')&&site.includes('Worker 14/20')&&readme.includes('qwen2.5:7b admitted Sentinel 30/30'));
+check('worker harness flag, harness_state, safe calculator no eval',py.includes('--worker-harness')&&py.includes('harness_state')&&py.includes('safe_calculate')&&py.includes('ast.parse')&&!/eval\(|exec\(/.test(py));
+check('contour admission separate, bare proof not overwritten',py.includes('WorkerContour')&&py.includes('proven_by_worker-contour_')&&py.includes('direct_answer_no_tool')&&py.includes('verifier_exact_check'));
+check('act_verified contour basis named',py.includes('worker contour with calculator tool + verifier admitted'));
+check('readme and bat contour command',readme.includes('--worker-harness')&&bat.includes('--worker-harness'));
+check('site harness explanation 4 languages',site.split('"flow.harness":"').length-1===4&&site.includes('--worker-harness'));
 console.log('\n'+passed+' passed, '+failed+' failed');
 process.exit(failed?1:0);

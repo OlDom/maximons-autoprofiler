@@ -59,3 +59,25 @@ measured 30 Dec 2026, qwen2.5:7b with harness_state passed 10/10
 strict checks, so the real Worker contour should carry
 harness_state and use tools or a verifier for exact values.
 Send autonomy_test.md even a bad one.
+
+Worker contour mode, separate from the bare model:
+
+```text
+run_autonomy_test.bat --full --worker-harness --model qwen2.5:7b
+```
+
+Why: on 1 Jan 2027 full qwen2.5:7b Worker was 14/20 and all six
+failures were exact arithmetic in the head, format 1.0, false_done 0.
+In contour mode the model receives an explicit harness_state and may
+request the calculator tool. The calculator is deterministic and
+local, parses the expression with a whitelist (numbers, parentheses,
++ - * / // % and bounded **), and never evals model output. The tool
+result returns inside harness_state, and a verifier exact check
+requires the final value to equal the tool result on every case.
+Exact arithmetic answered directly without the tool fails the contour
+case. Admission uses the same Worker thresholds, is reported as
+WorkerContour, and writes proven_by_worker-contour_<model>.json;
+bare Worker proof is never overwritten. act_verified is granted only
+when Worker contour and Verifier are both admitted, and the report
+names that basis: contour with a tool, not the bare model. The report
+lists every calculator call: expression, result, ok, verifier check.
