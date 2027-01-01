@@ -210,6 +210,19 @@ check('run_probe.bat gzips to base64url gz. link, fallback kept',
 check('site unpacks gzip locally with size cap and 4-language message',
   html.includes("new DecompressionStream('gzip')") && html.includes('262144') &&
   ['en','ru','es','et'].every((l) => 'one.hashGzipOld' in I18N[l]));
+/* 1 Jan 2027 real run: browser opened, hash erased, graph stayed empty
+   and the only error was a 2.2s toast. Import failure must stay visible. */
+check('hash import failure is a persistent visible error in 4 languages',
+  html.includes('function showHashImportError') && html.includes("$('validatorMessages')") &&
+  ['en','ru','es','et'].every((l) => 'one.hashErrTitle' in I18N[l] && 'one.hashBad' in I18N[l]));
+check('openLayerForHash cannot throw on #profile= selector',
+  html.includes("location.hash.indexOf('#profile=') === 0) return") &&
+  html.includes('try { target = document.querySelector(location.hash); } catch (e) { return; }'));
+check('hash import also runs on hashchange for a reused tab',
+  html.includes("window.addEventListener('hashchange', importProfileFromHash)"));
+check('bat link cache-busts stale site copy, profile stays in fragment',
+  bat.includes('maximons-autoprofiler/?v=2#profile=gz.') &&
+  !bat.includes('maximons-autoprofiler/#profile='));
 const pickCandidates = eval('(' + extractFunction('pickCandidates') + ')');
 const cands = pickCandidates({ ram_gb: 16, vram_gb: 4, avx2: true });
 check('default primary one answer + alternatives', cands[0].kind === 'primary' && cands.length === 5 && cands[0].model === 'qwen2.5:7b');
@@ -241,6 +254,19 @@ check('agent JSON detect fit rank pick', !!(ac.detect && ac.fit && ac.rank && ac
   check('gzip hash roundtrip XPS-size profile', back.ram_gb === 16 && back.note === 'привет' && back.rows.length === xpsLike.rows.length);
   const legacy = await decodeProfileHashAsync(hash);
   check('legacy plain hash still imports', legacy.note === 'привет');
+  /* Exact run_probe.bat format: PowerShell GzipStream bytes, standard
+     base64 with padding stripped and +/ replaced by -_, gz. marker,
+     no URL encoding. Synthetic XPS-size profile, pretty JSON. */
+  const batPayload = zlib.gzipSync(pretty).toString('base64')
+    .replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
+  const batBack = await decodeProfileHashAsync('#profile=gz.' + batPayload);
+  check('exact bat gz base64url format roundtrip XPS-size profile',
+    batBack.ram_gb === 16 && batBack.rows.length === xpsLike.rows.length &&
+    !/[+/=]/.test(batPayload));
+  let rejected = false;
+  try { await decodeProfileHashAsync('#profile=gz.not-valid-gzip!!!'); }
+  catch (e) { rejected = true; }
+  check('broken gz payload rejects instead of silent empty graph', rejected);
   console.log('\n' + passed + ' passed, ' + failed + ' failed');
   process.exit(failed ? 1 : 0);
 })().catch((e) => { console.log('FAIL async hash tests — ' + e.message); process.exit(1); });
