@@ -2,7 +2,7 @@
   Maximons bootstrap - visible, verify-before-run. Not a bare remote pipe into a shell.
 
   What it does:
-    1. Downloads the pinned probe 0.1.1 easy-start ZIP from the v0.1.1 tag
+    1. Downloads the pinned probe 0.1.1 easy-start ZIP from the v0.1.2 release
        into a temporary folder.
     2. Verifies its SHA256 against the value pinned in this script.
        On mismatch it stops and runs nothing.
@@ -23,8 +23,8 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $Repo = 'OlDom/maximons-autoprofiler'
-$ZipUrl = 'https://github.com/OlDom/maximons-autoprofiler/raw/v0.1.1/probe/llmplus-autoprofiler-probe-easy-start.zip'
-$ZipSha256 = '2886b06f90027d1e50190eb5edd991659f360d2c266f12835b05cead3d5cfd73'
+$ZipUrl = 'https://github.com/OlDom/maximons-autoprofiler/releases/download/v0.1.2/llmplus-autoprofiler-probe-easy-start-v0.1.2.zip'
+$ZipSha256 = 'cec6e9da1ebb12ea6d54921c6592a8ecb3fe71111484f97db6be9c83e6a10fe3'
 
 $work = Join-Path ([IO.Path]::GetTempPath()) ('maximons-' + [Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $work | Out-Null

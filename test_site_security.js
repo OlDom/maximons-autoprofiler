@@ -128,15 +128,15 @@ check('privacy: probe 0.1.1 no personal identifiers, v0.2/other profiles do not 
 check('SHA256 honesty: corruption yes, substituted site no, attestation next step',
   html.indexOf('SHA256 catches file damage, not site substitution') !== -1 &&
   html.indexOf('attestation is the next step') !== -1 &&
-  html.indexOf('2886b06f…d73') !== -1 &&
-  html.indexOf('data-copy="2886b06f90027d1e50190eb5edd991659f360d2c266f12835b05cead3d5cfd73"') !== -1);
-check('AI agent install pinned to tag v0.1.1 with command list',
-  html.indexOf('git clone --branch v0.1.1 --depth 1') !== -1 &&
+  html.indexOf('cec6e9da…fe3') !== -1 &&
+  html.indexOf('data-copy="cec6e9da1ebb12ea6d54921c6592a8ecb3fe71111484f97db6be9c83e6a10fe3"') !== -1);
+check('AI agent install pinned to tag v0.1.2 with command list',
+  html.indexOf('git clone --branch v0.1.2 --depth 1') !== -1 &&
   html.indexOf('git describe --tags --exact-match') !== -1 &&
   html.indexOf('not a floating branch') !== -1);
-check('probe download pinned to v0.1.1, not main',
-  html.indexOf('raw/v0.1.1/probe/llmplus-autoprofiler-probe-easy-start.zip') !== -1 &&
-  html.indexOf('raw/main/probe/llmplus-autoprofiler-probe-easy-start.zip') === -1);
+check('probe download pinned to v0.1.2 release, not main',
+  html.indexOf('releases/download/v0.1.2/llmplus-autoprofiler-probe-easy-start-v0.1.2.zip') !== -1 &&
+  html.indexOf('releases/download/main/llmplus-autoprofiler-probe-easy-start-v0.1.2.zip') === -1);
 check('install only missing: winget/brew/apt/dnf/pacman check first',
   html.indexOf("Missing only:") !== -1 && html.indexOf('$missing') !== -1 &&
   (html.match(/missing="\$missing/g) || []).length >= 8);

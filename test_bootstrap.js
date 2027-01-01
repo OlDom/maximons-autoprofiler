@@ -6,15 +6,15 @@ let pass = 0, fail = 0;
 const ok = (name, cond) => { console.log((cond ? 'ok   ' : 'FAIL ') + name); cond ? pass++ : fail++; };
 
 ok('no bare irm pipe iex in bootstrap', !/irm[^\n]*\|\s*iex/i.test(ps) && !/Invoke-Expression/i.test(ps));
-ok('pinned zip sha256 present', ps.includes('2886b06f90027d1e50190eb5edd991659f360d2c266f12835b05cead3d5cfd73'));
-ok('pinned tag url, not floating main', ps.includes('/raw/v0.1.1/probe/llmplus-autoprofiler-probe-easy-start.zip'));
+ok('pinned zip sha256 present', ps.includes('cec6e9da1ebb12ea6d54921c6592a8ecb3fe71111484f97db6be9c83e6a10fe3'));
+ok('pinned release url, not floating main', ps.includes('/releases/download/v0.1.2/llmplus-autoprofiler-probe-easy-start-v0.1.2.zip'));
 ok('hash mismatch exits before unpack/run', ps.indexOf('SHA256 mismatch') < ps.indexOf('Expand-Archive') && /mismatch[\s\S]{0,200}exit 1/.test(ps));
 ok('attestation verify via gh, fail-closed switch', ps.includes('gh attestation verify') && ps.includes('RequireAttestation'));
 ok('shows contents and asks before running', ps.includes('Archive contents') && ps.includes('Read-Host'));
 ok('honest: attestation not Authenticode', /not a Windows\s*\n?\s*Authenticode/.test(ps) || ps.includes('not a Windows'));
 
 // Hash gate simulation: tampered bytes must be refused.
-const pinned = '2886b06f90027d1e50190eb5edd991659f360d2c266f12835b05cead3d5cfd73';
+const pinned = 'cec6e9da1ebb12ea6d54921c6592a8ecb3fe71111484f97db6be9c83e6a10fe3';
 const gate = buf => crypto.createHash('sha256').update(buf).digest('hex') === pinned;
 ok('tampered archive refused by hash gate', gate(Buffer.from('tampered zip bytes')) === false);
 ok('empty archive refused by hash gate', gate(Buffer.alloc(0)) === false);

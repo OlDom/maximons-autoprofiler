@@ -692,10 +692,10 @@
             </div>
             <div class="sha-row">
               <span data-i18n="hero.source">Easy-start ZIP SHA256</span>
-              <code title="2886b06f90027d1e50190eb5edd991659f360d2c266f12835b05cead3d5cfd73">2886b06f…d73</code>
-              <button type="button" class="copy-btn sha-copy" data-copy="2886b06f90027d1e50190eb5edd991659f360d2c266f12835b05cead3d5cfd73" data-i18n="hero.copySha">Copy</button>
+              <code title="cec6e9da1ebb12ea6d54921c6592a8ecb3fe71111484f97db6be9c83e6a10fe3">cec6e9da…fe3</code>
+              <button type="button" class="copy-btn sha-copy" data-copy="cec6e9da1ebb12ea6d54921c6592a8ecb3fe71111484f97db6be9c83e6a10fe3" data-i18n="hero.copySha">Copy</button>
               <a href="https://github.com/OlDom/maximons-autoprofiler" target="_blank" rel="noopener">GitHub</a>
-              <a href="https://github.com/OlDom/maximons-autoprofiler/releases/tag/v0.1.1" target="_blank" rel="noopener"><span data-i18n="ui.release">Release v0.1.1</span></a>
+              <a href="https://github.com/OlDom/maximons-autoprofiler/releases/tag/v0.1.2" target="_blank" rel="noopener"><span data-i18n="ui.release">Release v0.1.2</span></a>
             </div>
             <p class="sha-note" data-i18n="hero.shaNote">SHA256 catches file damage, not site substitution. Signature or attestation is the next step.</p>
           </div>
@@ -1742,20 +1742,20 @@ fi" data-i18n="copy">Copy</button>
       </div>
 
       <div class="builder-card" style="margin-top:16px;">
-        <h4 data-i18n="agent.t">Install with an AI agent: pinned release v0.1.1</h4>
+        <h4 data-i18n="agent.t">Install with an AI agent: pinned release v0.1.2</h4>
         <p data-i18n="agent.b">Give the agent the pinned tag and this exact command list, not a floating branch. The agent must stop if the tag or hash does not match.</p>
         <div class="cmdline">
-          <code>git clone --branch v0.1.1 --depth 1 https://github.com/OlDom/maximons-autoprofiler.git
+          <code>git clone --branch v0.1.2 --depth 1 https://github.com/OlDom/maximons-autoprofiler.git
 cd maximons-autoprofiler
 git describe --tags --exact-match
 git rev-parse HEAD</code>
-          <button type="button" class="copy-btn" data-copy="git clone --branch v0.1.1 --depth 1 https://github.com/OlDom/maximons-autoprofiler.git
+          <button type="button" class="copy-btn" data-copy="git clone --branch v0.1.2 --depth 1 https://github.com/OlDom/maximons-autoprofiler.git
 cd maximons-autoprofiler
 git describe --tags --exact-match
 git rev-parse HEAD" data-i18n="copy">Copy</button>
         </div>
         <ol style="margin-top:12px; padding-left:20px; line-height:1.7;">
-          <li data-i18n="agent.s1">Read README.md and the v0.1.1 release notes before changing anything.</li>
+          <li data-i18n="agent.s1">Read README.md and the v0.1.2 release notes before changing anything.</li>
           <li data-i18n="agent.s2">Run the check command first and report the OK, MISS and STUB lines.</li>
           <li data-i18n="agent.s3">Install only MISS or STUB items, and only after my explicit confirmation.</li>
           <li data-i18n="agent.s4">Do not pipe a remote script into a shell and do not use unattended confirmation flags.</li>
@@ -2231,7 +2231,7 @@ foreach ($c in $tools) {
         <div class="eyebrow"><span data-i18n="cx.001">Development notes · pre-publication check</span></div>
         <h2 id="dev-title"><span data-i18n="cx.171">Honest status of probe 0.1.1 and the v0.2 candidate</span></h2>
         <p><span data-i18n="cx.172">The verified path today is the Windows probe 0.1.1 with double-click launch. The embedded simplified v0.1 is not the history of the real product. The embedded v0.2 is an experimental candidate and has not yet been tested on real machines of different systems.</span></p>
-        <div class="dev-block"><h4><span data-i18n="sign.title">Verified one-line start (second layer)</span></h4><p data-i18n="sign.lead">For those who prefer one line: irm downloads the visible bootstrap run.ps1 to a temp file, its SHA256 is checked against the pinned value in the command, and only then it runs. The bootstrap verifies the probe ZIP hash, checks the Sigstore attestation when gh is present, shows the contents and asks before running. This is GitHub artifact attestation, not a Windows Authenticode certificate, which does not exist yet.</p><pre><code>$p="$env:TEMP\maximons-run.ps1"; irm https://raw.githubusercontent.com/OlDom/maximons-autoprofiler/main/run.ps1 -OutFile $p; if((Get-FileHash $p).Hash -ne '31b7068d1c7adb9a346755ca700d4fb4350bf496d325de63c8a51ff5773cad1f'){throw 'SHA256 mismatch - not running'}; &amp; $p</code></pre></div><p data-i18n="docs.repos">Repositories: OlDom/maximons-autoprofiler is the main public repository and the source of this site and release. ainsoosaar/maximons-autoprofiler is the companion repository with the working core.</p><p class="validator-honest" data-i18n="docs.hostHashWarn">Warning, v0.2 experimental: host_hash uses a public salt, so it is not anonymization. A v0.2 profile may contain machine details: do not publish it, and do not publish profiles from other people.</p><p data-i18n="dev.short">Short version: probe 0.1.1 is verified on XPS 15 9570 only. Candidate v0.2 is experimental: do not publish a v0.2 profile. Its host_hash uses a public salt, so it is not anonymization. Full history stays in the repository changelog.</p><p><a href="https://github.com/OlDom/maximons-autoprofiler/commits/v0.1.1/" target="_blank" rel="noopener" data-i18n="dev.changelog">Repository changelog / commits</a> · <a href="https://github.com/OlDom/maximons-autoprofiler/issues" target="_blank" rel="noopener" data-i18n="dev.issues">GitHub issues / security contact</a></p>
+        <div class="dev-block"><h4><span data-i18n="sign.title">Verified one-line start (second layer)</span></h4><p data-i18n="sign.lead">For those who prefer one line: irm downloads the visible bootstrap run.ps1 to a temp file, its SHA256 is checked against the pinned value in the command, and only then it runs. The bootstrap verifies the probe ZIP hash, checks the Sigstore attestation when gh is present, shows the contents and asks before running. This is GitHub artifact attestation, not a Windows Authenticode certificate, which does not exist yet.</p><pre><code>$p="$env:TEMP\maximons-run.ps1"; irm https://raw.githubusercontent.com/OlDom/maximons-autoprofiler/main/run.ps1 -OutFile $p; if((Get-FileHash $p).Hash -ne '0d177624455f5c18d0671da133a3ab3579b0e78be4a36115664c84c820aac716'){throw 'SHA256 mismatch - not running'}; &amp; $p</code></pre></div><p data-i18n="docs.repos">Repositories: OlDom/maximons-autoprofiler is the main public repository and the source of this site and release. ainsoosaar/maximons-autoprofiler is the companion repository with the working core.</p><p class="validator-honest" data-i18n="docs.hostHashWarn">Warning, v0.2 experimental: host_hash uses a public salt, so it is not anonymization. A v0.2 profile may contain machine details: do not publish it, and do not publish profiles from other people.</p><p data-i18n="dev.short">Short version: probe 0.1.1 is verified on XPS 15 9570 only. Candidate v0.2 is experimental: do not publish a v0.2 profile. Its host_hash uses a public salt, so it is not anonymization. Full history stays in the repository changelog.</p><p><a href="https://github.com/OlDom/maximons-autoprofiler/commits/v0.1.1/" target="_blank" rel="noopener" data-i18n="dev.changelog">Repository changelog / commits</a> · <a href="https://github.com/OlDom/maximons-autoprofiler/issues" target="_blank" rel="noopener" data-i18n="dev.issues">GitHub issues / security contact</a></p>
       </div>
       <div class="dev-section">
         <div class="dev-head"><h3><span data-i18n="cx.173">Claims audit</span> <span class="tag"><span data-i18n="cx.174">19 December 2026</span></span></h3></div>
@@ -2323,7 +2323,7 @@ foreach ($c in $tools) {
         <div class="footer-links">
           <a href="https://github.com/OlDom/maximons-autoprofiler" target="_blank" rel="noopener" data-i18n="footer.mainRepo">OlDom main public repository</a>
           <a href="https://github.com/ainsoosaar/maximons-autoprofiler" target="_blank" rel="noopener" data-i18n="footer.companion">ainsoosaar companion repository: working core</a>
-          <a href="https://github.com/OlDom/maximons-autoprofiler/releases/tag/v0.1.1" target="_blank" rel="noopener"><span data-i18n="ui.release">Release v0.1.1</span></a>
+          <a href="https://github.com/OlDom/maximons-autoprofiler/releases/tag/v0.1.2" target="_blank" rel="noopener"><span data-i18n="ui.release">Release v0.1.2</span></a>
           <a href="https://github.com/OlDom/maximons-autoprofiler/blob/v0.1.1/LICENSE" target="_blank" rel="noopener">Apache License 2.0</a>
           <a href="https://github.com/OlDom/maximons-autoprofiler/commits/v0.1.1/" target="_blank" rel="noopener" data-i18n="dev.changelog">Repository changelog / commits</a>
           <a href="https://github.com/OlDom/maximons-autoprofiler/issues" target="_blank" rel="noopener" data-i18n="dev.issues">GitHub issues / security contact</a>
@@ -5120,9 +5120,9 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "readiness.statusOk":"installed",
       "readiness.statusMiss":"missing",
       "readiness.statusStub":"STUB",
-      "agent.t":"Install with an AI agent: pinned release v0.1.1",
+      "agent.t":"Install with an AI agent: pinned release v0.1.2",
       "agent.b":"Give the agent the pinned tag and this exact command list, not a floating branch. The agent must stop if the tag or hash does not match.",
-      "agent.s1":"Read README.md and the v0.1.1 release notes before changing anything.",
+      "agent.s1":"Read README.md and the v0.1.2 release notes before changing anything.",
       "agent.s2":"Run the check command first and report the OK, MISS and STUB lines.",
       "agent.s3":"Install only MISS or STUB items, and only after my explicit confirmation.",
       "agent.s4":"Do not pipe a remote script into a shell and do not use unattended confirmation flags.",
@@ -5170,7 +5170,7 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "ui.roadmapOffline":"Offline Night",
       "ui.details":"Details",
       "ui.quickActions":"Quick actions",
-      "ui.release":"Release v0.1.1",
+      "ui.release":"Release v0.1.2",
       "ui.probeToast":"Probe 0.1.1 easy start ZIP",
       "ui.researchNode":"Research Node",
       "ui.nightThinker":"Night Thinker",
@@ -5962,9 +5962,9 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "readiness.statusOk":"установлено",
       "readiness.statusMiss":"нет",
       "readiness.statusStub":"STUB",
-      "agent.t":"Установка через ИИ агента: привязанный релиз v0.1.1",
+      "agent.t":"Установка через ИИ агента: привязанный релиз v0.1.2",
       "agent.b":"Дай агенту привязанный тег и этот точный список команд, а не плавающую ветку. Агент должен остановиться, если тег или хеш не совпадает.",
-      "agent.s1":"Прочитай README.md и заметки релиза v0.1.1 до любых изменений.",
+      "agent.s1":"Прочитай README.md и заметки релиза v0.1.2 до любых изменений.",
       "agent.s2":"Сначала выполни команду проверки и покажи строки OK, MISS и STUB.",
       "agent.s3":"Ставь только позиции MISS или STUB и только после моего явного подтверждения.",
       "agent.s4":"Не передавай удалённый скрипт в оболочку по конвейеру и не используй флаги подтверждения без участия человека.",
@@ -6012,7 +6012,7 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "ui.roadmapOffline":"Офлайн ночь",
       "ui.details":"Подробности",
       "ui.quickActions":"Быстрые действия",
-      "ui.release":"Релиз v0.1.1",
+      "ui.release":"Релиз v0.1.2",
       "ui.probeToast":"ZIP быстрого старта Probe 0.1.1",
       "ui.researchNode":"Исследовательский узел",
       "ui.nightThinker":"Ночной Thinker",
@@ -6804,9 +6804,9 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "readiness.statusOk":"instalado",
       "readiness.statusMiss":"falta",
       "readiness.statusStub":"STUB",
-      "agent.t":"Instalación con un agente de IA: versión fijada v0.1.1",
+      "agent.t":"Instalación con un agente de IA: versión fijada v0.1.2",
       "agent.b":"Dale al agente la etiqueta fijada y esta lista exacta de comandos, no una rama flotante. El agente debe detenerse si la etiqueta o el hash no coincide.",
-      "agent.s1":"Lee README.md y las notas de la versión v0.1.1 antes de cambiar nada.",
+      "agent.s1":"Lee README.md y las notas de la versión v0.1.2 antes de cambiar nada.",
       "agent.s2":"Ejecuta primero el comando de revisión y muestra las líneas OK, MISS y STUB.",
       "agent.s3":"Instala solo elementos MISS o STUB, y solo tras mi confirmación explícita.",
       "agent.s4":"No pases un script remoto a una shell por tubería y no uses banderas de confirmación sin supervisión.",
@@ -6854,7 +6854,7 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "ui.roadmapOffline":"Noche sin conexión",
       "ui.details":"Detalles",
       "ui.quickActions":"Acciones rápidas",
-      "ui.release":"Versión v0.1.1",
+      "ui.release":"Versión v0.1.2",
       "ui.probeToast":"ZIP de inicio fácil de Probe 0.1.1",
       "ui.researchNode":"Nodo de investigación",
       "ui.nightThinker":"Thinker nocturno",
@@ -7757,9 +7757,9 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "readiness.statusOk":"installitud",
       "readiness.statusMiss":"puudub",
       "readiness.statusStub":"STUB",
-      "agent.t":"Installimine AI-agendiga: kinnitatud väljalase v0.1.1",
+      "agent.t":"Installimine AI-agendiga: kinnitatud väljalase v0.1.2",
       "agent.b":"Andke agendile kinnitatud silt ja see täpne käskude loend, mitte ujuv haru. Agent peab peatuma, kui silt või räsi ei ühti.",
-      "agent.s1":"Lugege enne millegi muutmist README.md ja v0.1.1 väljalaskemärkmeid.",
+      "agent.s1":"Lugege enne millegi muutmist README.md ja v0.1.2 väljalaskemärkmeid.",
       "agent.s2":"Käivitage esmalt kontrollkäsk ja teatage OK, MISS ja STUB ridadest.",
       "agent.s3":"Installige ainult MISS- või STUB-üksused ja ainult pärast minu selget kinnitust.",
       "agent.s4":"Ärge suunake kaugskripti kesta ega kasutage järelevalveta kinnituslippe.",
@@ -7807,7 +7807,7 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
       "ui.roadmapOffline":"Võrguühenduseta öö",
       "ui.details":"Üksikasjad",
       "ui.quickActions":"Kiirtoimingud",
-      "ui.release":"Väljalase v0.1.1",
+      "ui.release":"Väljalase v0.1.2",
       "ui.probeToast":"Probe 0.1.1 lihtsa käivituse ZIP",
       "ui.researchNode":"Uurimissõlm",
       "ui.nightThinker":"Öine Thinker",
@@ -7944,7 +7944,7 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
 
   function handleDownloadV1(ev) {
     if (ev) ev.preventDefault();
-    window.open('https://github.com/OlDom/maximons-autoprofiler/raw/v0.1.1/probe/llmplus-autoprofiler-probe-easy-start.zip', '_blank', 'noopener');
+    window.open('https://github.com/OlDom/maximons-autoprofiler/releases/download/v0.1.2/llmplus-autoprofiler-probe-easy-start-v0.1.2.zip', '_blank', 'noopener');
     showToast(t('ui.probeToast'));
   }
   function handleDownloadV2(ev) {
