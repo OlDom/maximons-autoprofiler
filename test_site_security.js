@@ -137,6 +137,11 @@ check('AI agent install pinned to tag v0.1.2 with command list',
 check('probe download pinned to v0.1.2 release, not main',
   html.indexOf('releases/download/v0.1.2/llmplus-autoprofiler-probe-easy-start-v0.1.2.zip') !== -1 &&
   html.indexOf('releases/download/main/llmplus-autoprofiler-probe-easy-start-v0.1.2.zip') === -1);
+check('hero badge and download labels show release 0.1.2, probe stays 0.1.1',
+  (html.match(/WINDOWS 0\.1\.2/g) || []).length === 5 &&
+  html.indexOf('WINDOWS 0.1.1') === -1 &&
+  html.indexOf('0.1.1 easy start ZIP') === -1 &&
+  html.indexOf('probe 0.1.1 is verified on XPS 15 9570 only') !== -1);
 check('install only missing: winget/brew/apt/dnf/pacman check first',
   html.indexOf("Missing only:") !== -1 && html.indexOf('$missing') !== -1 &&
   (html.match(/missing="\$missing/g) || []).length >= 8);
