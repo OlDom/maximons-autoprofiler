@@ -22,13 +22,22 @@ Full mode runs the existing target suites and thresholds:
 
 ```text
 run_autonomy_test.bat --full
+run_autonomy_test.bat --full --model qwen2.5:7b
+run_autonomy_test.bat --full --model qwen2.5-coder:3b
 ```
+
+Step by step: copy `hardware_profile.json` from the probe folder
+`output` into this test folder, next to `run_autonomy_test.bat`.
+Copy it, do not move it, and copy no keys or passwords. Short
+check is a double-click. For full mode open this folder, click the
+address bar, type `cmd`, Enter, then type the full command above.
 
 Sentinel 30, Worker 20, Verifier 20, strict JSON format, false_done 0,
 all seeded defects caught, p95 and speed-drop limits, cloud_calls 0,
 oom 0. Put `hardware_profile.json` from the probe next to the test;
 without it proof is not tied to a machine and admission fails closed.
-`proven_by_<role>.json` is written only for a role that really passes
+`proven_by_<role>_<model>.json` is written, so 3B and 7B proofs
+never overwrite each other. It is written only for a role that really passes
 every threshold on this machine. Otherwise the level stays talk_only
 honestly. act_verified needs Worker and Verifier both admitted.
 
@@ -36,5 +45,7 @@ Honest limits: cloud_calls counts this program only; operating-system
 egress of other processes is not measured here. Synthetic small suites
 do not prove general autonomy. Speed is reported, never converted into
 quality. This package was statically audited and mock-tested on Linux;
-the first real Windows run is still owed, so send autonomy_test.md
-even a bad one.
+first real Windows runs happened 1 Jan 2027 on XPS 15:
+short check passed, full qwen2.5-coder:3b admitted Verifier
+20/20, Sentinel 24/30 and Worker 14/20 not admitted, level
+talk_only. Send autonomy_test.md even a bad one.

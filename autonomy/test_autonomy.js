@@ -20,7 +20,9 @@ check('mock never evidence',py.includes('mock_not_evidence'));
 check('RAM warning heuristic named',py.includes('Heuristic warning, not a proven threshold'));
 check('report always written',py.includes('autonomy_test.md')&&py.includes('autonomy_test.json'));
 check('bat CRLF and opens report',bat.includes('\r\n')&&bat.includes('autonomy_test.md'));
-check('readme honest windows run owed',readme.includes('first real Windows run is still owed'));
+check('readme honest first proven_by',readme.includes('Verifier')&&readme.includes('20/20')&&readme.includes('talk_only'));
+check('model choice presets and proof name',py.includes('--model')&&py.includes('proven_by_{role.lower()}_')&&readme.includes('--model qwen2.5:7b'));
+check('site flow copy json steps 4 languages',site.split('"flow.s4":"').length-1===4&&site.includes('hardware_profile.json')&&site.split('"flow.proven":"').length-1===4);
 check('site button and handler',site.includes('id="downloadAutonomyBtn"')&&site.includes('handleDownloadAutonomy')&&site.includes('maximons-autonomy-test-v0.1.2.zip'));
 ['hero.ctaAutonomy','hero.autonomyNote','ui.autonomyToast','scripts.autonomy'].forEach(k=>{
  const count=site.split('"'+k+'":"').length-1;

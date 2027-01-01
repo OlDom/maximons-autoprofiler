@@ -329,7 +329,7 @@ def main():
           "runtime":{"model":model,"runtime_name":"ollama","backend":"ollama-local","context_tokens":4096},
           "dataset":{"suite_role":role,"cases_total":suites[role]["metrics"]["cases_total"]},
           "metrics":suites[role]["metrics"]}
-        (HERE/f"proven_by_{role.lower()}.json").write_text(json.dumps(proof,indent=2)+"\n",encoding="utf-8")
+        (HERE/f"proven_by_{role.lower()}_{re.sub(r'[^a-z0-9]+','-',str(model).lower()).strip('-')}.json").write_text(json.dumps(proof,indent=2)+"\n",encoding="utf-8")
     (HERE/"autonomy_test.json").write_text(json.dumps(report,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
     lines=["# Maximons Autonomy Test","",
       f"Verdict: **{verdict}**. Autonomy level: **{level}**.",
@@ -348,6 +348,7 @@ def main():
         for role,a in admissions.items():
             lines.append(f"- {role}: {'admitted, proven_by written' if a['admitted'] else 'not admitted: '+'; '.join(a['reasons'])}")
     lines += ["","Short mode is a visitor check and never grants proven_by. Full mode: run_autonomy_test.bat --full with hardware_profile.json next to it.",
+              "Model choice, public presets only: run_autonomy_test.bat --full --model qwen2.5:7b or --model qwen2.5-coder:3b. Proven_by files are named by role and model.",
               "A bad report is still a report: send autonomy_test.md even when the verdict is not_proven."]
     (HERE/"autonomy_test.md").write_text("\n".join(lines)+"\n",encoding="utf-8")
     print(f"\nVerdict: {verdict}. Level: {level}. Report: autonomy_test.md")
