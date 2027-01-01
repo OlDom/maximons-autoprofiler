@@ -37,5 +37,9 @@ check('routing arithmetic calculator, repeat word_repeat, blocked none',py.inclu
 check('readme contour routing result 16/20',readme.includes('16/20')&&readme.includes('repeat tool'));
 check('readme and bat contour command',readme.includes('--worker-harness')&&bat.includes('--worker-harness'));
 check('site harness explanation 4 languages',site.split('"flow.harness":"').length-1===4&&site.includes('--worker-harness'));
+check('harness finalizes from tool result, no second model rewrite',py.includes('finalized_by_harness_from_tool_result')&&py.includes('assembles the final structured')&&!py.includes('harness_state(case,2'));
+check('model measured by tool choice and arguments, wrong args fail',py.includes('measured by tool choice and arguments')&&py.includes('wrong tool arguments fail'));
+check('readme finalization real run 4/20 format 0.2',readme.includes('4/20')&&readme.includes('format 0.2')&&readme.includes('finalization by the contour'));
+check('site finalization honest 4 languages',site.split('flow.harness').length>=5&&site.includes('Worker contour 4/20')&&site.includes('Worker контур 4 из 20'));
 console.log('\n'+passed+' passed, '+failed+' failed');
 process.exit(failed?1:0);

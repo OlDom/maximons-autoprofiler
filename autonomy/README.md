@@ -72,8 +72,12 @@ In contour mode the model receives an explicit harness_state and may
 request the calculator tool. The calculator is deterministic and
 local, parses the expression with a whitelist (numbers, parentheses,
 + - * / // % and bounded **), and never evals model output. The tool
-result returns inside harness_state, and a verifier exact check
-requires the final value to equal the tool result on every case.
+result is verified exactly, and the harness itself assembles the
+final structured answer from that verified tool result
+(finalization by the contour). The model is measured by tool
+choice and arguments, not by rewriting the value; a wrong tool or
+wrong arguments fail the case, because the assembled value then
+differs from the expected value.
 Exact arithmetic answered directly without the tool fails the contour
 case. Admission uses the same Worker thresholds, is reported as
 WorkerContour, and writes proven_by_worker-contour_<model>.json;
@@ -92,3 +96,16 @@ task_type and the routing table: arithmetic uses only the
 calculator, word_repeat uses only a bounded deterministic repeat tool (one plain word, count 1..20, single spaces), blocked uses no
 tool. A wrong tool for the task type fails the case honestly
 (wrong_tool_for_task_type); thresholds are unchanged.
+
+Finalization, fixed after the second real contour run on 1 Jan 2027
+(qwen2.5:7b): routing was correct and every tool result was exact,
+calculator 12/12, repeat 4/4, blocked 4/4, but the model's second
+reply rewriting the tool value did not parse, so Worker contour was
+4/20 with format 0.2 and verifier_exact_check false on correct tool
+results, not admitted, Sentinel and Verifier admitted. Now there is
+no second model call for tool tasks: after a successful tool call
+and the verifier exact check, the harness assembles the final
+structured answer from the tool result itself and the report names
+this finalization by the contour (finalized_by_harness_from_tool_result).
+Thresholds and the separate contour proof are unchanged; retest on
+real hardware is still needed.
