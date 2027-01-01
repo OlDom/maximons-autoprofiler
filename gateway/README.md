@@ -45,3 +45,18 @@ RAM and GPU.
 check_gateway.bat, отчёт gateway_check.md откроется сам. Проверка ничего не
 устанавливает и не скачивает, обращается только к 127.0.0.1, ключи не
 читает. Чего не хватает, отчёт называет командой текстом, запускаешь её сам.
+
+## Gateway deploy
+
+Next button after the check: `deploy_gateway.bat` shows the exact plan and
+asks for typed YES before installing anything. It installs only missing
+Ollama (winget `Ollama.Ollama`) and Python only when no real Python answers
+(winget `Python.Python.3.12`), downloads only the selected missing public
+preset model from `maximon_graph.json` primary or the minimal sufficient
+`qwen2.5-coder:3b`, starts Ollama locally, verifies `127.0.0.1:11434`,
+runs one small local generation test and writes `gateway_deploy.md` and
+`gateway_deploy.json` with already present, installed by deploy and
+rollback text. No cloud, no keys, LiteLLM noted only. Idempotent.
+First version is a static audit, not yet run on Windows; send back
+`gateway_deploy.md` from the first real run, even a bad one. Full text:
+`README_DEPLOY.md`, which ships as `README.md` inside the deploy ZIP.
