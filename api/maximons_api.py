@@ -9,7 +9,7 @@ proven_by from a measured test on that machine.
 import argparse, json, math, os, sys
 from pathlib import Path
 
-CONTRACT = "maximons.detect_fit_rank_pick.v2"
+CONTRACT = "maximons.detect_fit_rank_pick.v3"
 QUANT_PENALTY = {"Q2": 0.35, "IQ2": 0.38, "Q3": 0.18, "IQ3": 0.20, "Q4": 0.05, "IQ4": 0.06, "Q5": 0.02, "Q6": 0.01, "Q8": 0.0}
 TASK_USES = {"default": ["analysis"], "code": ["code"], "fast": ["fast"], "think": ["think", "analysis"], "vision": ["vision"], "ideas": ["ideas"]}
 
@@ -44,9 +44,22 @@ def detect(profile=None, ram_gb=None, vram_gb=None, disk_free_gb=None, platform=
     vram = vram_gb if vram_gb is not None else pick("vram_gb", "gpu_vram_gb")
     disk = disk_free_gb if disk_free_gb is not None else pick("disk_free_gb", "free_disk_gb")
     reserve = 2.0
-    # Honest budgets: reserve for system/browser; RAM budget is a share, not all RAM.
+    # Honest budgets: reserve for system/browser/screen/agent; RAM budget is a share, not all RAM.
     vram_budget = max(0.0, vram - 0.5) if vram is not None else None
     ram_budget = max(0.0, ram * 0.60) if ram is not None else None
+    disk_budget = max(0.0, disk - 2.0) if disk is not None else None
+    # Context budget is an estimate from RAM class, not a model promise:
+    # KV cache grows with context, so cap honestly until measured.
+    if ram is None:
+        context_budget = None
+    elif ram >= 32:
+        context_budget = 32768
+    elif ram >= 16:
+        context_budget = 16384
+    elif ram >= 8:
+        context_budget = 8192
+    else:
+        context_budget = 4096
     total = None
     if vram_budget is not None or ram_budget is not None:
         total = round((vram_budget or 0) + (ram_budget or 0), 2)
@@ -55,6 +68,8 @@ def detect(profile=None, ram_gb=None, vram_gb=None, disk_free_gb=None, platform=
         "disk_free_gb": disk, "avx2": p.get("avx2"),
         "budget": {"reserve_gb": reserve, "vram_budget_gb": vram_budget,
                    "ram_budget_gb": round(ram_budget, 2) if ram_budget is not None else None,
+                   "disk_budget_gb": round(disk_budget, 2) if disk_budget is not None else None,
+                   "context_budget_tokens": context_budget,
                    "total_budget_gb": total,
                    "note": "estimates until measured on this machine; free RAM at launch must be health-gated"},
     }
@@ -109,18 +124,22 @@ def percentile_ranks(values):
 
 def rank(catalog, det, task="default", allow_uncensored=False, context_tokens=4096, limit=20):
     variants = catalog.get("variants", [])
-    nat = percentile_ranks([v.get("scores", {}).get("natint") for v in variants])
-    ugi = percentile_ranks([v.get("scores", {}).get("ugi") for v in variants])
     wanted = TASK_USES.get(task, TASK_USES["default"])
-    rows = []
+    # First fit, then rank: percentiles are computed inside the candidates
+    # that actually fit this budget, not across the whole catalog.
+    candidates = []
     for v in variants:
         if v.get("platform") not in (None, "computer"):
             continue
         if v.get("kind") == "uncensored" and not allow_uncensored:
             continue
         f = fit_variant(v, det, context_tokens)
-        if not f["fit"]:
-            continue
+        if f["fit"]:
+            candidates.append((v, f))
+    nat = percentile_ranks([v.get("scores", {}).get("natint") for v, _ in candidates])
+    ugi = percentile_ranks([v.get("scores", {}).get("ugi") for v, _ in candidates])
+    rows = []
+    for v, f in candidates:
         s = v.get("scores", {})
         nat_raw = min(1.0, (s.get("natint") or 0) / 50.0)
         ugi_raw = min(1.0, (s.get("ugi") or 0) / 70.0)
@@ -136,7 +155,7 @@ def rank(catalog, det, task="default", allow_uncensored=False, context_tokens=40
         rows.append({"variant": v, "fit": f, "score": round(score, 4),
                      "score_parts": {"natint_percentile": round(nat.get(s.get("natint"), 0.0), 3),
                                      "ugi_percentile": round(ugi.get(s.get("ugi"), 0.0), 3),
-                                     "quant_penalty": pen, "untested": bool(v.get("untested"))}})
+                                     "quant_penalty": pen, "untested": bool(v.get("untested")), "percentile_scope": "fit_candidates", "fit_candidates": len(candidates)}})
     rows.sort(key=lambda r: (-r["score"], r["variant"].get("size_gb") or 999))
     return rows[:limit]
 

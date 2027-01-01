@@ -50,5 +50,19 @@ class ApiTests(unittest.TestCase):
         p = api.pick(cat, self.det, "code")
         self.assertEqual(p["primary"]["variant_kind"], "original")
 
+    def test_derived_budgets(self):
+        b = self.det["budget"]
+        self.assertEqual(b["vram_budget_gb"], 3.5)
+        self.assertEqual(b["ram_budget_gb"], 9.6)
+        self.assertEqual(b["disk_budget_gb"], 93.0)
+        self.assertEqual(b["context_budget_tokens"], 16384)
+        self.assertEqual(b["reserve_gb"], 2.0)
+    def test_percentiles_inside_fit_candidates(self):
+        rows = api.rank(self.cat, self.det, "code")
+        self.assertTrue(rows)
+        for r in rows:
+            self.assertEqual(r["score_parts"]["percentile_scope"], "fit_candidates")
+            self.assertGreaterEqual(r["score_parts"]["fit_candidates"], len(rows))
+
 if __name__ == "__main__":
     unittest.main()
