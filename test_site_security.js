@@ -273,6 +273,17 @@ check('catalog strings in their own dictionaries',
   html.includes('"hero.ctaCatalog": "Catálogo de modelos"') &&
   html.includes('"hero.ctaCatalog": "Mudelite kataloog"'));
 
+/* Auto-discovery block regression (2 Jan 2027): the flow.discovery
+   paragraph must exist once in the hero flow panel and carry its own
+   string in every dictionary, so a stale or partial copy is caught
+   before publishing instead of by a live-site check. */
+check('auto-discovery block present in 4 languages',
+  (html.match(/data-i18n="flow\.discovery"/g) || []).length === 1 &&
+  I18N.en['flow.discovery'].startsWith('Auto-discovery and Safe Shell Guard: the gateway check now discovers') &&
+  I18N.ru['flow.discovery'].startsWith('Auto-discovery и Safe Shell Guard: проверка шлюза теперь находит') &&
+  I18N.es['flow.discovery'].startsWith('Auto-discovery y Safe Shell Guard: la comprobación de la pasarela ahora descubre') &&
+  I18N.et['flow.discovery'].startsWith('Auto-discovery ja Safe Shell Guard: värava kontroll leiab nüüd'));
+
 /* Mobile Capability Matrix regression (2 Jan 2027 screenshots):
    narrow screens render one-column cards with field labels inside,
    never squeezed letter-by-letter columns or horizontal swipe. */
