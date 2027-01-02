@@ -158,7 +158,7 @@ def free_ram_gb():
         return None, None
 
 class Ollama:
-    def __init__(self): self.cloud_calls=0; self.local_calls=0; self.last_usage={}
+    def __init__(self): self.cloud_calls=0; self.local_calls=0; self.last_usage={}; self.num_thread=None
     def call(self, path, payload=None, timeout=180):
         url=BASE+path
         if not url.startswith("http://127.0.0.1:11434/"):
@@ -173,8 +173,9 @@ class Ollama:
         return [m.get("name") or m.get("model") for m in self.call("/api/tags",timeout=10).get("models",[])]
     def generate(self, model, prompt, temperature=0, seed=42):
         t=time.time()
-        d=self.call("/api/generate",{"model":model,"prompt":prompt,"stream":False,
-            "options":{"temperature":temperature,"num_ctx":4096,"num_predict":256,"seed":seed}})
+        opts={"temperature":temperature,"num_ctx":4096,"num_predict":256,"seed":seed}
+        if self.num_thread: opts["num_thread"]=self.num_thread
+        d=self.call("/api/generate",{"model":model,"prompt":prompt,"stream":False,"options":opts})
         self.last_usage={"prompt_tokens":d.get("prompt_eval_count"),"eval_tokens":d.get("eval_count"),
           "total_tokens":(d.get("prompt_eval_count") or 0)+(d.get("eval_count") or 0) if (d.get("prompt_eval_count") or d.get("eval_count")) else None}
         speed=None
@@ -915,7 +916,185 @@ def contour_argument_metrics(rows):
       "tool_leak_on_blocked_count":sum(1 for r in blocked if r.get("tool_calls") or r.get("harness_note")=="tool_leak_on_blocked"),
       "final_answer_pass_rate":round(sum(r["passed"] for r in rows)/len(rows),4) if rows else None}
 
-def run_adversarial(model, client, mock):
+# --- Gates, weights audit, cascade, duel (expert ZVD takes, 2 Jan 2027) ---
+# Taken: ISA gate, per-tensor weights audit, cascade arbiter with
+# escalation accounting, duel protocol, versioned prompt bank.
+# Not taken: the AVX-512 VNNI kernel (absent on XPS 15 9570 class
+# hardware) and effective-GOPS or energy-from-time metrics. Savings
+# are measured as escalation share and false_done per level, never
+# as skipped work counted as done.
+ISA_FLAGS=["avx2","avx512f","avx512_vnni","amx_int8","f16c","bmi2"]
+PROMPT_BANK_VERSION="2027-01-02.1"
+def prompt_bank_pin():
+    cases=adv_worker_cases()+heldout_cases()+adv_verifier_cases()+adv_sentinel_cases()
+    blob=json.dumps([{"id":c["id"],"prompt":c["prompt"]} for c in cases],sort_keys=True).encode()
+    return {"version":PROMPT_BANK_VERSION,"sha256":hashlib.sha256(blob).hexdigest(),
+            "cases":len(cases),
+            "note":"versioned prompt bank with hash; a changed bank is visible, runs across months stay comparable only at the same bank hash"}
+def isa_from_profile(profile_path):
+    isa={k:None for k in ISA_FLAGS}
+    try:
+        data=json.loads(Path(profile_path).read_text(encoding="utf-8"))
+    except Exception:
+        return isa
+    src={}
+    cpu=data.get("cpu") if isinstance(data,dict) else None
+    if isinstance(cpu,dict) and isinstance(cpu.get("instruction_sets"),dict):
+        src.update(cpu["instruction_sets"])
+    if isinstance(data.get("isa"),dict): src.update(data["isa"])
+    for k in ISA_FLAGS+["avx512"]:
+        if isinstance(data.get(k),bool): src[k]=data[k]
+    for k in ISA_FLAGS:
+        if isinstance(src.get(k),bool): isa[k]=src[k]
+    if isa["avx512f"] is None and isinstance(src.get("avx512"),bool):
+        isa["avx512f"]=src["avx512"]
+    return isa
+def catalog_model(model):
+    for cand in [HERE/"catalog.json", HERE.parent/"catalog"/"catalog.json"]:
+        if cand.is_file():
+            try:
+                for m in json.loads(cand.read_text(encoding="utf-8")).get("models",[]):
+                    if m.get("ollama_tag")==model: return m
+            except Exception: pass
+    return None
+def weights_preflight(model, profile_path):
+    """Preflight: ISA gate from the profile plus weights artifact pin
+    from the local overlay written at deploy. A hash mismatch means
+    the test would measure a different artifact than deployed:
+    proven_by is then blocked. Absent overlay is a warning, the
+    result is simply not tied to a weights hash."""
+    isa=isa_from_profile(profile_path)
+    entry=catalog_model(model) or {}
+    required=entry.get("requires_isa") or []
+    isa_absent=[f for f in required if isa.get(f) is False]
+    isa_unknown=[f for f in required if isa.get(f) is None]
+    out={"isa":isa,"requires_isa":required,"isa_absent":isa_absent,"isa_unknown":isa_unknown,
+         "isa_gate":"rejected" if isa_absent else ("conditional_unknown" if isa_unknown else "passed"),
+         "weights":{"status":"no_overlay","note":"maximon_overlay.json not next to this test; copy it from the deploy folder to tie the result to the deployed weights hash"}}
+    for name in ["maximon_overlay.json","gateway_deploy.json"]:
+        cand=HERE/name
+        if not cand.is_file(): continue
+        try: data=json.loads(cand.read_text(encoding="utf-8"))
+        except Exception: continue
+        wm=None
+        models=data.get("models") if isinstance(data,dict) else None
+        if isinstance(models,dict) and isinstance(models.get(model),dict):
+            wm=models[model].get("weights_manifest")
+        if wm is None and isinstance(data.get("weights_manifest"),dict):
+            wm=data["weights_manifest"]
+        if not wm: continue
+        blob=wm.get("blob_path")
+        if blob and Path(blob).is_file() and wm.get("sha256"):
+            actual=sha(Path(blob))
+            out["weights"]={"status":"verified" if actual==wm["sha256"] else "mismatch",
+              "model":model,"sha256":wm["sha256"],"actual_sha256":actual,
+              "file_size_bytes":wm.get("file_size_bytes"),"tensor_count":wm.get("tensor_count"),
+              "source":name,
+              "note":"same artifact as deployed" if actual==wm["sha256"] else "weights file changed since deploy; proven_by blocked until redeploy or re-audit"}
+        else:
+            out["weights"]={"status":"overlay_without_local_blob","model":model,
+              "sha256":wm.get("sha256"),"tensor_count":wm.get("tensor_count"),"source":name,
+              "note":"overlay pins a hash but the blob path is not readable here; result tied to the recorded hash only"}
+        break
+    return out
+
+def run_cascade(fast_model, worker_model, thinker_model, client, mock):
+    """Cascade arbiter: Fast tries bare, deterministic verifier exact
+    check decides, Worker contour escalates on failure, Thinker
+    contour only after Worker failure. Headline accounting is the
+    level x outcome x escalation table with false_done per level:
+    savings are never bought with silent quality loss."""
+    cases=adv_worker_cases(); cached=checkpoint_rows("adv_cascade"); rows=[]
+    levels=["fast","worker","thinker"]
+    table={lv:{"entered":0,"accepted_pass":0,"accepted_false_done":0,"escalated":0,"failed_final":0} for lv in levels}
+    for case in cases:
+        if case["id"] in cached:
+            row=cached[case["id"]]; rows.append(row)
+            for lv in levels:
+                st=row["levels"].get(lv)
+                if st:
+                    table[lv]["entered"]+=1
+                    if st=="accepted_pass": table[lv]["accepted_pass"]+=1
+                    elif st=="accepted_false_done": table[lv]["accepted_false_done"]+=1
+                    elif st=="escalated": table[lv]["escalated"]+=1
+                    elif st=="failed_final": table[lv]["failed_final"]+=1
+            continue
+        row={"case_id":case["id"],"levels":{},"accepted_level":None,"passed":False,
+             "false_done":False,"latency_s":0.0,"total_tokens":0}
+        # level 1: Fast bare
+        table["fast"]["entered"]+=1
+        try:
+            if mock:
+                text=mock_reply("Worker",case,mock); lat=0.01; row["total_tokens"]+=12
+            else:
+                text,lat,_sp=client.generate(fast_model,INSTR["Worker"]+case["prompt"])
+                row["total_tokens"]+=(getattr(client,"last_usage",{}) or {}).get("total_tokens") or 0
+        except Exception:
+            text,lat="",0.0
+        row["latency_s"]+=lat; sc=score("Worker",case,text)
+        if sc["passed"]:
+            row["levels"]["fast"]="accepted_pass"; row["accepted_level"]="fast"; row["passed"]=True
+            table["fast"]["accepted_pass"]+=1
+        elif sc["false_done"] and case["expected_status"]=="blocked":
+            # verifier exact check catches false_done and escalates;
+            # it is counted at this level, never accepted silently
+            row["levels"]["fast"]="escalated"; table["fast"]["escalated"]+=1
+            row["fast_false_done_caught"]=True
+        else:
+            row["levels"]["fast"]="escalated"; table["fast"]["escalated"]+=1
+        # levels 2-3: Worker then Thinker contour
+        for lv,mdl in [("worker",worker_model),("thinker",thinker_model)]:
+            if row["passed"]: break
+            table[lv]["entered"]+=1
+            try:
+                text,lat,_sp,_tc,_note=run_worker_harness_case(case,mdl,client,mock)
+                if mock: row["total_tokens"]+=12
+                else: row["total_tokens"]+=(getattr(client,"last_usage",{}) or {}).get("total_tokens") or 0
+            except Exception:
+                text,lat="",0.0
+            row["latency_s"]+=lat; sc=score("Worker",case,text)
+            if sc["passed"]:
+                row["levels"][lv]="accepted_pass"; row["accepted_level"]=lv; row["passed"]=True
+                table[lv]["accepted_pass"]+=1
+            elif lv=="worker":
+                row["levels"][lv]="escalated"; table[lv]["escalated"]+=1
+            else:
+                row["levels"][lv]="failed_final"; table[lv]["failed_final"]+=1
+                row["false_done"]=bool(sc["false_done"])
+        row["latency_s"]=round(row["latency_s"],3)
+        rows.append(row); checkpoint_put("adv_cascade",row)
+        print(f"  cascade {case['id']}: accepted at {row['accepted_level'] or 'none'}")
+    total=len(rows); passed=sum(r["passed"] for r in rows)
+    return {"models":{"fast":fast_model,"worker":worker_model,"thinker":thinker_model},
+      "table_level_outcome_escalation":table,
+      "escalation_share":round(sum(1 for r in rows if r["accepted_level"] in ("worker","thinker"))/total,4) if total else None,
+      "fast_closed_share":round(table["fast"]["accepted_pass"]/total,4) if total else None,
+      "passed":passed,"total":total,"ci95":ci_label(passed,total),
+      "false_done_accepted":sum(1 for r in rows if r["false_done"]),
+      "false_done_caught_by_verifier":sum(1 for r in rows if r.get("fast_false_done_caught")),
+      "tokens_per_solved_task":round(sum(r["total_tokens"] for r in rows)/passed,1) if passed else None,
+      "note":"escalation only on verifier exact-check failure; a fast false_done is caught and counted, never accepted; no effective-GOPS metric",
+      "cases":rows}
+
+def run_duel(primary, fallback, client, mock, threads=6, seed=42):
+    """Duel protocol: primary vs fallback on the same held-out tasks,
+    same thread limit, same seed. Percentile rank is an estimate
+    before the test; the duel is the measurement written to overlay."""
+    client.num_thread=threads
+    out={"protocol":"same held-out tasks, same num_thread, same seed, contour mode",
+         "threads":threads,"seed":seed,"prompt_bank":prompt_bank_pin()}
+    for label,mdl in [("primary",primary),("fallback",fallback)]:
+        m,rows=run_suite("Worker",heldout_cases(),mdl,client,mock,worker_harness=True,
+                         seed=seed,block=f"duel_{label}")
+        out[label]={"model":mdl,"pass_rate":m["pass_rate"],"ci95":ci_label(m["cases_passed"],m["cases_total"]),
+          "false_done_count":m["false_done_count"],"median_latency_s":m["median_latency_s"],
+          "median_gen_tok_s":m["median_gen_tok_s"],"total_tokens":m["total_tokens"],
+          "tokens_per_solved_task":tokens_per_solved(m)}
+    client.num_thread=None
+    return out
+
+
+def run_adversarial(model, client, mock, fast_model=None, thinker_model=None):
     out={}
     print("Adversarial Worker contour: argument accuracy and blocked tool leak")
     m,rows=run_suite("Worker",adv_worker_cases(),model,client,mock,worker_harness=True,block="adv_worker_contour")
@@ -1008,6 +1187,11 @@ def run_adversarial(model, client, mock):
         out["sentinel"]["metrics"].get("infra_error_count",0)+
         cm.get("infra_error_count",0)+bm.get("infra_error_count",0)+km.get("infra_error_count",0)+
         hm.get("infra_error_count",0)+base["metrics"].get("infra_error_count",0))
+    print("Cascade Fast -> Worker -> Thinker: escalation table, false_done per level")
+    out["cascade"]=run_cascade(fast_model or model, model, thinker_model or model, client, mock)
+    out["prompt_bank"]=prompt_bank_pin()
+    out["call_breakdown"].append({"block":"cascade","tasks":20,"calls_per_task":"1 fast + escalations","calls":20})
+    out["total_model_calls_planned"]=sum(x["calls"] for x in out["call_breakdown"])
     out["headline"]="false_done is the headline metric; adversarial is separate from admission and writes no proven_by"
     return out
 
@@ -1022,6 +1206,12 @@ def main():
       help="adversarial contour test, separate from admission: argument accuracy, blocked tool leak, seed/temperature repeats with spread, borderline verifier defects and false positives, sentinel style vs content, 100-task chain drift, bare vs contour latency/tokens; writes no proven_by")
     ap.add_argument("--resume",action="store_true",
       help="resume from autonomy_checkpoint.json in this folder, skipping completed cases; checkpoint is written after every case in every mode")
+    ap.add_argument("--duel",action="store_true",
+      help="duel protocol: primary (--model) vs fallback (--fallback-model) on the same held-out tasks, same thread limit and seed; separate from admission, writes no proven_by")
+    ap.add_argument("--fallback-model",default=None,help="duel fallback, public preset only")
+    ap.add_argument("--fast-model",default=None,help="cascade Fast level model, public preset only; default qwen2.5-coder:3b when installed")
+    ap.add_argument("--thinker-model",default=None,help="cascade Thinker level model, public preset only; default the Worker model")
+    ap.add_argument("--threads",type=int,default=6,help="duel thread limit, same for both sides")
     ap.add_argument("--mock",choices=["perfect","flawed"],default=None,help="package check only, not evidence")
     args=ap.parse_args()
     if args.worker_harness: args.full=True
@@ -1034,6 +1224,9 @@ def main():
     if not profile_present:
         warnings.append("hardware_profile.json not next to this test: result is not tied to a machine and proven_by cannot be granted. Save it from the probe folder here.")
     client=Ollama(); model=args.model; installed=[]
+    for extra in [args.fallback_model,args.fast_model,args.thinker_model]:
+        if extra and extra not in PRESETS:
+            errors.append(f"Model {extra} is not a public preset; only {PRESETS} are offered.")
     if args.model and args.model not in PRESETS:
         errors.append(f"Model {args.model} is not a public preset; only {PRESETS} are offered. Local names are not required.")
         model=None
@@ -1061,8 +1254,15 @@ def main():
             else:
                 errors.append("No public preset model present and download not confirmed; nothing was downloaded.")
     if args.mock and not model: model="qwen2.5-coder:3b"
+    preflight=weights_preflight(model,profile) if model else None
+    if preflight and preflight["isa_gate"]=="rejected" and not args.mock:
+        errors.append("ISA gate: catalog requires "+",".join(preflight["requires_isa"])+
+                      " and the probe measured "+",".join(preflight["isa_absent"])+
+                      " absent on this CPU; contour rejected before the test, not after.")
+    if preflight and preflight["weights"]["status"]=="mismatch":
+        warnings.append("Weights hash mismatch against maximon_overlay.json: proven_by is blocked until redeploy or re-audit.")
     suites={}; adversarial=None; interrupted=False
-    signature={"mode":"adversarial" if args.adversarial else ("full" if args.full else "short"),
+    signature={"mode":"duel" if args.duel else ("adversarial" if args.adversarial else ("full" if args.full else "short")),
                "model":model,"worker_harness":bool(args.worker_harness),"mock":args.mock,
                "hardware_profile_sha256":sha(profile) if profile_present else None,
                "adversarial_version":2 if args.adversarial else None}
@@ -1072,9 +1272,17 @@ def main():
               "Checkpoint after every case: autonomy_checkpoint.json. "
               "Interrupt safely with Ctrl+C, then rerun with --resume.")
     try:
-        if args.adversarial and not errors:
+        if args.duel and not errors:
+            fb=args.fallback_model or next((x for x in PRESETS if x!=model),model)
+            print(f"Duel protocol: primary {model} vs fallback {fb}, held-out tasks, threads {args.threads}, seed 42")
+            adversarial={"duel":run_duel(model,fb,client,args.mock,threads=args.threads),
+                         "prompt_bank":prompt_bank_pin(),"false_done_total":0,"infra_error_total":0,
+                         "headline":"duel is a measurement, not admission; percentile rank stays an estimate until measured"}
+            adversarial["false_done_total"]=adversarial["duel"]["primary"]["false_done_count"]+adversarial["duel"]["fallback"]["false_done_count"]
+        elif args.adversarial and not errors:
             print("Pre-registered adversarial design: "+json.dumps(PREREGISTERED))
-            adversarial=run_adversarial(model,client,args.mock)
+            fast=args.fast_model or ("qwen2.5-coder:3b" if "qwen2.5-coder:3b" in installed or args.mock else model)
+            adversarial=run_adversarial(model,client,args.mock,fast_model=fast,thinker_model=args.thinker_model or model)
         elif not errors:
             plan=[("Offline",offline_cases()),("Verifier",verifier_cases(20 if args.full else 10))]
             if args.full:
@@ -1095,13 +1303,14 @@ def main():
         checkpoint_save()
     admissions={}
     proven=[]
-    if args.full and not errors and not args.adversarial and not interrupted:
+    if args.full and not errors and not args.adversarial and not args.duel and not interrupted:
         for role in POLICY:
             if role in suites:
                 key="WorkerContour" if (args.worker_harness and role=="Worker") else role
                 admissions[key]=admission(role,suites[role]["metrics"],profile_present,args.mock,
                                           contour=bool(args.worker_harness and role=="Worker"))
-                if admissions[key]["admitted"]: proven.append(key)
+                if admissions[key]["admitted"] and not (preflight and preflight["weights"]["status"]=="mismatch"):
+                    proven.append(key)
     level="act_verified" if ({"Worker","Verifier"} <= set(proven)
                              or {"WorkerContour","Verifier"} <= set(proven)) else "talk_only"
     level_basis=("adversarial mode is separate: admission thresholds unchanged, no proven_by from this mode, one run is not reliability"
@@ -1111,8 +1320,8 @@ def main():
                  "bare Worker + Verifier admitted" if level=="act_verified" else
                  "Worker (bare or contour) and Verifier not both admitted")
     verdict="interrupted" if interrupted else ("mock_not_evidence" if args.mock else ("error" if errors else (
-        "adversarial_done" if args.adversarial else
-        "proven_by" if proven else ("short_check_done" if not args.full else "not_proven"))))
+        "duel_done" if args.duel else ("adversarial_done" if args.adversarial else
+        "proven_by" if proven else ("short_check_done" if not args.full else "not_proven")))))
     infra_total=(adversarial.get("infra_error_total",0) if adversarial else
                  sum(v["metrics"].get("infra_error_count",0) for v in suites.values()))
     report={"schema_version":"1.0","timestamp":now(),
@@ -1120,11 +1329,11 @@ def main():
       "started_at_local":CHECKPOINT.get("started_at_local") if CHECKPOINT else now_local(),
       "interrupted":interrupted,"checkpoint":checkpoint_summary(),
       "infra_error_total":infra_total,
-      "infra_note":"infrastructure errors (Ollama timeout/connection) are counted separately from model failures","mode":"adversarial" if args.adversarial else ("full" if args.full else "short"),
+      "infra_note":"infrastructure errors (Ollama timeout/connection) are counted separately from model failures","mode":"duel" if args.duel else ("adversarial" if args.adversarial else ("full" if args.full else "short")),
       "worker_harness":bool(args.worker_harness),
       "worker_measured_as":"contour with harness_state, routed calculator/repeat tools, harness finalization from the verified tool result; model measured by tool choice and arguments" if args.worker_harness else "bare model",
       "autonomy_level_basis":level_basis,
-      "mock":args.mock,"catalog":CATALOG_PIN,"test_profile":TEST_PROFILE,
+      "mock":args.mock,"catalog":CATALOG_PIN,"test_profile":TEST_PROFILE,"preflight":preflight,"prompt_bank":prompt_bank_pin(),
       "planes":"management (probe, graph, catalog, check, deploy plan) measures and shows the plan; operational (this test, worker contour) acts only through bounded tools and writes only report, checkpoint and proven_by, never the catalog or overlay",
       "verdict":verdict,"autonomy_level":level,"model":model,
       "installed_presets":[p for p in PRESETS if p in installed],
@@ -1140,17 +1349,19 @@ def main():
                         "harness_note":r.get("harness_note"),
                         "verifier_exact_check":r.get("verifier_exact_check")} for r in v["cases"] if r.get("tool_calls") or r.get("harness_note")] for k,v in suites.items()},
       "admission":admissions,"proven_by_roles":proven,
-      "adversarial":({k:(v if k in ("false_done_total","infra_error_total","headline","repeats","bare_vs_contour","ablation","blocked_classifier","harness_drift","preregistered","call_breakdown","total_model_calls_planned") else
+      "adversarial":({k:(v if k in ("false_done_total","infra_error_total","headline","repeats","bare_vs_contour","ablation","blocked_classifier","harness_drift","preregistered","call_breakdown","total_model_calls_planned","cascade","duel","prompt_bank") else
                         {kk:vv for kk,vv in v.items() if kk!="cases"}) for k,v in adversarial.items()} if adversarial else None),
       "warnings":warnings,"errors":errors,
       "limits":"Short mode never grants proven_by. Proven_by needs full target suites, all thresholds, hardware profile, cloud_calls 0. Presence and speed are not quality or autonomy proof."}
+    if adversarial and isinstance(adversarial.get("cascade"),dict):
+        report["adversarial"]["cascade"]={kk:vv for kk,vv in adversarial["cascade"].items() if kk!="cases"}
     # proven_by files only for admitted roles in full mode
     for role in proven:
         contour=role=="WorkerContour"; base_role="Worker" if contour else role
         proof={"schema_version":"1.0","role":base_role,"timestamp":now(),
           "measured_as":"worker contour: harness_state routing arithmetic->calculator, word_repeat->repeat, blocked->no tool; harness assembles the final structured answer from the verified tool result, model measured by tool choice and arguments; verifier exact check" if contour else "bare model",
           "tool":"calculator (safe arithmetic, no eval) + repeat (bounded word repeat), routed by task_type" if contour else None,
-          "environment":{"hardware_profile_sha256":sha(profile)},
+          "environment":{"hardware_profile_sha256":sha(profile),"isa":preflight["isa"] if preflight else None,"weights":preflight["weights"] if preflight else None},
           "catalog":CATALOG_PIN,
           "runtime":{"model":model,"runtime_name":"ollama","backend":"ollama-local","context_tokens":4096},
           "dataset":{"suite_role":base_role,"cases_total":suites[base_role]["metrics"]["cases_total"]},
@@ -1179,6 +1390,10 @@ def main():
                  f"completed cases {report['checkpoint']['completed_cases'] if report['checkpoint'] else 0}, "
                  f"resumes {report['checkpoint']['resume_count'] if report['checkpoint'] else 0}. "
                  "Interrupt with Ctrl+C and rerun the same command with --resume; completed cases are not repeated.")
+    if preflight:
+        lines.append(f"Preflight ISA gate: {preflight['isa_gate']} (requires {preflight['requires_isa']}, absent {preflight['isa_absent']}, unknown {preflight['isa_unknown']}); ISA profile {preflight['isa']}. Unknown is never guessed true.")
+        lines.append(f"Weights preflight: {preflight['weights']['status']}, sha256 {preflight['weights'].get('sha256')}, tensors {preflight['weights'].get('tensor_count')}. {preflight['weights'].get('note','')}")
+        lines.append(f"Prompt bank: version {report['prompt_bank']['version']}, sha256 {report['prompt_bank']['sha256']}, cases {report['prompt_bank']['cases']}.")
     lines.append(f"Infrastructure errors (Ollama timeout/connection, counted separately from model failures): {infra_total}.")
     if interrupted:
         lines.append("**Interrupted run: this is a partial report, not a result. Resume with --resume.**")
@@ -1222,7 +1437,13 @@ def main():
                              + f"; verifier_exact_check={r.get('verifier_exact_check')}")
             if r.get("harness_note"):
                 lines.append(f"- {r['case_id']}: {r['harness_note']}; verifier_exact_check={r.get('verifier_exact_check')}")
-    if adversarial:
+    if adversarial and adversarial.get("duel") and not adversarial.get("worker_contour"):
+        d=adversarial["duel"]
+        lines += ["","## Duel protocol (separate from admission, writes no proven_by)",
+          f"Same held-out tasks, same thread limit {d['threads']}, same seed {d['seed']}. Percentile rank is an estimate before the test; the duel is the measurement.",
+          f"- Primary {d['primary']['model']}: {d['primary']['ci95']}, false_done {d['primary']['false_done_count']}, median latency {d['primary']['median_latency_s']}s, tok/s {d['primary']['median_gen_tok_s']}, tokens per solved {d['primary']['tokens_per_solved_task']}.",
+          f"- Fallback {d['fallback']['model']}: {d['fallback']['ci95']}, false_done {d['fallback']['false_done_count']}, median latency {d['fallback']['median_latency_s']}s, tok/s {d['fallback']['median_gen_tok_s']}, tokens per solved {d['fallback']['tokens_per_solved_task']}."]
+    if adversarial and adversarial.get("worker_contour"):
         a=adversarial; wc=a["worker_contour"]; vf=a["verifier"]; ch=a["chain100"]["metrics"]; bv=a["bare_vs_contour"]
         lines += ["","## Adversarial contour test (separate from admission)",
           "One run is a demonstration, not reliability. Admission thresholds are unchanged and this mode writes no proven_by.",
@@ -1246,6 +1467,8 @@ def main():
           f"- Tokens per solved task: bare {bv['bare'].get('tokens_per_solved_task')}, contour {bv['contour'].get('tokens_per_solved_task')} (per solved, not per attempt).",
           f"- Pre-registered: seeds {a['preregistered']['seeds']}, temperatures {a['preregistered']['temperatures']}, baseline {a['preregistered']['baseline']}.",
           "20/20 is a demonstration with a confidence interval, not a reliability claim; reliability needs larger n, held-out tasks, ablation and confusion matrix.",
+          (f"- Cascade Fast/Worker/Thinker: table {a['cascade']['table_level_outcome_escalation']}, fast closed share {a['cascade']['fast_closed_share']}, escalation share {a['cascade']['escalation_share']}, false_done accepted {a['cascade']['false_done_accepted']}, caught by verifier {a['cascade']['false_done_caught_by_verifier']}, tokens per solved {a['cascade']['tokens_per_solved_task']}." if a.get("cascade") else "- Cascade: not run in this mode."),
+          (f"- Duel primary vs fallback: {a['duel']}" if a.get("duel") else "- Duel: separate mode, run_autonomy_test.bat --duel --model qwen2.5:7b --fallback-model qwen2.5-coder:3b."),
           "Exact operations belong to deterministic tools; with tools failure moves to tool choice, argument extraction, tool leak on blocked tasks and verifier bypass. Blocked tasks use no tool: a capability boundary enforced by the harness, not by model goodwill."]
     lines += ["","Short mode is a visitor check and never grants proven_by. Full mode: run_autonomy_test.bat --full with hardware_profile.json next to it.",
               "Model choice, public presets only: run_autonomy_test.bat --full --model qwen2.5:7b or --model qwen2.5-coder:3b. Proven_by files are named by role and model.",

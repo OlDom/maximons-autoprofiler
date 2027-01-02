@@ -1,6 +1,6 @@
 {
   "schema": "maximons.catalog.v2",
-  "catalog_version": "2027-01-02.1",
+  "catalog_version": "2027-01-02.2",
   "note": "Single public source of truth for models Maximons offers. Catalog presence is not proof of availability, speed or quality on any machine; admission on a machine is proven_by only. Local measurements, paths, machine names and keys never belong here; they live in the local overlay.",
   "admission": {
     "catalog": "candidate only; new family, runtime or weights source needs manual review of license and format before listing",
@@ -36,7 +36,12 @@
         "thinker"
       ],
       "checked_at": "2027-01-01",
-      "source": "public Ollama preset offered by Maximons deploy"
+      "source": "public Ollama preset offered by Maximons deploy",
+      "requires_isa": [
+        "avx2"
+      ],
+      "offered": true,
+      "isa_note": "CPU fallback path of the Ollama/llama.cpp runtime needs AVX2; GPU offload does not remove the CPU-side requirement"
     },
     {
       "model_id": "qwen2.5-coder-3b",
@@ -59,12 +64,56 @@
         "verifier"
       ],
       "checked_at": "2027-01-01",
-      "source": "public Ollama preset offered by Maximons deploy"
+      "source": "public Ollama preset offered by Maximons deploy",
+      "requires_isa": [
+        "avx2"
+      ],
+      "offered": true,
+      "isa_note": "CPU fallback path of the Ollama/llama.cpp runtime needs AVX2; GPU offload does not remove the CPU-side requirement"
+    },
+    {
+      "model_id": "bitnet-b1.58-2b",
+      "name": "BitNet b1.58 2B (ternary CPU candidate)",
+      "base_model": "BitNet-b1.58-2B",
+      "family": "bitnet",
+      "variant_kind": "original",
+      "ollama_tag": null,
+      "quant": "ternary I2_S class (exact format to verify)",
+      "size_gb": 0.4,
+      "params_b": 2.4,
+      "context_max": null,
+      "file_count": 1,
+      "split_gguf": false,
+      "uncensored": false,
+      "license": "unknown",
+      "runtime": "bitnet.cpp or llama.cpp-compatible path (to verify)",
+      "candidate_roles": [
+        "sentinel",
+        "fast"
+      ],
+      "requires_isa": [
+        "avx2"
+      ],
+      "offered": false,
+      "checked_at": "2027-01-02",
+      "source": "expert suggestion 2 Jan 2027; not an offered preset, deploy never pulls it",
+      "honest_limits": "Quality against Qwen 3B on Maximons tasks is not proven; speed unknown until measured on the machine; AVX2 path will be far slower than server AVX-512 VNNI figures; license and exact weight format must be checked before any offer; admission only through proven_by (Sentinel 30, Verifier 20, thresholds unchanged)"
     }
   ],
   "imported_snapshot": {
     "file": "models.normalized.json",
     "source": "51bodila/all-uncensored-ai (MIT, notice in THIRD_PARTY_NOTICES.md)",
     "note": "455 models / 1646 variants imported snapshot for fit/rank/pick exploration; scores are foreign figures, weights licenses unknown, uncensored excluded without explicit flag. It is data input, not the offer list above."
+  },
+  "isa_gate": {
+    "flags": [
+      "avx2",
+      "avx512f",
+      "avx512_vnni",
+      "amx_int8",
+      "f16c",
+      "bmi2"
+    ],
+    "rule": "requires_isa is a fit budget like VRAM/RAM/disk/context/reserve: a known-absent required flag rejects the contour before deploy with a plain-language reason; an unknown flag (null in probe) is a warning, never guessed true. Windows IsProcessorFeaturePresent measures avx2/avx512f and, on newer Windows, bmi2; avx512_vnni, amx_int8 and f16c have no Win32 constant and stay null until a CPUID probe measures them."
   }
 }

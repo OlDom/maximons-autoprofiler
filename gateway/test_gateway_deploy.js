@@ -85,5 +85,6 @@ check('site says deploy asks before installing in all languages',
   site.includes('спрашивает YES перед установкой') &&
   site.includes('pide YES antes de instalar') &&
   site.includes('küsib YES enne installimist'));
+check('weights audit overlay manifest',ps1.includes('Get-WeightsManifest')&&ps1.includes('maximon_overlay.json')&&ps1.includes('weights_manifest.py')&&readme.includes('Weights audit'));
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);

@@ -60,6 +60,12 @@ check('expert CI heldout baseline ablation',py.includes('wilson_ci')&&py.include
 check('confusion gaming classifier taxonomy tokens solved',py.includes('confusion_verifier')&&py.includes('trust me')&&py.includes('false_negative_rate')&&py.includes('argument_taxonomy')&&py.includes('tokens_per_solved'));
 check('prereg clean path drift harness calls breakdown',py.includes('PREREGISTERED')&&py.includes('clean_path')&&py.includes('drift_score')&&py.includes('harness_drift_checks')&&py.includes('call_breakdown'));
 check('site expert corrections 4 languages',site.split('83.9%').length-1>=4&&site.split('N_tasks x N_calls').length-1>=4);
-check('readme expert corrections',readme.includes('held-out')&&readme.includes('confusion matrix')&&readme.includes('317 planned'));
+check('readme expert corrections',readme.includes('held-out')&&readme.includes('confusion matrix')&&readme.includes('337 planned'));
+check('isa gate preflight weights overlay',py.includes('weights_preflight')&&py.includes('requires_isa')&&py.includes('maximon_overlay.json')&&py.includes('proven_by is blocked'));
+check('cascade escalation table false_done levels',py.includes('run_cascade')&&py.includes('table_level_outcome_escalation')&&py.includes('false_done_caught_by_verifier'));
+check('duel protocol prompt bank hash',py.includes('--duel')&&py.includes('run_duel')&&py.includes('prompt_bank_pin')&&py.includes('tokens_per_solved_task'));
+check('readme gates audit cascade duel bitnet',readme.includes('requires_isa')&&readme.includes('cascade Fast')&&readme.includes('--duel')&&readme.includes('BitNet'));
+check('site gates 4 languages',site.split('"flow.gates":"').length-1===4&&site.includes('BitNet'));
+
 console.log('\n'+passed+' passed, '+failed+' failed');
 process.exit(failed?1:0);

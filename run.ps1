@@ -24,7 +24,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $Repo = 'OlDom/maximons-autoprofiler'
 $ZipUrl = 'https://github.com/OlDom/maximons-autoprofiler/releases/download/v0.1.2/llmplus-autoprofiler-probe-easy-start-v0.1.2.zip'
-$ZipSha256 = 'cec6e9da1ebb12ea6d54921c6592a8ecb3fe71111484f97db6be9c83e6a10fe3'
+$ZipSha256 = '6689e0ee2ac6a90ad435d240e5fadebbecbef0ebb47315de78ccbcdf9a9435ee'
 
 $work = Join-Path ([IO.Path]::GetTempPath()) ('maximons-' + [Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $work | Out-Null

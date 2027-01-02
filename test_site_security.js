@@ -128,8 +128,8 @@ check('privacy: probe 0.1.1 no personal identifiers, v0.2/other profiles do not 
 check('SHA256 honesty: corruption yes, substituted site no, attestation next step',
   html.indexOf('SHA256 catches file damage, not site substitution') !== -1 &&
   html.indexOf('attestation is the next step') !== -1 &&
-  html.indexOf('cec6e9da…fe3') !== -1 &&
-  html.indexOf('data-copy="cec6e9da1ebb12ea6d54921c6592a8ecb3fe71111484f97db6be9c83e6a10fe3"') !== -1);
+  html.indexOf('6689e0ee…5ee') !== -1 &&
+  html.indexOf('data-copy="6689e0ee2ac6a90ad435d240e5fadebbecbef0ebb47315de78ccbcdf9a9435ee"') !== -1);
 check('AI agent install pinned to tag v0.1.2 with command list',
   html.indexOf('git clone --branch v0.1.2 --depth 1') !== -1 &&
   html.indexOf('git describe --tags --exact-match') !== -1 &&

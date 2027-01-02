@@ -63,5 +63,24 @@ rows = api.rank(snap, det, allow_uncensored=True)
 check("uncensored appears only with explicit flag",
       "unc:Q4_K_M" in [r["variant"]["variant_id"] for r in rows])
 
+# ISA gate: known-absent rejects before deploy, unknown only warns
+det_no_vnni = api.detect(profile={"cpu":{"instruction_sets":{"avx2":True,"avx512":False,"avx512_vnni":False}}},
+                         ram_gb=16, vram_gb=4, disk_free_gb=90)
+check("isa profile normalized avx512->avx512f", det_no_vnni["isa"]["avx512f"] is False)
+check("ISA gate rejects VNNI contour on Coffee Lake class CPU",
+      api.fit_variant(variant(requires_isa=["avx512_vnni"]), det_no_vnni)["fit"] is False)
+check("ISA unknown warns, never guessed",
+      any("ISA unknown" in w for w in api.fit_variant(variant(requires_isa=["amx_int8"]), det_no_vnni)["warnings"]))
+bad = copy.deepcopy(catalog); bad["models"][0]["requires_isa"] = ["avx1024"]
+check("unknown ISA flag rejected in catalog", gen.validate(bad) != [])
+bitnet = [m for m in catalog["models"] if m["model_id"]=="bitnet-b1.58-2b"]
+check("BitNet candidate present, not offered, sentinel/fast candidate",
+      len(bitnet)==1 and bitnet[0]["offered"] is False and bitnet[0]["ollama_tag"] is None
+      and set(bitnet[0]["candidate_roles"])=={"sentinel","fast"})
+derived = gen.derived(catalog, gen.catalog_sha256())
+check("BitNet never in deploy presets",
+      "bitnet-b1.58-2b" in derived["deploy_plan.json"]["candidates_not_offered"]
+      and all("bitnet" not in t for t in derived["deploy_plan.json"]["presets"]))
+
 print("FAILURES:", fails if fails else "none")
 sys.exit(1 if fails else 0)

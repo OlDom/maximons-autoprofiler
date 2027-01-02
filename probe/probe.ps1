@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
 LLM+ AutoProfiler hardware probe for Windows.
 
@@ -157,9 +157,21 @@ function Get-CpuInstructionSets {
         fma      = $null
         f16c     = $null
         avx512   = $null
-        avx_vnni = $null
+        avx512f  = $null
+        avx512_vnni = $null
         amx      = $null
+        amx_int8 = $null
+        bmi2     = $null
     }
+    # ISA gate fields (2 Jan 2027): avx2, avx512f, avx512_vnni,
+    # amx_int8, f16c, bmi2 feed requires_isa fit in the catalog.
+    # Win32 IsProcessorFeaturePresent measures avx2 (40) and avx512f
+    # (41); bmi2 is constant 60 in newer Windows SDKs and may read
+    # false on older Windows, so it is only trusted when true.
+    # avx512_vnni, amx_int8 and f16c have no Win32 constant: they
+    # stay null (unknown) instead of being guessed from the CPU
+    # model. A null required flag is a fit warning, a measured
+    # false rejects the contour before deploy.
 
     if ($null -eq $WindowsBuild -or [int]$WindowsBuild -lt 19041) {
         Add-ProbeWarning 'CPU instruction detection through IsProcessorFeaturePresent requires Windows build 19041 or newer. AVX values are unknown.'
@@ -190,6 +202,8 @@ public static class LlmPlusNativeMethods
         $result.avx = [bool][LlmPlusNativeMethods]::IsProcessorFeaturePresent(39)
         $result.avx2 = [bool][LlmPlusNativeMethods]::IsProcessorFeaturePresent(40)
         $result.avx512 = [bool][LlmPlusNativeMethods]::IsProcessorFeaturePresent(41)
+        $result.avx512f = $result.avx512
+        if ([LlmPlusNativeMethods]::IsProcessorFeaturePresent(60)) { $result.bmi2 = $true }
         Add-ProbeSource 'windows_is_processor_feature_present'
     }
     catch {
@@ -748,7 +762,7 @@ if ($null -ne $cpuFirst) {
 
 $instructionSets = Get-CpuInstructionSets -WindowsBuild $windowsBuild
 if ($null -ne $instructionSets.avx2) {
-    Add-ProbeWarning 'FMA and F16C are not measured by this probe. Their profile values are null and must not be assumed from AVX2.'
+    Add-ProbeWarning 'FMA, F16C, AVX512-VNNI and AMX-INT8 are not measured by this probe (no Win32 constant). Their profile values are null and must not be assumed from AVX2 or the CPU model.'
 }
 
 $memoryModules = New-Object System.Collections.ArrayList

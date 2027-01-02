@@ -1,6 +1,18 @@
 {
-  "catalog_sha256": "55c36dd3a417b272c0c8f3a92b9e08e29e5dc7fffa505d4a156848a12294bdfb",
-  "catalog_version": "2027-01-02.1",
+  "candidates_not_offered": [
+    {
+      "candidate_roles": [
+        "sentinel",
+        "fast"
+      ],
+      "model_id": "bitnet-b1.58-2b",
+      "requires_isa": [
+        "avx2"
+      ]
+    }
+  ],
+  "catalog_sha256": "eefcda9e5eaa6c0893d8d2c1690af834d947ca013c1dd9530764b8089b01e2d7",
+  "catalog_version": "2027-01-02.2",
   "generated_from": "catalog/catalog.json",
   "models": [
     "qwen2.5:7b",

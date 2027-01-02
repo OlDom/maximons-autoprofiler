@@ -13,6 +13,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 CATALOG = HERE / "catalog.json"
 GENERATED = HERE / "generated"
+ISA_FLAGS = {"avx2","avx512f","avx512_vnni","amx_int8","f16c","bmi2"}
 PRIVATE_KEYS = {"path", "machine", "hostname", "username", "api_key", "token",
                 "measured_tok_s", "proven_by", "overlay", "local_path"}
 
@@ -42,6 +43,11 @@ def validate(catalog):
             errors.append(f"{mid}: candidate_roles missing")
         if m.get("uncensored") and m.get("variant_kind") == "original":
             errors.append(f"{mid}: uncensored flag contradicts variant_kind original")
+        req = m.get("requires_isa")
+        if not isinstance(req, list) or not set(req) <= ISA_FLAGS:
+            errors.append(f"{mid}: requires_isa must be a list drawn from {sorted(ISA_FLAGS)}")
+        if m.get("offered") and not m.get("ollama_tag"):
+            errors.append(f"{mid}: offered model needs an ollama_tag; candidates stay offered=false")
     if not catalog.get("catalog_version"):
         errors.append("catalog_version missing")
     return errors
@@ -54,16 +60,21 @@ def derived(catalog, sha):
             "note": "Generated file. Do not hand-edit; edit catalog.json and rerun generate_catalog.py. Catalog presence is not proof of availability, speed or quality.",
             "models": [{"model_id": m["model_id"], "name": m["name"], "ollama_tag": m["ollama_tag"],
                         "quant": m["quant"], "size_gb": m["size_gb"], "candidate_roles": m["candidate_roles"],
+                        "requires_isa": m["requires_isa"], "runtime": m["runtime"],
+                        "offered": bool(m.get("offered")),
                         "uncensored": m["uncensored"], "license": m["license"]} for m in models]}
     deploy = {"generated_from": "catalog/catalog.json", "catalog_version": catalog["catalog_version"],
               "catalog_sha256": sha,
               "note": "Deploy plan data generated from the catalog. Deploy itself still shows the plan and asks YES before installing only what is missing.",
-              "presets": [m["ollama_tag"] for m in models if not m["uncensored"] and not m["split_gguf"]]}
+              "presets": [m["ollama_tag"] for m in models if m.get("offered") and m.get("ollama_tag") and not m["uncensored"] and not m["split_gguf"]],
+              "candidates_not_offered": [m["model_id"] for m in models if not m.get("offered")]}
     manifest = {"generated_from": "catalog/catalog.json", "catalog_version": catalog["catalog_version"],
                 "catalog_sha256": sha,
                 "note": "Autonomy test manifest generated from the catalog. The test is operational plane: it reads this and writes only its report, checkpoint and proven_by; it never writes the catalog or the overlay.",
                 "test_profile": catalog["profiles"]["test"],
-                "models": [m["ollama_tag"] for m in models]}
+                "models": [m["ollama_tag"] for m in models if m.get("ollama_tag")],
+                "candidates_not_offered": [{"model_id": m["model_id"], "candidate_roles": m["candidate_roles"],
+                                            "requires_isa": m["requires_isa"]} for m in models if not m.get("offered")]}
     return {"site_catalog.json": site, "deploy_plan.json": deploy, "autonomy_manifest.json": manifest}
 
 

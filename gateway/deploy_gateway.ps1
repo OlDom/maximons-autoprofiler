@@ -20,6 +20,7 @@ $script:Warnings = New-Object System.Collections.ArrayList
 $script:Rollback = New-Object System.Collections.ArrayList
 $script:Failure = ''
 $script:Generation = $null
+$script:WeightsManifest = $null
 $script:ServePid = $null
 $here = $PSScriptRoot
 if (-not $here) { $here = (Get-Location).Path }
@@ -142,6 +143,41 @@ function Select-Model {
   return [ordered]@{ model = 'qwen2.5-coder:3b'; source = 'no maximon_graph.json next to deploy; minimal sufficient preset' }
 }
 
+
+function Get-WeightsManifest([string]$ModelName, $Python) {
+  # Weights audit: pin the exact local artifact (size, SHA256, GGUF
+  # tensor count and per-tensor byte statistics via
+  # weights_manifest.py when Python answers). The manifest goes to
+  # the local overlay and this report, never to the public catalog.
+  # The autonomy test preflight recomputes the hash so proven_by is
+  # tied to the deployed artifact, not just to a model tag.
+  try {
+    $parts = $ModelName -split ':'
+    $manifestPath = Join-Path $env:USERPROFILE ('.ollama\models\manifests\registry.ollama.ai\library\' + $parts[0] + '\' + $parts[1])
+    if (-not (Test-Path $manifestPath)) { return [ordered]@{ model = $ModelName; error = 'ollama manifest not found; weights not pinned' } }
+    $mf = Get-Content -Path $manifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
+    $layer = $mf.layers | Sort-Object { [int64]$_.size } -Descending | Select-Object -First 1
+    $digest = ([string]$layer.digest) -replace '^sha256:', ''
+    $blob = Join-Path $env:USERPROFILE ('.ollama\models\blobs\sha256-' + $digest)
+    if (-not (Test-Path $blob)) { return [ordered]@{ model = $ModelName; error = 'ollama blob not found; weights not pinned' } }
+    $scriptPy = Join-Path $here 'weights_manifest.py'
+    if ($Python -and (Test-Path $scriptPy)) {
+      $r = Invoke-Tool $Python.exe ('"' + $scriptPy + '" "' + $blob + '" --model ' + $ModelName) 600
+      if ($r.ok -and $r.full) {
+        $wm = $r.full | ConvertFrom-Json
+        $wm | Add-Member -NotePropertyName blob_path -NotePropertyValue $blob -Force
+        return $wm
+      }
+    }
+    $hash = (Get-FileHash -Path $blob -Algorithm SHA256).Hash.ToLowerInvariant()
+    return [ordered]@{ schema = 'maximons.weights_manifest.v1'; model = $ModelName;
+      file_size_bytes = (Get-Item $blob).Length; sha256 = $hash; tensor_count = $null;
+      parse_error = 'weights_manifest.py not run; hash and size only'; blob_path = $blob }
+  } catch {
+    return [ordered]@{ model = $ModelName; error = (Protect-Path $_.Exception.Message) }
+  }
+}
+
 # --- Detect current state, change nothing yet --------------------------------
 Write-Host 'Maximons gateway deploy: plan first, nothing installs before your YES.'
 Write-Host ''
@@ -210,6 +246,7 @@ if ($litellmCmd) {
 } else {
   [void]$plan.Add('LiteLLM not found: leave it absent. No keys, no cloud.')
 }
+[void]$plan.Add('Audit the local weights file (size, SHA256, GGUF tensor count and per-tensor byte statistics) into maximon_overlay.json and this report. Local only, never published.')
 [void]$plan.Add('Write gateway_deploy.md and gateway_deploy.json next to this file.')
 
 Write-Host 'Plan:'
@@ -316,6 +353,8 @@ if ($confirmed) {
       num_predict_limit = 8; endpoint = 'http://127.0.0.1:11434/api/generate'
     }
     if ($reply -eq '') { throw 'Generation test returned an empty reply.' }
+    $script:WeightsManifest = Get-WeightsManifest $model (Find-RealPython)
+    Add-Action 'weights_audit' 'done' ('weights manifest sha256 ' + $script:WeightsManifest.sha256 + ', tensors ' + $script:WeightsManifest.tensor_count)
     Add-Action 'generation_test' 'passed' ('local reply received in ' + $sw.ElapsedMilliseconds + ' ms, token limit 8')
   } catch {
     $script:Failure = Protect-Path $_.Exception.Message
@@ -333,6 +372,23 @@ if ($PlanOnly) { $verdict = 'plan_only' }
 elseif ($script:Failure) { $verdict = 'not_deployed' }
 elseif (-not $script:Generation -or -not $script:Generation.ok) { $verdict = 'not_deployed'; $script:Failure = 'Generation test did not pass.' }
 
+if ($script:WeightsManifest) {
+  $catalogPin = $null
+  $catalogPath = Join-Path $here 'catalog.json'
+  if (Test-Path $catalogPath) {
+    try {
+      $cat = Get-Content -Path $catalogPath -Raw -Encoding UTF8 | ConvertFrom-Json
+      $catalogPin = [ordered]@{ catalog_version = $cat.catalog_version;
+        catalog_sha256 = (Get-FileHash -Path $catalogPath -Algorithm SHA256).Hash.ToLowerInvariant() }
+    } catch {}
+  }
+  $overlay = [ordered]@{ schema = 'maximons.overlay.v1'; catalog = $catalogPin;
+    models = [ordered]@{ $model = [ordered]@{ installed = $true; exclude = $false;
+      weights_manifest = $script:WeightsManifest } };
+    note = 'Local machine overlay. Never publish: local measurements and paths live here, not in the public catalog. The autonomy test reads it in preflight and never writes it.' }
+  $overlay | ConvertTo-Json -Depth 9 | Set-Content -Path (Join-Path $here 'maximon_overlay.json') -Encoding UTF8
+}
+
 $report = [ordered]@{
   schema = 'maximons.gateway_deploy/1'
   generated_at = (Get-Date).ToString('yyyy-MM-ddTHH:mm:ssK')
@@ -345,6 +401,8 @@ $report = [ordered]@{
   installed_by_deploy = @($script:InstalledByDeploy)
   actions = @($script:Actions)
   generation_test = $script:Generation
+  weights_manifest = $script:WeightsManifest
+  overlay_file = $(if ($script:WeightsManifest) { 'maximon_overlay.json' } else { $null })
   ollama_serve_pid_started_by_deploy = $script:ServePid
   rollback_text_only = @($script:Rollback)
   warnings = @($script:Warnings)
@@ -388,6 +446,10 @@ foreach ($line in $script:InstalledByDeploy) { [void]$md.Add('- ' + $line) }
 [void]$md.Add('|---|---|---|')
 foreach ($a in $script:Actions) {
   [void]$md.Add('| ' + $a.id + ' | ' + $a.status + ' | ' + ($a.detail -replace '\|', '/') + ' |')
+}
+if ($script:WeightsManifest) {
+  [void]$md.Add('')
+  [void]$md.Add('Weights audit: size ' + $script:WeightsManifest.file_size_bytes + ' bytes, SHA256 ' + $script:WeightsManifest.sha256 + ', GGUF tensors ' + $script:WeightsManifest.tensor_count + '. Manifest in maximon_overlay.json (local only); the autonomy test preflight recomputes this hash.')
 }
 if ($script:Generation) {
   [void]$md.Add('')

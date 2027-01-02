@@ -9,8 +9,9 @@ proven_by from a measured test on that machine.
 import argparse, json, math, os, sys
 from pathlib import Path
 
-CONTRACT = "maximons.detect_fit_rank_pick.v3"
+CONTRACT = "maximons.detect_fit_rank_pick.v4"
 QUANT_PENALTY = {"Q2": 0.35, "IQ2": 0.38, "Q3": 0.18, "IQ3": 0.20, "Q4": 0.05, "IQ4": 0.06, "Q5": 0.02, "Q6": 0.01, "Q8": 0.0}
+ISA_FLAGS = ["avx2","avx512f","avx512_vnni","amx_int8","f16c","bmi2"]
 TASK_USES = {"default": ["analysis"], "code": ["code"], "fast": ["fast"], "think": ["think", "analysis"], "vision": ["vision"], "ideas": ["ideas"]}
 
 def quant_family(q):
@@ -63,9 +64,23 @@ def detect(profile=None, ram_gb=None, vram_gb=None, disk_free_gb=None, platform=
     total = None
     if vram_budget is not None or ram_budget is not None:
         total = round((vram_budget or 0) + (ram_budget or 0), 2)
+    # ISA profile: probe nests cpu.instruction_sets; flat isa dict and
+    # flat flags are also accepted. avx512 means avx512f; a generic amx
+    # flag is NOT amx_int8 and is never promoted. Unknown stays null.
+    isa_src = {}
+    if isinstance(p.get("cpu"), dict) and isinstance(p["cpu"].get("instruction_sets"), dict):
+        isa_src.update(p["cpu"]["instruction_sets"])
+    if isinstance(p.get("isa"), dict):
+        isa_src.update(p["isa"])
+    for k in ISA_FLAGS + ["avx512"]:
+        if isinstance(p.get(k), bool):
+            isa_src[k] = p[k]
+    isa = {k: (isa_src.get(k) if isinstance(isa_src.get(k), bool) else None) for k in ISA_FLAGS}
+    if isa["avx512f"] is None and isinstance(isa_src.get("avx512"), bool):
+        isa["avx512f"] = isa_src["avx512"]
     return {
         "platform": p.get("platform", platform), "ram_gb": ram, "vram_gb": vram,
-        "disk_free_gb": disk, "avx2": p.get("avx2"),
+        "disk_free_gb": disk, "avx2": isa["avx2"], "isa": isa,
         "budget": {"reserve_gb": reserve, "vram_budget_gb": vram_budget,
                    "ram_budget_gb": round(ram_budget, 2) if ram_budget is not None else None,
                    "disk_budget_gb": round(disk_budget, 2) if disk_budget is not None else None,
@@ -86,6 +101,17 @@ def fit_variant(variant, det, context_tokens=4096, runtime=None):
                 "warnings": ["split_gguf_rejected_for_ollama"]}
     if variant.get("file_count", 1) and variant["file_count"] > 1:
         warnings.append("split GGUF: llama.cpp path only, not verified by Maximons")
+    # ISA gate: a known-absent required instruction set rejects the
+    # contour before deploy, like split GGUF for Ollama. Unknown (null)
+    # is a warning, never guessed true.
+    isa = det.get("isa") or {}
+    for flag in variant.get("requires_isa") or []:
+        if isa.get(flag) is False:
+            return {"fit": False, "verdict": "no",
+                    "reasons": [f"ISA gate: this contour requires {flag.upper()} and the probe measured it absent on this CPU; rejected before deploy, not after"],
+                    "warnings": warnings + [f"requires_isa_{flag}_absent"]}
+        if isa.get(flag) is None:
+            warnings.append(f"ISA unknown: {flag} was not measured by the probe (null); fit is conditional until measured")
     # KV cache estimate: rough, labelled estimate. ~0.5 GB per 4k ctx for 7B class, scaled by params.
     params = variant.get("params_b") or 7
     kv_gb = round(0.06 * params * (context_tokens / 4096.0), 2)

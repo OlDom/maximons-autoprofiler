@@ -174,7 +174,7 @@ Preflight before the long run: hardware_profile.json freshly copied
 from probe output (not an old file), `ollama list` shows
 qwen2.5:7b, laptop on AC power, sleep and hibernation off for the
 run, browser closed because on 16 GB RAM it eats memory and can
-cause false timeouts and swap. 317 planned model calls (breakdown in the report as
+cause false timeouts and swap. 337 planned model calls (breakdown in the report as
 N_tasks x N_calls per block) can take tens of minutes; a bad adversarial result with an honest log is worth more
 than another 20/20.
 
@@ -193,7 +193,7 @@ temperatures 0/0.3/0.7 printed before the run, clean-path score
 separate from raw pass and saved-by-verifier, ground-truth state
 drift score for the 100 chain, deterministic harness-drift checks
 for conflicting context, and a call breakdown N_tasks x N_calls
-(317 planned calls) instead of a magic number. Checkpoint/resume
+(337 planned calls) instead of a magic number. Checkpoint/resume
 is unchanged; adversarial still writes no proven_by.
 
 Catalog pin: `catalog.json` in this ZIP is the public catalog copy the
@@ -203,3 +203,27 @@ admission: candidate roles become roles only through proven_by on this
 machine. This test is the operational plane: it writes only its report,
 checkpoint and proven_by here, and never writes the catalog or the
 local overlay.
+
+Gates, audit and cascade, 2 Jan 2027 (expert ZVD takes; the
+AVX-512 VNNI kernel and effective-GOPS metrics are not taken):
+preflight reads the ISA profile from hardware_profile.json
+(avx2, avx512f, avx512_vnni, amx_int8, f16c, bmi2; null means not
+measured, never guessed) and applies the catalog requires_isa
+gate before the test: a known-absent required flag rejects the
+contour, an unknown flag is a warning. Copy maximon_overlay.json
+from the deploy folder next to this test: preflight recomputes
+the weights SHA256 from the overlay manifest, and a mismatch
+blocks proven_by until redeploy or re-audit, so the proof is tied
+to the deployed artifact, not just a model tag. Adversarial mode
+adds a cascade Fast -> Worker -> Thinker with escalation only on
+verifier exact-check failure and a level x outcome x escalation
+table with false_done per level; savings are escalation share,
+never skipped work counted as done. Duel protocol, separate:
+run_autonomy_test.bat --duel --model qwen2.5:7b
+--fallback-model qwen2.5-coder:3b runs primary and fallback on
+the same held-out tasks, same thread limit and seed, reporting
+tok/s, latency, tokens per solved task and false_done. The
+prompt bank is versioned with a SHA256 in every report. BitNet
+b1.58 2B sits in the catalog as a ternary CPU candidate for
+Sentinel/Fast only: not offered, deploy never pulls it, quality
+and speed not proven, admission only through proven_by.

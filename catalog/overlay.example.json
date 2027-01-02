@@ -1,1 +1,39 @@
-{"catalog_version":"2027-01-02.1","exclusions":[],"machine":{"hardware_profile_sha256":null,"label":"example only, not a real machine"},"models":{"qwen2.5:7b":{"exclude":false,"health_gate":"free RAM checked before launch","installed":true,"measured_tok_s":null,"proven_by":{"worker_contour":"example: proven_by_worker-contour file name or null"}}},"note":"Local machine overlay example. The real overlay lives on the user's machine next to maximon_graph.json and is never published: local measurements, paths, machine names and keys belong here or nowhere, never in the public catalog. Local policy wins over the catalog: an overlay exclusion removes a model from recommendations on this machine even if the catalog lists it. The operational plane (autonomy test, worker contour) reads the overlay and writes only its report, checkpoint and proven_by; it never writes the catalog or this overlay.","schema":"maximons.overlay.v1"}
+{
+  "catalog_version": "2027-01-02.2",
+  "exclusions": [],
+  "isa": {
+    "amx_int8": null,
+    "avx2": null,
+    "avx512_vnni": null,
+    "avx512f": null,
+    "bmi2": null,
+    "f16c": null,
+    "note": "copied from hardware_profile.json instruction_sets; null means not measured, never assumed"
+  },
+  "machine": {
+    "hardware_profile_sha256": null,
+    "label": "example only, not a real machine"
+  },
+  "models": {
+    "qwen2.5:7b": {
+      "exclude": false,
+      "health_gate": "free RAM checked before launch",
+      "installed": true,
+      "measured_tok_s": null,
+      "proven_by": {
+        "worker_contour": "example: proven_by_worker-contour file name or null"
+      },
+      "weights_manifest": {
+        "file_size_bytes": null,
+        "model": "qwen2.5:7b",
+        "note": "example only; real values are computed at deploy from the local Ollama blob and stay in this local overlay, never in the public catalog",
+        "sha256": null,
+        "tensor_byte_sum": null,
+        "tensor_byte_sumsq": null,
+        "tensor_count": null
+      }
+    }
+  },
+  "note": "Local machine overlay example. The real overlay lives on the user's machine next to maximon_graph.json and is never published: local measurements, paths, machine names and keys belong here or nowhere, never in the public catalog. Local policy wins over the catalog: an overlay exclusion removes a model from recommendations on this machine even if the catalog lists it. The operational plane (autonomy test, worker contour) reads the overlay and writes only its report, checkpoint and proven_by; it never writes the catalog or this overlay.",
+  "schema": "maximons.overlay.v1"
+}

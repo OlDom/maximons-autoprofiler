@@ -35,6 +35,18 @@ anything is installed or downloaded.
   %USERPROFILE% in the report.
 - Idempotent: a second run skips everything already present.
 
+## Weights audit and overlay
+
+After the generation test, deploy audits the exact local weights
+file from the Ollama blob store: size, SHA256, GGUF tensor count
+and per-tensor byte statistics (weights_manifest.py). The manifest
+is written to maximon_overlay.json next to this file and into the
+deploy report. The overlay is local only and never published:
+local measurements and paths live there, not in the public
+catalog. Copy maximon_overlay.json into the autonomy test folder:
+its preflight recomputes the hash, and a mismatch blocks
+proven_by until redeploy or re-audit.
+
 ## Honest limits
 
 - A passed generation test proves the local gateway answers. It is not
