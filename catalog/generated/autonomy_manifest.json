@@ -1,0 +1,11 @@
+{
+  "catalog_sha256": "55c36dd3a417b272c0c8f3a92b9e08e29e5dc7fffa505d4a156848a12294bdfb",
+  "catalog_version": "2027-01-02.1",
+  "generated_from": "catalog/catalog.json",
+  "models": [
+    "qwen2.5:7b",
+    "qwen2.5-coder:3b"
+  ],
+  "note": "Autonomy test manifest generated from the catalog. The test is operational plane: it reads this and writes only its report, checkpoint and proven_by; it never writes the catalog or the overlay.",
+  "test_profile": "deterministic contour profile for autonomy test: pre-registered seeds 42/7/123/999, temperatures 0/0.3/0.7, fixed case sets"
+}

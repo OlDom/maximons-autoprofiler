@@ -1,0 +1,70 @@
+{
+  "schema": "maximons.catalog.v2",
+  "catalog_version": "2027-01-02.1",
+  "note": "Single public source of truth for models Maximons offers. Catalog presence is not proof of availability, speed or quality on any machine; admission on a machine is proven_by only. Local measurements, paths, machine names and keys never belong here; they live in the local overlay.",
+  "admission": {
+    "catalog": "candidate only; new family, runtime or weights source needs manual review of license and format before listing",
+    "node": "candidate_roles are not roles; a role is admitted on a machine only by proven_by from the autonomy test"
+  },
+  "profiles": {
+    "safe": "official stable variant",
+    "fast": "smallest fitting local variant",
+    "cheap": "minimal size fitting variant",
+    "test": "deterministic contour profile for autonomy test: pre-registered seeds 42/7/123/999, temperatures 0/0.3/0.7, fixed case sets"
+  },
+  "models": [
+    {
+      "model_id": "qwen2.5-7b",
+      "name": "Qwen2.5 7B Instruct",
+      "base_model": "Qwen2.5-7B",
+      "family": "qwen2.5",
+      "variant_kind": "original",
+      "ollama_tag": "qwen2.5:7b",
+      "quant": "Q4_K_M",
+      "size_gb": 4.7,
+      "params_b": 7.6,
+      "context_max": 131072,
+      "file_count": 1,
+      "split_gguf": false,
+      "uncensored": false,
+      "license": "unknown",
+      "runtime": "ollama",
+      "candidate_roles": [
+        "sentinel",
+        "worker",
+        "verifier",
+        "thinker"
+      ],
+      "checked_at": "2027-01-01",
+      "source": "public Ollama preset offered by Maximons deploy"
+    },
+    {
+      "model_id": "qwen2.5-coder-3b",
+      "name": "Qwen2.5 Coder 3B",
+      "base_model": "Qwen2.5-Coder-3B",
+      "family": "qwen2.5-coder",
+      "variant_kind": "original",
+      "ollama_tag": "qwen2.5-coder:3b",
+      "quant": "Q4_K_M",
+      "size_gb": 1.9,
+      "params_b": 3.1,
+      "context_max": 32768,
+      "file_count": 1,
+      "split_gguf": false,
+      "uncensored": false,
+      "license": "unknown",
+      "runtime": "ollama",
+      "candidate_roles": [
+        "worker",
+        "verifier"
+      ],
+      "checked_at": "2027-01-01",
+      "source": "public Ollama preset offered by Maximons deploy"
+    }
+  ],
+  "imported_snapshot": {
+    "file": "models.normalized.json",
+    "source": "51bodila/all-uncensored-ai (MIT, notice in THIRD_PARTY_NOTICES.md)",
+    "note": "455 models / 1646 variants imported snapshot for fit/rank/pick exploration; scores are foreign figures, weights licenses unknown, uncensored excluded without explicit flag. It is data input, not the offer list above."
+  }
+}

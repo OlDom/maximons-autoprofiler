@@ -195,3 +195,11 @@ drift score for the 100 chain, deterministic harness-drift checks
 for conflicting context, and a call breakdown N_tasks x N_calls
 (317 planned calls) instead of a magic number. Checkpoint/resume
 is unchanged; adversarial still writes no proven_by.
+
+Catalog pin: `catalog.json` in this ZIP is the public catalog copy the
+contour was chosen from. The report and every `proven_by` file pin
+`catalog_version` and `catalog_sha256`. Catalog presence is not
+admission: candidate roles become roles only through proven_by on this
+machine. This test is the operational plane: it writes only its report,
+checkpoint and proven_by here, and never writes the catalog or the
+local overlay.

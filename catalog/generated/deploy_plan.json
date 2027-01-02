@@ -1,0 +1,10 @@
+{
+  "catalog_sha256": "55c36dd3a417b272c0c8f3a92b9e08e29e5dc7fffa505d4a156848a12294bdfb",
+  "catalog_version": "2027-01-02.1",
+  "generated_from": "catalog/catalog.json",
+  "note": "Deploy plan data generated from the catalog. Deploy itself still shows the plan and asks YES before installing only what is missing.",
+  "presets": [
+    "qwen2.5:7b",
+    "qwen2.5-coder:3b"
+  ]
+}

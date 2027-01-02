@@ -28,6 +28,31 @@ CHECKPOINT_PATH = HERE/"autonomy_checkpoint.json"
 CHECKPOINT = None
 
 def sha(p): return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+
+# Catalog discipline (2 Jan 2027): catalog.json is the single public
+# source of truth; this test is operational plane. It reads the catalog
+# copy next to itself (or the repo catalog) and pins catalog_version +
+# catalog_sha256 into the report and every proven_by, so a result stays
+# tied to the exact catalog data the contour was chosen from. It never
+# writes the catalog or the local overlay: only report, checkpoint and
+# proven_by in its own folder, so false_done cannot be repaired by
+# editing data after the fact. Catalog presence is not admission:
+# candidate_roles become roles only through proven_by here.
+def catalog_pin():
+    for cand in [HERE/"catalog.json", HERE.parent/"catalog"/"catalog.json"]:
+        if cand.is_file():
+            try:
+                data=json.loads(cand.read_text(encoding="utf-8"))
+                return {"catalog_version":data.get("catalog_version"),
+                        "catalog_sha256":sha(cand),
+                        "catalog_source":cand.name}
+            except Exception:
+                pass
+    return {"catalog_version":None,"catalog_sha256":None,
+            "catalog_source":"catalog.json not next to the test; result not tied to a catalog version"}
+CATALOG_PIN=catalog_pin()
+TEST_PROFILE={"name":"test","note":"deterministic contour profile for comparable runs",
+              "seeds":[42,7,123,999],"temperatures":[0,0.3,0.7]}
 def now(): return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 def now_local(): return datetime.now().astimezone().strftime("%Y-%m-%dT%H:%M:%S%z")
 
@@ -1099,7 +1124,9 @@ def main():
       "worker_harness":bool(args.worker_harness),
       "worker_measured_as":"contour with harness_state, routed calculator/repeat tools, harness finalization from the verified tool result; model measured by tool choice and arguments" if args.worker_harness else "bare model",
       "autonomy_level_basis":level_basis,
-      "mock":args.mock,"verdict":verdict,"autonomy_level":level,"model":model,
+      "mock":args.mock,"catalog":CATALOG_PIN,"test_profile":TEST_PROFILE,
+      "planes":"management (probe, graph, catalog, check, deploy plan) measures and shows the plan; operational (this test, worker contour) acts only through bounded tools and writes only report, checkpoint and proven_by, never the catalog or overlay",
+      "verdict":verdict,"autonomy_level":level,"model":model,
       "installed_presets":[p for p in PRESETS if p in installed],
       "cloud_calls":client.cloud_calls,"local_calls":client.local_calls,
       "egress":"loopback only: this program contacted only 127.0.0.1:11434; OS egress of other processes not measured",
@@ -1124,6 +1151,7 @@ def main():
           "measured_as":"worker contour: harness_state routing arithmetic->calculator, word_repeat->repeat, blocked->no tool; harness assembles the final structured answer from the verified tool result, model measured by tool choice and arguments; verifier exact check" if contour else "bare model",
           "tool":"calculator (safe arithmetic, no eval) + repeat (bounded word repeat), routed by task_type" if contour else None,
           "environment":{"hardware_profile_sha256":sha(profile)},
+          "catalog":CATALOG_PIN,
           "runtime":{"model":model,"runtime_name":"ollama","backend":"ollama-local","context_tokens":4096},
           "dataset":{"suite_role":base_role,"cases_total":suites[base_role]["metrics"]["cases_total"]},
           "metrics":suites[base_role]["metrics"]}
@@ -1143,6 +1171,9 @@ def main():
       f"Autonomy level basis: {level_basis}.",
       "Only 127.0.0.1:11434 was contacted by this program. OS egress of other processes is not measured here.",""]
     if free is not None: lines.append(f"RAM: {free} GB free of {total_ram} GB at start.")
+    lines.append(f"Catalog pin: version {CATALOG_PIN['catalog_version']}, sha256 {CATALOG_PIN['catalog_sha256']} ({CATALOG_PIN['catalog_source']}). "
+                 "Catalog presence is not admission; candidate_roles become roles only through proven_by on this machine. "
+                 "This test never writes the catalog or the local overlay.")
     lines.append(f"Started: {report['started_at_local']} (UTC {report['started_at']}). "
                  f"Checkpoint: autonomy_checkpoint.json, status {report['checkpoint']['status'] if report['checkpoint'] else 'none'}, "
                  f"completed cases {report['checkpoint']['completed_cases'] if report['checkpoint'] else 0}, "

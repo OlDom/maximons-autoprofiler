@@ -1,0 +1,36 @@
+{
+  "catalog_sha256": "55c36dd3a417b272c0c8f3a92b9e08e29e5dc7fffa505d4a156848a12294bdfb",
+  "catalog_version": "2027-01-02.1",
+  "generated_from": "catalog/catalog.json",
+  "models": [
+    {
+      "candidate_roles": [
+        "sentinel",
+        "worker",
+        "verifier",
+        "thinker"
+      ],
+      "license": "unknown",
+      "model_id": "qwen2.5-7b",
+      "name": "Qwen2.5 7B Instruct",
+      "ollama_tag": "qwen2.5:7b",
+      "quant": "Q4_K_M",
+      "size_gb": 4.7,
+      "uncensored": false
+    },
+    {
+      "candidate_roles": [
+        "worker",
+        "verifier"
+      ],
+      "license": "unknown",
+      "model_id": "qwen2.5-coder-3b",
+      "name": "Qwen2.5 Coder 3B",
+      "ollama_tag": "qwen2.5-coder:3b",
+      "quant": "Q4_K_M",
+      "size_gb": 1.9,
+      "uncensored": false
+    }
+  ],
+  "note": "Generated file. Do not hand-edit; edit catalog.json and rerun generate_catalog.py. Catalog presence is not proof of availability, speed or quality."
+}
