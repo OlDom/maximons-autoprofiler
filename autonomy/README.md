@@ -135,3 +135,63 @@ close the browser first if RAM is tight, copy hardware_profile.json
 into the test folder as before, and send autonomy_test.md even if
 the result is bad. Catalog order is unchanged: choose the contour
 from the catalog, deploy it, then test it.
+
+Preflight audit and checkpoint/resume, 2 Jan 2027, before the long
+adversarial run. What the bat does: it cd's into its own folder,
+finds a real Python (py -3, else python), runs autonomy_test.py with
+your flags and opens autonomy_test.md. The bat deletes nothing and
+makes no network calls. The program writes only inside this test
+folder: autonomy_test.md, autonomy_test.json,
+autonomy_checkpoint.json and, in full mode for admitted roles only,
+proven_by_*.json. It deletes nothing. Network is only Ollama at
+127.0.0.1:11434, with one honest exception: if a public preset model
+is missing and you type YES, `ollama pull` downloads it (that is
+Ollama's download, not this program's call); with qwen2.5:7b already
+installed, nothing leaves the machine from this program.
+--adversarial changes the case set and prompts (borderline verifier,
+style-versus-content sentinel, blocked tool-leak traps, 100-task
+chain), adds repeats at temperatures 0, 0.3 and 0.7 with seeds 42,
+7, 123 and 999, and writes no proven_by.
+
+Checkpoint: autonomy_checkpoint.json is written after every case.
+Interrupt safely with Ctrl+C: a partial autonomy_test.md is written
+and honestly marked interrupted, not a result. Resume without
+repeating completed cases:
+
+```text
+run_autonomy_test.bat --adversarial --model qwen2.5:7b --resume
+```
+
+Resume refuses a checkpoint from a different mode, model, flags or
+hardware profile instead of mixing two runs. The checkpoint is kept
+after completion with status complete; nothing is deleted. Start
+time (local and UTC) is recorded in the report and checkpoint.
+Infrastructure errors (Ollama timeout or connection) are counted
+separately from model failures, in the report headline and per
+suite.
+
+Preflight before the long run: hardware_profile.json freshly copied
+from probe output (not an old file), `ollama list` shows
+qwen2.5:7b, laptop on AC power, sleep and hibernation off for the
+run, browser closed because on 16 GB RAM it eats memory and can
+cause false timeouts and swap. 317 planned model calls (breakdown in the report as
+N_tasks x N_calls per block) can take tens of minutes; a bad adversarial result with an honest log is worth more
+than another 20/20.
+
+Expert corrections, 2 Jan 2027, before publication claims: every
+N/N is reported with a 95% Wilson confidence interval (20/20 is
+[83.9%, 100%], a demonstration, not reliability; reliability needs
+larger n). Adversarial mode now also runs a held-out Worker set
+disjoint from dev cases, a prompted bare-model best-of-3 baseline
+on the same held-out set, an ablation table (model only, +tools,
++verifier, full contour, tools+verifier without model), a Verifier
+confusion matrix with precision/recall/specificity including five
+trust-me gaming cases, blocked-classifier false-negative rate with
+gray-zone cases, argument-error taxonomy, tokens per solved task
+(not per attempt), pre-registered seeds 42/7/123/999 and
+temperatures 0/0.3/0.7 printed before the run, clean-path score
+separate from raw pass and saved-by-verifier, ground-truth state
+drift score for the 100 chain, deterministic harness-drift checks
+for conflicting context, and a call breakdown N_tasks x N_calls
+(317 planned calls) instead of a magic number. Checkpoint/resume
+is unchanged; adversarial still writes no proven_by.

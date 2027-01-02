@@ -48,5 +48,18 @@ check('verifier borderline false positives, sentinel style content',py.includes(
 check('chain 100 drift thirds, bare vs contour tokens',py.includes('chain_cases(100)')||py.includes('chain100'));
 check('site adversarial 4 languages, catalog before tests',site.split('"flow.adversarial":"').length-1===4&&site.includes('--adversarial'));
 check('readme adversarial command false_done headline',readme.includes('--adversarial')&&readme.includes('false_done is the headline'));
+check('checkpoint after every case, resume skips completed',py.includes('autonomy_checkpoint.json')&&py.includes('--resume')&&py.includes('checkpoint_put(block,row)')&&py.includes('checkpoint, skipped'));
+check('checkpoint signature refuses mixing runs',py.includes('Refusing to mix runs')&&py.includes('hardware_profile_sha256'));
+check('interrupt partial report, not a result',py.includes('KeyboardInterrupt')&&py.includes('partial report, not a result')&&py.includes('"interrupted"'));
+check('start time recorded local and UTC',py.includes('started_at_local')&&py.includes('Started:'));
+check('infra errors separate from model failures',py.includes('infra_error_count')&&py.includes('model_failure_count')&&py.includes('counted separately from model failures'));
+check('preflight audit bat readme site',bat.includes('--resume')&&readme.includes('ollama list')&&readme.includes('AC power')&&site.split('autonomy_checkpoint.json').length-1>=4);
+check('no deletion in program or bat',!/os\.remove|\.unlink\(|rmtree/i.test(py)&&!/^\s*(del|erase|rmdir|rd)\s/im.test(bat));
+
+check('expert CI heldout baseline ablation',py.includes('wilson_ci')&&py.includes('heldout_cases')&&py.includes('best-of-3')&&py.includes('tools_plus_verifier_without_model'));
+check('confusion gaming classifier taxonomy tokens solved',py.includes('confusion_verifier')&&py.includes('trust me')&&py.includes('false_negative_rate')&&py.includes('argument_taxonomy')&&py.includes('tokens_per_solved'));
+check('prereg clean path drift harness calls breakdown',py.includes('PREREGISTERED')&&py.includes('clean_path')&&py.includes('drift_score')&&py.includes('harness_drift_checks')&&py.includes('call_breakdown'));
+check('site expert corrections 4 languages',site.split('83.9%').length-1>=4&&site.split('N_tasks x N_calls').length-1>=4);
+check('readme expert corrections',readme.includes('held-out')&&readme.includes('confusion matrix')&&readme.includes('317 planned'));
 console.log('\n'+passed+' passed, '+failed+' failed');
 process.exit(failed?1:0);
