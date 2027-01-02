@@ -565,8 +565,19 @@
     .os-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
     .os-tab{width:100%;padding:10px 8px;text-align:center}
     .principles{grid-template-columns:minmax(0,1fr)}
-    table.matrix{min-width:0;width:100%}
-    table.matrix th,table.matrix td{padding:10px 8px;overflow-wrap:anywhere}
+    /* Capability Matrix as one-column cards: no squeezed columns,
+       no letter-by-letter wrapping, no horizontal swipe. */
+    .matrix-wrap{overflow-x:visible;border:none;border-radius:0}
+    table.matrix{min-width:0;width:100%;display:block}
+    table.matrix thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+    table.matrix tbody{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+    table.matrix tr{display:block;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--bg-panel);padding:6px 14px;min-width:0}
+    table.matrix tr.warn{border-left:3px solid var(--danger)}
+    table.matrix td{display:block;width:auto;padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:break-word;word-break:normal;min-width:0}
+    table.matrix td:last-child{border-bottom:none}
+    table.matrix td:first-child{border-left:none;font-size:calc(13px * var(--fs))}
+    table.matrix td::before{content:attr(data-label);display:block;font-family:var(--mono);font-size:calc(10px * var(--fs));letter-spacing:.08em;text-transform:uppercase;color:var(--text-lo);margin-bottom:5px}
+    table.matrix .role{white-space:normal;overflow-wrap:break-word;word-break:normal;max-width:100%}
     .dev-table th,.dev-table td{overflow-wrap:anywhere}
   }
 
@@ -1935,40 +1946,40 @@ foreach ($c in $tools) {
           </thead>
           <tbody>
             <tr class="warn">
-              <td data-i18n="matrix.r1.hw">Mobile / no AVX2, 8 GB RAM</td>
-              <td data-i18n="matrix.r1.c">Retrieval and classification</td>
-              <td><span class="role" data-i18n="matrix.role.sentinelCandidate">Sentinel candidate, not admitted</span></td>
-              <td data-i18n="matrix.r1.limit">Sentinel candidate only; generative autonomy not promised and not admitted</td>
+              <td data-label="Hardware" data-i18n-label="matrix.h.hw" data-i18n="matrix.r1.hw">Mobile / no AVX2, 8 GB RAM</td>
+              <td data-label="Preliminary contour" data-i18n-label="matrix.h.contour" data-i18n="matrix.r1.c">Retrieval and classification</td>
+              <td data-label="Roles" data-i18n-label="matrix.h.roles"><span class="role" data-i18n="matrix.role.sentinelCandidate">Sentinel candidate, not admitted</span></td>
+              <td data-label="Honest limit" data-i18n-label="matrix.h.limit" data-i18n="matrix.r1.limit">Sentinel candidate only; generative autonomy not promised and not admitted</td>
             </tr>
             <tr>
-              <td data-i18n="matrix.r2.hw">CPU, 16 GB RAM</td>
-              <td data-i18n="matrix.r2.c">1.5B and 3B locally</td>
-              <td><span class="role" data-i18n="matrix.role.sentinelCandidate">Sentinel candidate, not admitted</span><span class="role">Worker</span><span class="role">Night Batch</span></td>
-              <td data-i18n="matrix.r2.limit">Sentinel candidate, not admitted; short atomic tasks, low speed</td>
+              <td data-label="Hardware" data-i18n-label="matrix.h.hw" data-i18n="matrix.r2.hw">CPU, 16 GB RAM</td>
+              <td data-label="Preliminary contour" data-i18n-label="matrix.h.contour" data-i18n="matrix.r2.c">1.5B and 3B locally</td>
+              <td data-label="Roles" data-i18n-label="matrix.h.roles"><span class="role" data-i18n="matrix.role.sentinelCandidate">Sentinel candidate, not admitted</span><span class="role">Worker</span><span class="role">Night Batch</span></td>
+              <td data-label="Honest limit" data-i18n-label="matrix.h.limit" data-i18n="matrix.r2.limit">Sentinel candidate, not admitted; short atomic tasks, low speed</td>
             </tr>
             <tr class="warn">
-              <td data-i18n="matrix.r3.hw">GTX 1050 Ti 4 GB, 16 GB RAM</td>
-              <td data-i18n="matrix.r3.c">Measured 31 Dec daytime: Fast 3B instruct full GPU pp484 tg22.8; Worker Qwen3-8B ngl30/36 pp197 peak, 140 hot, tg9.2; Thinker MoE 30B-A3B ncmoe38/48 pp169/166, tg8.31 short, 7.68 sustained</td>
-              <td><span class="role">Worker</span><span class="role">Thinker</span><span class="role">Night Batch</span></td>
-              <td data-i18n="matrix.r3.limit">Memory cliffs: 8B collapses at ngl31, MoE pp halves at ncmoe36. Prompt speed thermally sensitive, generation stable. Chrome open, 49 processes; free RAM fell to 0.74 GB in endurance, health gate before Thinker. Quality not proven; night, wall power, long context and autonomy not proven</td>
+              <td data-label="Hardware" data-i18n-label="matrix.h.hw" data-i18n="matrix.r3.hw">GTX 1050 Ti 4 GB, 16 GB RAM</td>
+              <td data-label="Preliminary contour" data-i18n-label="matrix.h.contour" data-i18n="matrix.r3.c">Measured 31 Dec daytime: Fast 3B instruct full GPU pp484 tg22.8; Worker Qwen3-8B ngl30/36 pp197 peak, 140 hot, tg9.2; Thinker MoE 30B-A3B ncmoe38/48 pp169/166, tg8.31 short, 7.68 sustained</td>
+              <td data-label="Roles" data-i18n-label="matrix.h.roles"><span class="role">Worker</span><span class="role">Thinker</span><span class="role">Night Batch</span></td>
+              <td data-label="Honest limit" data-i18n-label="matrix.h.limit" data-i18n="matrix.r3.limit">Memory cliffs: 8B collapses at ngl31, MoE pp halves at ncmoe36. Prompt speed thermally sensitive, generation stable. Chrome open, 49 processes; free RAM fell to 0.74 GB in endurance, health gate before Thinker. Quality not proven; night, wall power, long context and autonomy not proven</td>
             </tr>
             <tr>
-              <td data-i18n="matrix.r4.hw">6 GB VRAM, 16 GB RAM</td>
-              <td data-i18n="matrix.r4.c">3B, 7B and 8B verifier candidate, not admitted</td>
-              <td><span class="role">Worker</span><span class="role">Thinker</span><span class="role">Coordinator</span></td>
-              <td data-i18n="matrix.r4.limit">Context and KV cache need headroom</td>
+              <td data-label="Hardware" data-i18n-label="matrix.h.hw" data-i18n="matrix.r4.hw">6 GB VRAM, 16 GB RAM</td>
+              <td data-label="Preliminary contour" data-i18n-label="matrix.h.contour" data-i18n="matrix.r4.c">3B, 7B and 8B verifier candidate, not admitted</td>
+              <td data-label="Roles" data-i18n-label="matrix.h.roles"><span class="role">Worker</span><span class="role">Thinker</span><span class="role">Coordinator</span></td>
+              <td data-label="Honest limit" data-i18n-label="matrix.h.limit" data-i18n="matrix.r4.limit">Context and KV cache need headroom</td>
             </tr>
             <tr>
-              <td data-i18n="matrix.r5.hw">8 GB VRAM, 16–32 GB RAM</td>
-              <td data-i18n="matrix.r5.c">3B, 7B, 8B and night batch</td>
-              <td><span class="role" data-i18n="matrix.r5.roles">Core role candidates, admission by proven_by only</span></td>
-              <td data-i18n="matrix.r5.limit">Quality and admission are proven only by tests with proven_by</td>
+              <td data-label="Hardware" data-i18n-label="matrix.h.hw" data-i18n="matrix.r5.hw">8 GB VRAM, 16–32 GB RAM</td>
+              <td data-label="Preliminary contour" data-i18n-label="matrix.h.contour" data-i18n="matrix.r5.c">3B, 7B, 8B and night batch</td>
+              <td data-label="Roles" data-i18n-label="matrix.h.roles"><span class="role" data-i18n="matrix.r5.roles">Core role candidates, admission by proven_by only</span></td>
+              <td data-label="Honest limit" data-i18n-label="matrix.h.limit" data-i18n="matrix.r5.limit">Quality and admission are proven only by tests with proven_by</td>
             </tr>
             <tr>
-              <td data-i18n="matrix.r6.hw">Apple Silicon M1/M2/M3, 16 GB unified</td>
-              <td data-i18n="matrix.r6.c">7B and 8B via Metal</td>
-              <td><span class="role">Worker</span><span class="role">Thinker</span><span class="role">Night Batch</span></td>
-              <td data-i18n="matrix.r6.limit">Unified memory shared with OS</td>
+              <td data-label="Hardware" data-i18n-label="matrix.h.hw" data-i18n="matrix.r6.hw">Apple Silicon M1/M2/M3, 16 GB unified</td>
+              <td data-label="Preliminary contour" data-i18n-label="matrix.h.contour" data-i18n="matrix.r6.c">7B and 8B via Metal</td>
+              <td data-label="Roles" data-i18n-label="matrix.h.roles"><span class="role">Worker</span><span class="role">Thinker</span><span class="role">Night Batch</span></td>
+              <td data-label="Honest limit" data-i18n-label="matrix.h.limit" data-i18n="matrix.r6.limit">Unified memory shared with OS</td>
             </tr>
           </tbody>
         </table>
@@ -8056,6 +8067,10 @@ window.SmartAutoValidator = { validate: validate, baseFixture: baseFixture };
     document.querySelectorAll('[data-i18n-aria-label]').forEach(function (el) {
       var v = t(el.getAttribute('data-i18n-aria-label'));
       if (v !== el.getAttribute('data-i18n-aria-label')) el.setAttribute('aria-label', v);
+    });
+    document.querySelectorAll('[data-i18n-label]').forEach(function (el) {
+      var v = t(el.getAttribute('data-i18n-label'));
+      if (v !== el.getAttribute('data-i18n-label')) el.setAttribute('data-label', v);
     });
     var langBtn = $('langToggle');
     if (langBtn) langBtn.textContent = state.lang.toUpperCase();

@@ -273,6 +273,20 @@ check('catalog strings in their own dictionaries',
   html.includes('"hero.ctaCatalog": "Catálogo de modelos"') &&
   html.includes('"hero.ctaCatalog": "Mudelite kataloog"'));
 
+/* Mobile Capability Matrix regression (2 Jan 2027 screenshots):
+   narrow screens render one-column cards with field labels inside,
+   never squeezed letter-by-letter columns or horizontal swipe. */
+check('mobile matrix one-column cards with labels, no swipe',
+  html.includes('.matrix-wrap{overflow-x:visible;border:none') &&
+  html.includes('table.matrix tbody{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}') &&
+  html.includes('table.matrix td{display:block;width:auto') &&
+  html.includes('content:attr(data-label)') &&
+  html.includes('data-i18n-label') &&
+  (html.match(/data-i18n-label="matrix\.h\./g) || []).length === 24 &&
+  !html.includes('table.matrix th,table.matrix td{padding:10px 8px;overflow-wrap:anywhere}'));
+check('matrix field labels exist in 4 languages',
+  ['en','ru','es','et'].every((l) => ['matrix.h.hw','matrix.h.contour','matrix.h.roles','matrix.h.limit'].every((k) => k in I18N[l])));
+
 (async () => {
   const decodeProfileHashAsync = eval('(async ' + extractFunction('decodeProfileHashAsync') + ')');
   const back = await decodeProfileHashAsync('#profile=gz.' + gzPayload);
