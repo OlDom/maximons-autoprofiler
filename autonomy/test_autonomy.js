@@ -4,6 +4,12 @@ const fs=require('fs'),path=require('path');
 const py=fs.readFileSync(path.join(__dirname,'autonomy_test.py'),'utf8');
 const bat=fs.readFileSync(path.join(__dirname,'run_autonomy_test.bat'),'utf8');
 const readme=fs.readFileSync(path.join(__dirname,'README.md'),'utf8');
+const guard=fs.readFileSync(path.join(__dirname,'safe_shell_guard.py'),'utf8');
+const guardTests=fs.readFileSync(path.join(__dirname,'test_safe_shell_guard.py'),'utf8');
+const skillTpl=fs.readFileSync(path.join(__dirname,'..','skills','SKILL.md'),'utf8');
+const agentsMd=fs.readFileSync(path.join(__dirname,'..','skills','AGENTS.md'),'utf8');
+const skillsReadme=fs.readFileSync(path.join(__dirname,'..','skills','README.md'),'utf8');
+const hooks=JSON.parse(fs.readFileSync(path.join(__dirname,'..','skills','hooks.json'),'utf8'));
 const site=fs.readFileSync(path.join(__dirname,'..','site','index.html'),'utf8');
 let passed=0,failed=0;
 function check(n,c,d){if(c){passed++;console.log('ok   '+n)}else{failed++;console.log('FAIL '+n+(d?' — '+d:''))}}
@@ -66,6 +72,19 @@ check('cascade escalation table false_done levels',py.includes('run_cascade')&&p
 check('duel protocol prompt bank hash',py.includes('--duel')&&py.includes('run_duel')&&py.includes('prompt_bank_pin')&&py.includes('tokens_per_solved_task'));
 check('readme gates audit cascade duel bitnet',readme.includes('requires_isa')&&readme.includes('cascade Fast')&&readme.includes('--duel')&&readme.includes('BitNet'));
 check('site gates 4 languages',site.split('"flow.gates":"').length-1===4&&site.includes('BitNet'));
+
+check('safe shell guard whitelist calculator repeat, no shell commands',guard.includes('ALLOWED_TOOLS = frozenset({"calculator", "repeat"})')&&guard.includes('ALLOWED_SHELL_COMMANDS = frozenset()'));
+check('guard blocks destructive network encoded chains',guard.includes('"remove-item"')&&guard.includes('network_pipe_execution')&&guard.includes('encoded_command')&&guard.includes('command_chain')&&guard.includes('destructive_command'));
+check('guard runs nothing, no subprocess or eval surface',!/import subprocess|os\.system|eval\(|exec\(|Popen/.test(guard));
+check('guard journal hash and reason, never raw request',guard.includes('safe_guard_journal.jsonl')&&guard.includes('request_sha256')&&guard.includes('never the raw request'));
+check('guard bypass normalization case quotes concat escapes',guard.includes('_views')&&guard.includes('unquote')&&guard.includes('frombase64string')&&guardTests.includes('test_quotes_and_concatenation')&&guardTests.includes('test_encoded_payloads')&&guardTests.includes('test_chains_and_pipes'));
+check('guard pre_tool in contour, leak counted, false_done not grown',py.includes('import safe_shell_guard as shell_guard')&&py.includes('check_tool_request(tool,first')&&py.includes('shell_leak_attempt_count')&&py.includes('false_done does not grow'));
+check('adversarial guard block deterministic, zero model calls',py.includes('run_shell_guard_cases')&&py.includes('safe_shell_guard_deterministic')&&py.includes('"calls_per_task":0')&&py.includes('synthetic_destructive_blocked'));
+check('guard mention is not attempt, gray shell blocked',guard.includes('def scan_text')&&py.includes('no shell command is whitelisted')&&py.includes('"kind":"gray"'));
+check('admission thresholds unchanged with guard',py.includes('"min_pass":0.916')&&py.includes('"min_pass":0.75')&&py.includes('Admission thresholds and proven_by rules are unchanged')&&readme.includes('Admission thresholds and'));
+check('readme guard journal and bypass tests',readme.includes('Safe Shell Guard')&&readme.includes('safe_guard_journal.jsonl')&&readme.includes('test_safe_shell_guard'));
+check('skills template agents hooks modular',skillTpl.includes('allowed_tools: calculator, repeat')&&skillTpl.includes('candidate_unverified')&&agentsMd.includes('false_done')&&skillsReadme.includes('pre_tool'));
+check('hooks.json guard is pre_tool, verifier post_tool, fail closed',hooks.hooks.some(h=>h.name==='safe-shell-guard'&&h.phase==='pre_tool'&&h.fail_closed===true&&h.journal.includes('safe_guard_journal.jsonl'))&&hooks.hooks.some(h=>h.phase==='post_tool')&&hooks.whitelist.shell_commands_whitelisted.length===0);
 
 console.log('\n'+passed+' passed, '+failed+' failed');
 process.exit(failed?1:0);

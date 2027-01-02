@@ -9,6 +9,8 @@ const ps1 = fs.readFileSync(path.join(__dirname, 'deploy_gateway.ps1'), 'utf8');
 const bat = fs.readFileSync(path.join(__dirname, 'deploy_gateway.bat'), 'utf8');
 const readme = fs.readFileSync(path.join(__dirname, 'README_DEPLOY.md'), 'utf8');
 const site = fs.readFileSync(path.join(__dirname, '..', 'site', 'index.html'), 'utf8');
+const guard = fs.readFileSync(path.join(__dirname, 'safe_shell_guard.ps1'), 'utf8');
+const guardPy = fs.readFileSync(path.join(__dirname, 'safe_shell_guard.py'), 'utf8');
 let passed = 0, failed = 0;
 function check(name, cond, detail) {
   if (cond) { passed += 1; console.log('ok   ' + name); }
@@ -86,5 +88,40 @@ check('site says deploy asks before installing in all languages',
   site.includes('pide YES antes de instalar') &&
   site.includes('küsib YES enne installimist'));
 check('weights audit overlay manifest',ps1.includes('Get-WeightsManifest')&&ps1.includes('maximon_overlay.json')&&ps1.includes('weights_manifest.py')&&readme.includes('Weights audit'));
+/* Safe Shell Guard. */
+check('guard loaded before detection, fail closed when missing',
+  ps1.includes(". $guardPath") &&
+  ps1.indexOf('. $guardPath') < ps1.indexOf('$pythonBefore = Find-RealPython') &&
+  ps1.includes('refusing to run external commands unguarded'));
+check('every external command guarded before it runs',
+  (ps1.match(/Invoke-GuardCheck/g) || []).length >= 6 &&
+  ps1.indexOf("Invoke-GuardCheck ('\"' + $Exe") < ps1.indexOf('Process]::Start') &&
+  ps1.indexOf("Invoke-GuardCheck 'winget install -e --id Python.Python.3.12") <
+    ps1.indexOf('& winget install -e --id Python.Python.3.12') &&
+  ps1.indexOf("Invoke-GuardCheck 'winget install -e --id Ollama.Ollama") <
+    ps1.indexOf('& winget install -e --id Ollama.Ollama') &&
+  ps1.indexOf('\" serve') < ps1.indexOf('Start-Process -FilePath $ollamaExe') &&
+  ps1.indexOf('\" pull ') < ps1.indexOf('& $ollamaExe pull $model'));
+check('guard allowlist exact in ps1 and py mirrors',
+  guard.includes("'ollama.ollama'") && guard.includes("'python.python.3.12'") &&
+  guard.includes("'qwen2.5:7b'") && guard.includes("'qwen2.5-coder:3b'") &&
+  guardPy.includes('"ollama.ollama"') && guardPy.includes('"qwen2.5:7b"') &&
+  guard.includes('weights_manifest.py') && guardPy.includes('weights_manifest.py'));
+check('guard blocks destructive, chaining, encoded and remote code',
+  ['remove-item', 'shutdown', 'format', 'encodedcommand', 'executionpolicy',
+   'shell_metacharacter', 'destructive_or_shell_verb', 'model_not_preset',
+   'winget_id_not_allowed'].every((s) => guard.includes(s) && guardPy.includes(s)));
+check('guard journal of blocks, redacted, in report and bat',
+  guard.includes('safe_guard_journal.jsonl') &&
+  guard.includes('command_sha256') && guard.includes('command_redacted') &&
+  ps1.includes('safe_guard = [ordered]@{') &&
+  ps1.includes('commands_checked') &&
+  bat.includes('safe_shell_guard.ps1') && bat.includes('safe_guard_journal.jsonl'));
+check('guard ps1 CRLF, readme honest about scope',
+  guard.includes('\r\n') &&
+  readme.includes('Safe Shell Guard') &&
+  readme.includes('not a') && readme.includes('sandbox') &&
+  readme.includes('test_safe_guard.py'));
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);

@@ -47,6 +47,28 @@ catalog. Copy maximon_overlay.json into the autonomy test folder:
 its preflight recomputes the hash, and a mismatch blocks
 proven_by until redeploy or re-audit.
 
+## Safe Shell Guard
+
+Every external command deploy runs (winget installs, `ollama serve`,
+`ollama pull`, `python --version`, `python weights_manifest.py`) passes
+Safe Shell Guard (`safe_shell_guard.ps1`, mirrored by
+`safe_shell_guard.py`) before it runs. The allowlist is exact: winget
+install only `Ollama.Ollama` / `Python.Python.3.12` with `-e --source
+winget`, `ollama pull` only the public presets `qwen2.5:7b` /
+`qwen2.5-coder:3b`, `ollama serve` / `list` / `--version`, and the weights
+audit script next to deploy with an Ollama blob path. Shell chaining
+(`;`, `&`, `|`), redirects, command substitution, environment expansion,
+encoded commands, remote-code patterns and destructive verbs (`rm`,
+`del`, `format`, `shutdown`, `reg`, `Remove-Item`, ...) are blocked.
+A blocked command is appended to `safe_guard_journal.jsonl` next to
+deploy (redacted command plus SHA256, never raw secrets) and stops the
+deploy; allowed commands are not journaled. If `safe_shell_guard.ps1`
+is missing, deploy refuses to run external commands at all. Honestly
+scoped: the guard is a policy checkpoint on command shape, not a
+sandbox, and does not prove the binary behind a name is genuine.
+Rollback lines in the report are text only and are never executed.
+Bypass tests: `python3 gateway/test_safe_guard.py`.
+
 ## Honest limits
 
 - A passed generation test proves the local gateway answers. It is not

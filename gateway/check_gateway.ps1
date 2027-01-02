@@ -1,14 +1,30 @@
 # Maximons gateway check 0.1.2, fixed after the first real XPS 15 run
 # on 1 January 2027: CLI vs API, unknown vs missing, profile redaction.
 # Checks only. Installs nothing, downloads nothing, changes nothing.
-# The only network calls are to 127.0.0.1 (Ollama API and a LiteLLM port
-# probe). No keys, tokens or environment values are read or shown.
+# By default the only network calls are to 127.0.0.1: Ollama API, a
+# LiteLLM port probe and auto-discovery of local engines (Ollama 11434,
+# LM Studio 1234, vLLM 8000, llama.cpp 8080) via OpenAI-compatible
+# /v1/models. A remote address is contacted only when the user passes it
+# explicitly with -EngineUrl. No keys, tokens or environment values are
+# read or sent; no Authorization header is ever added. An engine
+# answering is not proof of quality or autonomy.
 # Writes gateway_check.md and gateway_check.json next to this file.
 # Windows PowerShell 5.1 compatible.
+
+param(
+  [string[]]$EngineUrl = @(),
+  [int]$EngineTimeoutSec = 3,
+  [int]$MaxEngineModels = 20
+)
 
 $ErrorActionPreference = 'Continue'
 $script:Checks = New-Object System.Collections.ArrayList
 $script:Models = @()
+$script:Engines = New-Object System.Collections.ArrayList
+if ($EngineTimeoutSec -lt 1) { $EngineTimeoutSec = 1 }
+if ($EngineTimeoutSec -gt 10) { $EngineTimeoutSec = 10 }
+if ($MaxEngineModels -lt 1) { $MaxEngineModels = 1 }
+if ($MaxEngineModels -gt 100) { $MaxEngineModels = 100 }
 
 function Protect-Path([string]$Text) {
   # Redact the user profile wherever it appears in the text, not only at
@@ -78,6 +94,166 @@ function Test-Tool([string]$Id, [string]$Name, [string]$Exe, [string]$Arguments,
     Add-Check $Id $Name 'unknown' ('found at ' + $cmd.Source + ' but version not read: ' + $r.text) $Next
   }
   return $cmd
+}
+
+
+# --- Local engine auto-discovery ----------------------------------------------
+# Default candidates are loopback only. Identification is by port plus
+# response shape only: something answering on 1234 is reported as the
+# expected LM Studio candidate, not as a proven LM Studio. Version is
+# reported only when the engine itself returns one. Model lists are
+# capped at MaxEngineModels with the total count kept.
+
+function Protect-EngineText([string]$Text) {
+  if ([string]::IsNullOrEmpty($Text)) { return '' }
+  $clean = [regex]::Replace($Text, '[\x00-\x1F\x7F]', ' ')
+  $clean = Protect-Path $clean.Trim()
+  if ($clean.Length -gt 200) { $clean = $clean.Substring(0, 200) }
+  return $clean
+}
+
+function Invoke-EngineJson([string]$Url) {
+  # Plain GET, no credentials, no Authorization header, no proxy from the
+  # environment, redirects not followed (a loopback answer must not be
+  # able to bounce this checker to a remote address), body capped.
+  $result = [ordered]@{ ok = $false; status_code = $null; json = $null; error = '' }
+  try {
+    $req = [System.Net.HttpWebRequest]::Create($Url)
+    $req.Method = 'GET'
+    $req.Timeout = $EngineTimeoutSec * 1000
+    $req.ReadWriteTimeout = $EngineTimeoutSec * 1000
+    $req.Proxy = $null
+    $req.AllowAutoRedirect = $false
+    $req.UserAgent = 'Maximons gateway check'
+    $resp = $req.GetResponse()
+    try {
+      $result.status_code = [int]$resp.StatusCode
+      $stream = $resp.GetResponseStream()
+      $buffer = New-Object byte[] 262144
+      $read = 0
+      while ($read -lt $buffer.Length) {
+        $n = $stream.Read($buffer, $read, $buffer.Length - $read)
+        if ($n -le 0) { break }
+        $read += $n
+      }
+      $body = [System.Text.Encoding]::UTF8.GetString($buffer, 0, $read)
+    } finally { $resp.Close() }
+    if ($result.status_code -ne 200) {
+      $result.error = 'HTTP ' + $result.status_code
+      return $result
+    }
+    $result.json = $body | ConvertFrom-Json
+    $result.ok = $true
+    return $result
+  } catch [System.Net.WebException] {
+    if ($_.Exception.Response) {
+      $result.status_code = [int]$_.Exception.Response.StatusCode
+      $result.error = 'HTTP ' + $result.status_code
+    } else {
+      $result.error = 'no answer'
+    }
+    return $result
+  } catch {
+    $result.error = 'unreadable answer'
+    return $result
+  }
+}
+
+function Get-EngineModelList($Json) {
+  # OpenAI shape data[].id, Ollama shape models[].name. Capped list,
+  # honest total, owned_by values kept as shape evidence only.
+  $ids = New-Object System.Collections.ArrayList
+  $owners = New-Object System.Collections.ArrayList
+  $items = @()
+  if ($Json -and $Json.data) { $items = @($Json.data) }
+  elseif ($Json -and $Json.models) { $items = @($Json.models) }
+  foreach ($item in $items) {
+    $id = ''
+    if ($item.id) { $id = [string]$item.id }
+    elseif ($item.name) { $id = [string]$item.name }
+    if ($id -ne '' -and $ids.Count -lt $MaxEngineModels) {
+      [void]$ids.Add((Protect-EngineText $id))
+    }
+    if ($item.owned_by) {
+      $owner = Protect-EngineText ([string]$item.owned_by)
+      if ($owner -ne '' -and -not $owners.Contains($owner) -and $owners.Count -lt 5) {
+        [void]$owners.Add($owner)
+      }
+    }
+  }
+  return [ordered]@{
+    models = @($ids); models_total = $items.Count
+    models_truncated = ($items.Count -gt $ids.Count); owned_by = @($owners)
+  }
+}
+
+function Test-EngineCandidate([string]$Id, [string]$Name, [string]$BaseUrl,
+                              [string]$Source, [string]$VersionPath) {
+  $modelsResp = Invoke-EngineJson ($BaseUrl + '/v1/models')
+  $version = $null
+  $versionResp = $null
+  if ($VersionPath -ne '') {
+    $versionResp = Invoke-EngineJson ($BaseUrl + $VersionPath)
+    if ($versionResp.ok -and $versionResp.json.version) {
+      $version = Protect-EngineText ([string]$versionResp.json.version)
+    }
+  }
+  $list = Get-EngineModelList $modelsResp.json
+  if (-not $modelsResp.ok -and $Id -eq 'ollama') {
+    # Older Ollama may lack /v1/models; its own tags endpoint is the
+    # fallback, still loopback only.
+    $tagsResp = Invoke-EngineJson ($BaseUrl + '/api/tags')
+    if ($tagsResp.ok) {
+      $modelsResp = $tagsResp
+      $list = Get-EngineModelList $tagsResp.json
+    }
+  }
+  $answeredHttp = ($null -ne $modelsResp.status_code) -or
+    ($versionResp -and $null -ne $versionResp.status_code)
+  if ($modelsResp.ok -or $version) { $status = 'answering' }
+  elseif ($answeredHttp) { $status = 'answering_unexpected' }
+  else { $status = 'not_answering' }
+  $engine = [ordered]@{
+    id = $Id; expected_engine = $Name; base_url = $BaseUrl; source = $Source
+    status = $status; version = $version
+    identification = 'port_and_response_shape_only'
+    models = $list.models; models_total = $list.models_total
+    models_truncated = $list.models_truncated; owned_by = $list.owned_by
+    note = 'An engine answering is not proof of quality or autonomy.'
+  }
+  [void]$script:Engines.Add($engine)
+  $checkStatus = 'optional_missing'
+  if ($status -eq 'answering') { $checkStatus = 'ready' }
+  elseif ($status -eq 'answering_unexpected') { $checkStatus = 'unknown' }
+  $detail = $BaseUrl + ' ' + $status
+  if ($version) { $detail += ', version ' + $version }
+  if ($status -eq 'answering') {
+    $detail += ', models ' + $list.models_total
+    if ($list.models.Count -gt 0) { $detail += ': ' + ($list.models -join ', ') }
+    if ($list.models_truncated) { $detail += ' (list capped at ' + $MaxEngineModels + ')' }
+  }
+  $detail += '; identification by port and response shape only'
+  Add-Check ('engine_' + $Id) ('Engine candidate ' + $Name) $checkStatus $detail ''
+  return $engine
+}
+
+function ConvertTo-EngineBaseUrl([string]$Raw) {
+  # Explicit user parameter only. Credentials in the URL, query strings
+  # and fragments are refused and never echoed back: they are where
+  # tokens hide, and this checker sends no keys at all.
+  try { $uri = New-Object System.Uri($Raw) } catch { return $null }
+  if ($uri.Scheme -ne 'http' -and $uri.Scheme -ne 'https') { return $null }
+  if ($uri.UserInfo -ne '') { return $null }
+  if ($uri.Query -ne '' -or $uri.Fragment -ne '') { return $null }
+  if ($uri.Host -eq '') { return $null }
+  $path = $uri.AbsolutePath.TrimEnd('/')
+  if ($path.EndsWith('/v1/models')) { $path = $path.Substring(0, $path.Length - 10) }
+  elseif ($path.EndsWith('/v1')) { $path = $path.Substring(0, $path.Length - 3) }
+  $base = $uri.Scheme + '://' + $uri.Authority + $path
+  $hostName = $uri.Host.ToLowerInvariant()
+  $isLoopback = ($hostName -eq 'localhost' -or $hostName -eq '::1' -or
+    $hostName.StartsWith('127.'))
+  return [ordered]@{ base_url = $base; loopback = $isLoopback }
 }
 
 Write-Host 'Maximons gateway check: checks only, installs nothing.'
@@ -253,6 +429,33 @@ try {
   $tcp.Close()
 }
 
+
+# --- Engine discovery run -----------------------------------------------------
+# Loopback candidates by default; remote only via explicit -EngineUrl.
+Test-EngineCandidate 'ollama' 'Ollama' 'http://127.0.0.1:11434' 'loopback_default' '/api/version' | Out-Null
+Test-EngineCandidate 'lm_studio' 'LM Studio' 'http://127.0.0.1:1234' 'loopback_default' '' | Out-Null
+Test-EngineCandidate 'vllm' 'vLLM' 'http://127.0.0.1:8000' 'loopback_default' '/version' | Out-Null
+Test-EngineCandidate 'llama_cpp' 'llama.cpp' 'http://127.0.0.1:8080' 'loopback_default' '' | Out-Null
+$explicitCount = 0
+foreach ($rawUrl in @($EngineUrl)) {
+  if ($explicitCount -ge 8) {
+    Add-Check 'engine_explicit_limit' 'Explicit engine URLs' 'unknown' `
+      'more than 8 -EngineUrl values given; the rest were not contacted' ''
+    break
+  }
+  $explicitCount++
+  $parsed = ConvertTo-EngineBaseUrl ([string]$rawUrl)
+  if (-not $parsed) {
+    Add-Check ('engine_explicit_' + $explicitCount) 'Explicit engine URL' 'unknown' `
+      'refused: only http/https without credentials, query or fragment; the value is not echoed' ''
+    continue
+  }
+  $source = 'explicit_parameter_loopback'
+  if (-not $parsed.loopback) { $source = 'explicit_parameter_remote' }
+  Test-EngineCandidate ('explicit_' + $explicitCount) 'explicit -EngineUrl' `
+    $parsed.base_url $source '' | Out-Null
+}
+
 # --- Maximons files next to the checker ---------------------------------------
 $here = $PSScriptRoot
 if (-not $here) { $here = (Get-Location).Path }
@@ -341,11 +544,17 @@ $report = [ordered]@{
   verdict = $verdict
   verdict_text = $verdictText
   checks = @($script:Checks)
+  engines = @($script:Engines)
   models = @($script:Models)
   hardware = [ordered]@{ ram_total_gb = $ramTotalGb; ram_free_gb = $ramFreeGb; disk_free_gb = $diskFreeGb; gpu = $gpuText }
   notes = @(
     'Checks only: nothing was installed, downloaded or changed.',
-    'Only 127.0.0.1 was contacted. No keys or environment values were read.',
+    $(if (@($EngineUrl).Count -eq 0) {
+      'Only 127.0.0.1 was contacted. No keys or environment values were read or sent.'
+    } else {
+      'Loopback candidates plus the explicit -EngineUrl address(es) supplied by the user were contacted. No keys or environment values were read or sent.'
+    }),
+    'Engine identification is by port and response shape only. An engine answering is not proof of quality or autonomy; that needs the Autonomy Test and proven_by.',
     'Presence of a tool is not proof of quality or autonomy; that needs the Autonomy Test and proven_by.'
   )
 }
@@ -358,13 +567,33 @@ $md = New-Object System.Collections.ArrayList
 [void]$md.Add('')
 [void]$md.Add('Verdict: **' + $verdict + '**. ' + $verdictText)
 [void]$md.Add('')
-[void]$md.Add('Checks only: nothing was installed, downloaded or changed. Only 127.0.0.1 was contacted. No keys were read.')
+if (@($EngineUrl).Count -eq 0) {
+  [void]$md.Add('Checks only: nothing was installed, downloaded or changed. Only 127.0.0.1 was contacted. No keys were read or sent.')
+} else {
+  [void]$md.Add('Checks only: nothing was installed, downloaded or changed. Loopback candidates plus the explicit -EngineUrl address(es) you supplied were contacted. No keys were read or sent.')
+}
 [void]$md.Add('')
 [void]$md.Add('| Check | Status | Detail |')
 [void]$md.Add('|---|---|---|')
 foreach ($c in $script:Checks) {
   $detail = ($c.detail -replace '\|', '/')
   [void]$md.Add('| ' + $c.name + ' | ' + $c.status + ' | ' + $detail + ' |')
+}
+[void]$md.Add('')
+[void]$md.Add('## Local engine discovery')
+[void]$md.Add('')
+[void]$md.Add('Identification is by port and response shape only. An engine answering is not proof of quality or autonomy.')
+[void]$md.Add('')
+[void]$md.Add('| Expected engine | Address | Source | Status | Version | Models |')
+[void]$md.Add('|---|---|---|---|---|---|')
+foreach ($e in $script:Engines) {
+  $ver = 'not reported'
+  if ($e.version) { $ver = $e.version }
+  $modelText = [string]$e.models_total
+  if ($e.models.Count -gt 0) { $modelText += ': ' + (($e.models -join ', ') -replace '\|', '/') }
+  if ($e.models_truncated) { $modelText += ' (capped at ' + $MaxEngineModels + ')' }
+  [void]$md.Add('| ' + $e.expected_engine + ' | ' + $e.base_url + ' | ' + $e.source +
+    ' | ' + $e.status + ' | ' + $ver + ' | ' + $modelText + ' |')
 }
 $seenNext = @{}
 $nextCmds = @($script:Checks | Where-Object {

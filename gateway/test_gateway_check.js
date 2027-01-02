@@ -100,5 +100,38 @@ check('site says checker installs nothing in all languages',
   site.includes('No instala ni descarga nada') &&
   site.includes('ei installi ega laadi midagi alla'));
 
+/* Local engine auto-discovery. */
+check('discovery candidates loopback ports and names',
+  ps1.includes("'http://127.0.0.1:11434'") && ps1.includes("'http://127.0.0.1:1234'") &&
+  ps1.includes("'http://127.0.0.1:8000'") && ps1.includes("'http://127.0.0.1:8080'") &&
+  ps1.includes("'LM Studio'") && ps1.includes("'vLLM'") && ps1.includes("'llama.cpp'"));
+check('discovery via OpenAI-compatible /v1/models, version only if returned',
+  ps1.includes("'/v1/models'") && ps1.includes("'/api/version'") &&
+  ps1.includes("'/version'") &&
+  ps1.includes('not reported'));
+check('remote only via explicit -EngineUrl, credentials/query refused',
+  ps1.includes('[string[]]$EngineUrl') && ps1.includes('explicit_parameter_remote') &&
+  ps1.includes('UserInfo') && ps1.includes('uri.Query') &&
+  ps1.includes('the value is not echoed'));
+check('discovery sends no keys, no proxy, no redirects, capped body',
+  !/Headers\.Add|Authorization\s*=/.test(ps1) &&
+  ps1.includes('$req.Proxy = $null') && ps1.includes('AllowAutoRedirect = $false') &&
+  ps1.includes('262144'));
+check('model list capped with honest total',
+  ps1.includes('MaxEngineModels') && ps1.includes('models_total') &&
+  ps1.includes('models_truncated'));
+check('engines in md+json report, answering is not quality proof',
+  ps1.includes('engines = @($script:Engines)') &&
+  ps1.includes('Local engine discovery') &&
+  ps1.includes('port_and_response_shape_only') &&
+  ps1.includes('An engine answering is not proof of quality or autonomy'));
+check('discovery does not change core verdict ids',
+  ps1.includes("engine_' + $Id") &&
+  !/coreIds = @\([^)]*engine/.test(ps1));
+check('readme documents discovery honestly',
+  readme.includes('Local engine auto-discovery') &&
+  readme.includes('not proof of quality or') &&
+  readme.includes('-EngineUrl'));
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);

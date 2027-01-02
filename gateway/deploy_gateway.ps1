@@ -5,6 +5,11 @@
 # Downloads only the selected missing public preset model. Starts Ollama
 # locally when its API is silent, verifies 127.0.0.1:11434 and runs one
 # small local generation test with a token limit.
+# Every external command passes Safe Shell Guard (safe_shell_guard.ps1,
+# allowlist: exact winget ids, exact public preset models, no chaining,
+# redirects or destructive verbs) before it runs; blocks are journaled
+# to safe_guard_journal.jsonl and stop the deploy. Without the guard
+# file next to it, deploy refuses to run external commands at all.
 # No cloud, no keys read or asked, LiteLLM is noted only, never installed.
 # Writes gateway_deploy.md and gateway_deploy.json next to this file.
 # Idempotent: a second run skips everything already present.
@@ -22,8 +27,20 @@ $script:Failure = ''
 $script:Generation = $null
 $script:WeightsManifest = $null
 $script:ServePid = $null
+$script:GuardChecked = 0
 $here = $PSScriptRoot
 if (-not $here) { $here = (Get-Location).Path }
+$guardPath = Join-Path $here 'safe_shell_guard.ps1'
+if (-not (Test-Path $guardPath)) {
+  throw ('safe_shell_guard.ps1 was not found next to deploy_gateway.ps1; ' +
+    'refusing to run external commands unguarded. Unzip the whole archive first.')
+}
+. $guardPath
+function Invoke-GuardCheck([string]$CommandLine) {
+  $script:GuardChecked++
+  Assert-SafeShellCommand -CommandLine $CommandLine -BaseDir $here `
+    -JournalPath (Join-Path $here 'safe_guard_journal.jsonl') | Out-Null
+}
 
 function Protect-Path([string]$Text) {
   if ([string]::IsNullOrEmpty($Text)) { return $Text }
@@ -41,6 +58,7 @@ function Add-Action([string]$Id, [string]$Status, [string]$Detail) {
   Write-Host ('  [' + $Status + '] ' + $Id + ': ' + (Protect-Path $Detail))
 }
 function Invoke-Tool([string]$Exe, [string]$Arguments, [int]$TimeoutSec) {
+  Invoke-GuardCheck ('"' + $Exe + '" ' + $Arguments)
   try {
     $psi = New-Object System.Diagnostics.ProcessStartInfo
     $psi.FileName = $Exe; $psi.Arguments = $Arguments
@@ -247,6 +265,7 @@ if ($litellmCmd) {
   [void]$plan.Add('LiteLLM not found: leave it absent. No keys, no cloud.')
 }
 [void]$plan.Add('Audit the local weights file (size, SHA256, GGUF tensor count and per-tensor byte statistics) into maximon_overlay.json and this report. Local only, never published.')
+[void]$plan.Add('Every external command is checked by Safe Shell Guard (safe_shell_guard.ps1) before it runs; a blocked command is journaled to safe_guard_journal.jsonl and stops the deploy.')
 [void]$plan.Add('Write gateway_deploy.md and gateway_deploy.json next to this file.')
 
 Write-Host 'Plan:'
@@ -274,6 +293,7 @@ if ($confirmed) {
     # --- Python, only when no real Python answers ---------------------------
     if (-not $pythonBefore) {
       Write-Host 'Installing Python via winget...'
+      Invoke-GuardCheck 'winget install -e --id Python.Python.3.12 --source winget'
       & winget install -e --id Python.Python.3.12 --source winget
       if ($LASTEXITCODE -ne 0) { throw 'winget Python install failed with exit code ' + $LASTEXITCODE }
       Refresh-Path
@@ -290,6 +310,7 @@ if ($confirmed) {
     $ollamaExe = $ollamaBefore
     if (-not $ollamaExe) {
       Write-Host 'Installing Ollama via winget...'
+      Invoke-GuardCheck 'winget install -e --id Ollama.Ollama --source winget'
       & winget install -e --id Ollama.Ollama --source winget
       if ($LASTEXITCODE -ne 0) { throw 'winget Ollama install failed with exit code ' + $LASTEXITCODE }
       Refresh-Path
@@ -306,6 +327,7 @@ if ($confirmed) {
     $apiVersion = Get-OllamaApiVersion
     if ($apiVersion -eq '') {
       Write-Host 'Starting Ollama locally...'
+      Invoke-GuardCheck ('"' + $ollamaExe + '" serve')
       $proc = Start-Process -FilePath $ollamaExe -ArgumentList 'serve' -WindowStyle Hidden -PassThru
       $script:ServePid = $proc.Id
       for ($i = 0; $i -lt 30 -and $apiVersion -eq ''; $i++) {
@@ -326,6 +348,7 @@ if ($confirmed) {
       Add-Action 'model' 'already_present' ($model + ' already downloaded; pull skipped')
     } else {
       Write-Host ('Downloading ' + $model + ' ...')
+      Invoke-GuardCheck ('"' + $ollamaExe + '" pull ' + $model)
       & $ollamaExe pull $model
       if ($LASTEXITCODE -ne 0) { throw 'ollama pull ' + $model + ' failed with exit code ' + $LASTEXITCODE }
       [void]$script:InstalledByDeploy.Add('Model ' + $model + ' (ollama pull)')
@@ -404,11 +427,17 @@ $report = [ordered]@{
   weights_manifest = $script:WeightsManifest
   overlay_file = $(if ($script:WeightsManifest) { 'maximon_overlay.json' } else { $null })
   ollama_serve_pid_started_by_deploy = $script:ServePid
+  safe_guard = [ordered]@{
+    commands_checked = $script:GuardChecked
+    journal_file = 'safe_guard_journal.jsonl'
+    note = 'Every external command passed the Safe Shell Guard allowlist before running; blocked commands are journaled there and stop the deploy. Rollback lines are text only and were never executed.'
+  }
   rollback_text_only = @($script:Rollback)
   warnings = @($script:Warnings)
   hardware = [ordered]@{ ram_free_gb = $ramFreeGb; disk_free_gb = $diskFreeGb }
   notes = @(
     'Confirmation was required before any install or download.',
+    'Every external command passed Safe Shell Guard before running; blocks are journaled to safe_guard_journal.jsonl.',
     'Only missing core pieces are installed; a second run skips what is present.',
     'No cloud was connected and no keys were read or asked. LiteLLM was noted only.',
     'A passed generation test proves the local gateway answers; it is not proof of quality or autonomy. That needs the Autonomy Test and proven_by.'
@@ -451,6 +480,8 @@ if ($script:WeightsManifest) {
   [void]$md.Add('')
   [void]$md.Add('Weights audit: size ' + $script:WeightsManifest.file_size_bytes + ' bytes, SHA256 ' + $script:WeightsManifest.sha256 + ', GGUF tensors ' + $script:WeightsManifest.tensor_count + '. Manifest in maximon_overlay.json (local only); the autonomy test preflight recomputes this hash.')
 }
+[void]$md.Add('')
+[void]$md.Add('Safe Shell Guard: ' + $script:GuardChecked + ' external command(s) checked against the allowlist before running. Blocked commands would be journaled to safe_guard_journal.jsonl and stop the deploy; rollback lines below are text only, never executed.')
 if ($script:Generation) {
   [void]$md.Add('')
   [void]$md.Add('Generation test: local reply in ' + $script:Generation.elapsed_ms + ' ms, token limit 8, endpoint 127.0.0.1 only.')

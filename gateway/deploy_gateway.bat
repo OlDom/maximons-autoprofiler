@@ -13,6 +13,8 @@ echo public preset model, starts Ollama locally, checks
 echo 127.0.0.1:11434 and runs one small local generation test.
 echo.
 echo No cloud, no keys, LiteLLM is only noted, never installed.
+echo Every external command passes Safe Shell Guard first; a blocked
+echo command is journaled to safe_guard_journal.jsonl and stops deploy.
 echo Optional: put maximon_graph.json next to this file so the
 echo primary model from your graph is used.
 echo.
@@ -20,6 +22,14 @@ if not exist "deploy_gateway.ps1" (
   echo ERROR: deploy_gateway.ps1 was not found next to this file.
   echo Unzip the whole archive first, then run deploy_gateway.bat
   echo from the unzipped folder.
+  echo.
+  pause
+  exit /b 1
+)
+if not exist "safe_shell_guard.ps1" (
+  echo ERROR: safe_shell_guard.ps1 was not found next to this file.
+  echo Unzip the whole archive first, then run deploy_gateway.bat
+  echo from the unzipped folder. Deploy refuses to run unguarded.
   echo.
   pause
   exit /b 1

@@ -7,10 +7,12 @@ echo.
 echo This only checks what is already on this computer:
 echo Windows, PowerShell, Python, pip, Git, Node, Docker, WSL2,
 echo curl.exe, winget, Ollama and its local models, LiteLLM,
-echo free disk, RAM and GPU.
+echo free disk, RAM and GPU. It also probes local engine candidates
+echo on 127.0.0.1 only: Ollama 11434, LM Studio 1234, vLLM 8000,
+echo llama.cpp 8080.
 echo.
 echo It installs nothing, downloads nothing and changes nothing.
-echo It contacts only 127.0.0.1 on this computer and reads no keys.
+echo By default it contacts only 127.0.0.1 and reads or sends no keys.
 echo.
 if not exist "check_gateway.ps1" (
   echo ERROR: check_gateway.ps1 was not found next to this file.

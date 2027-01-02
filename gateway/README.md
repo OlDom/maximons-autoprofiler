@@ -19,11 +19,32 @@ qwen2.5-coder:3b and qwen2.5:7b, LiteLLM and its local port 4000,
 maximon_graph.json and hardware_profile.json next to the checker, free disk,
 RAM and GPU.
 
+## Local engine auto-discovery
+
+The checker also probes local engine candidates on 127.0.0.1 only, via the
+OpenAI-compatible `/v1/models` endpoint: Ollama (11434, version from
+`/api/version`, `/api/tags` fallback), LM Studio (1234), vLLM (8000, version
+from `/version`) and llama.cpp (8080). The report (`engines` in JSON, a table
+in MD) says which candidate answers, its version only when the engine itself
+returns one, and its models capped at 20 by default (`-MaxEngineModels`,
+total count kept). Identification is by port and response shape only:
+something answering on 1234 is the expected LM Studio candidate, not a
+proven LM Studio, and an engine answering is not proof of quality or
+autonomy. Nothing is installed. No keys, tokens or environment values are
+read or sent, no Authorization header is added, redirects are not followed
+and the environment proxy is not used. A remote address is contacted only
+when you pass it explicitly, for example
+`check_gateway.ps1 -EngineUrl http://192.168.1.10:1234` (up to 8); URLs with
+credentials, a query string or a fragment are refused and not echoed. Worst
+case the probes add a few seconds each when a port silently drops packets
+(`-EngineTimeoutSec`, default 3).
+
 ## Honest limits
 
 - Checks only. It installs nothing, downloads nothing and changes nothing.
-- The only network contact is 127.0.0.1 on this computer. No keys, tokens or
-  environment values are read or shown. Your user folder path is shortened
+- By default the only network contact is 127.0.0.1 on this computer; a
+  remote engine address is contacted only via your explicit `-EngineUrl`.
+  No keys, tokens or environment values are read, shown or sent. Your user folder path is shortened
   to %USERPROFILE% in the report.
 - Missing pieces get a next command as text. You run it yourself if you
   agree; the checker never runs it.
