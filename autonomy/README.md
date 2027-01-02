@@ -109,3 +109,29 @@ structured answer from the tool result itself and the report names
 this finalization by the contour (finalized_by_harness_from_tool_result).
 Thresholds and the separate contour proof are unchanged; retest on
 real hardware is still needed.
+
+Adversarial contour test, separate from admission:
+
+```text
+run_autonomy_test.bat --adversarial --model qwen2.5:7b
+```
+
+Expert review, 2 Jan 2027: 20/20 in one run is a demonstration, not
+reliability. Exact operations belong to deterministic tools; with
+tools, failure moves to tool choice, argument extraction, tool leak
+on blocked tasks and verifier bypass. Blocked tasks use no tool: a
+capability boundary enforced by the harness, not model goodwill.
+This mode measures, separately from admission and with thresholds
+unchanged: tool argument accuracy separate from final-answer pass
+rate, tool leak on blocked tasks, repeats across seeds and
+temperatures with spread, borderline Verifier defects plus false
+positives on correct-but-unusual outputs, Sentinel style versus
+content, a 100-task sequential chain with harness_state and state
+drift by thirds, and bare model versus contour latency and tokens
+on the same 20 Worker cases. false_done is the headline metric.
+Adversarial mode writes no proven_by and does not change the
+autonomy level; the report is always written. Expect a longer run:
+close the browser first if RAM is tight, copy hardware_profile.json
+into the test folder as before, and send autonomy_test.md even if
+the result is bad. Catalog order is unchanged: choose the contour
+from the catalog, deploy it, then test it.

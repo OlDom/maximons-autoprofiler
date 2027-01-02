@@ -40,6 +40,13 @@ check('site harness explanation 4 languages',site.split('"flow.harness":"').leng
 check('harness finalizes from tool result, no second model rewrite',py.includes('finalized_by_harness_from_tool_result')&&py.includes('assembles the final structured')&&!py.includes('harness_state(case,2'));
 check('model measured by tool choice and arguments, wrong args fail',py.includes('measured by tool choice and arguments')&&py.includes('wrong tool arguments fail'));
 check('readme finalization real run 4/20 format 0.2',readme.includes('4/20')&&readme.includes('format 0.2')&&readme.includes('finalization by the contour'));
-check('site finalization honest 4 languages',site.split('flow.harness').length>=5&&site.includes('Worker contour 4/20')&&site.includes('Worker контур 4 из 20'));
+check('site finalization honest 4 languages',site.split('"flow.harness":"').length-1===4&&site.includes('act_verified')&&site.includes('Worker contour 20/20'));
+check('adversarial flag separate, no proven_by, thresholds unchanged',py.includes('--adversarial')&&py.includes('adversarial_done')&&py.includes('not args.adversarial')&&py.includes('"min_pass":0.75'));
+check('argument accuracy separate, blocked tool leak',py.includes('argument_accuracy')&&py.includes('tool_leak_on_blocked')&&py.includes('tool_choice_accuracy'));
+check('repeats seeds temperatures spread',py.includes('pass_rate_spread')&&py.includes('(0.7,123)')&&py.includes('one run is a demonstration, not reliability'));
+check('verifier borderline false positives, sentinel style content',py.includes('false_positive_rate')&&py.includes('correct-but-unusual')||py.includes('false_positive_count'));
+check('chain 100 drift thirds, bare vs contour tokens',py.includes('chain_cases(100)')||py.includes('chain100'));
+check('site adversarial 4 languages, catalog before tests',site.split('"flow.adversarial":"').length-1===4&&site.includes('--adversarial'));
+check('readme adversarial command false_done headline',readme.includes('--adversarial')&&readme.includes('false_done is the headline'));
 console.log('\n'+passed+' passed, '+failed+' failed');
 process.exit(failed?1:0);

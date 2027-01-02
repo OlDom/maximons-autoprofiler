@@ -12,6 +12,7 @@ echo.
 echo Full proven_by suites: run_autonomy_test.bat --full
 echo 7B model: run_autonomy_test.bat --full --model qwen2.5:7b
 echo Worker contour, routed tools calculator/repeat: run_autonomy_test.bat --full --worker-harness --model qwen2.5:7b
+echo Adversarial contour, separate, no proven_by: run_autonomy_test.bat --adversarial --model qwen2.5:7b
 echo Copy hardware_profile.json from probe output folder here first.
 echo Put hardware_profile.json next to this file for proven_by.
 echo Close the browser first if RAM is tight.
